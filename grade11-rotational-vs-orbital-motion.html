@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مقارنة الحركة الدورانية والمحورية</title>
+  <!-- خطوط عربية تحاكي خط اليد والدفتر المدرسي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Changa:wght@400;600;700&family=Lateef:wght@400;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* خلفية ورقة الدفتر المخططة وبقع الحبر */
+    body {
+      background-color: #f7f3e8;
+      background-image: 
+        repeating-linear-gradient(to bottom, transparent 0px, transparent 27px, #e4ded0 28px),
+        radial-gradient(circle at 4% 12%, rgba(20, 20, 30, 0.12) 0, rgba(20,20,30,0) 8px),
+        radial-gradient(circle at 3.5% 38%, rgba(20, 20, 30, 0.15) 0, rgba(20,20,30,0) 5px),
+        radial-gradient(circle at 4.2% 70%, rgba(20, 20, 30, 0.18) 0, rgba(20,20,30,0) 7px),
+        radial-gradient(circle at 97% 32%, rgba(20, 20, 30, 0.14) 0, rgba(20,20,30,0) 9px),
+        radial-gradient(circle at 96% 75%, rgba(20, 20, 30, 0.1) 0, rgba(20,20,30,0) 6px);
+      font-family: 'Lateef', 'Reem Kufi', cursive, sans-serif;
+      margin: 0;
+      padding: 10px;
+      user-select: none;
+    }
+
+    .handwritten-title {
+      font-family: 'Reem Kufi', cursive, sans-serif;
+    }
+
+    .handwritten-sub {
+      font-family: 'Lateef', cursive, serif;
+      font-size: 2.1rem;
+      line-height: 1.2;
+    }
+
+    /* حدود مرسومة باليد */
+    .sketch-border {
+      border: 3.5px solid #1a2753;
+      border-radius: 4px 6px 3px 5px;
+      box-shadow: 2px 3px 0px rgba(26, 39, 83, 0.15);
+    }
+
+    .sketch-border-red {
+      border: 2.5px solid #b92e2e;
+      border-radius: 5px 3px 6px 4px;
+    }
+
+    /* تأثير التحديد بالماركر الأصفر والوردي كما بالصورة */
+    .marker-yellow {
+      background: linear-gradient(100deg, rgba(254, 240, 138, 0.95), rgba(253, 224, 71, 0.9));
+      box-shadow: -2px 1px 12px rgba(250, 204, 21, 0.4);
+      transform: rotate(-0.5deg);
+      border-radius: 4px 7px 3px 6px;
+    }
+
+    .marker-pink {
+      background: linear-gradient(98deg, rgba(244, 114, 182, 0.88), rgba(251, 113, 133, 0.85));
+      box-shadow: -2px 1px 12px rgba(244, 114, 182, 0.35);
+      transform: rotate(0.4deg);
+      border-radius: 6px 3px 5px 4px;
+    }
+
+    /* تدوير الكرة الأرضية ثلاثي الأبعاد */
+    .earth-sphere {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      position: relative;
+      background: radial-gradient(circle at 35% 30%, #5dade2 0%, #2980b9 45%, #1b4f72 90%);
+      box-shadow: inset -18px -18px 25px rgba(0, 0, 0, 0.6), inset 8px 8px 15px rgba(255, 255, 255, 0.4), 0 8px 18px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+
+    .earth-texture-stream {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 200%;
+      height: 100%;
+      display: flex;
+      animation: spinEarth 10s linear infinite;
+    }
+
+    @keyframes spinEarth {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* دوران الساقية */
+    @keyframes spinWheel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes counterRotateCab {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(-360deg); }
+    }
+
+    .rotating-wheel {
+      animation: spinWheel 14s linear infinite;
+      transform-origin: 100px 92px;
+    }
+
+    .counter-cab {
+      animation: counterRotateCab 14s linear infinite;
+      transform-origin: center;
+    }
+
+    /* دوران القرص المدمج */
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .disc-spin {
+      animation: spinDisc 3s linear infinite;
+      transform-origin: center;
+    }
+
+    /* حركة المدار حول الشمس */
+    @keyframes orbitCycle {
+      0% {
+        transform: rotate(0deg) translateX(120px) rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg) translateX(120px) rotate(-360deg);
+      }
+    }
+
+    /* لمعة محور الدوران */
+    .axis-glow {
+      filter: drop-shadow(0 0 6px #fde047);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center py-6">
+
+  <!-- الحاوية الأساسية المتطابقة مع ورقة الملاحظات -->
+  <div class="w-full max-w-5xl mx-auto p-2 sm:p-5 relative">
+    
+    <!-- الجدول الرئيسي بالمظهر اليدوي الدقيق -->
+    <div class="sketch-border bg-[#fbf9f4]/90 overflow-hidden relative backdrop-blur-[1px]">
+
+      <!-- شبكة العمودين: عمود الحركة المدارية (يسار بالصورة) وعمود الحركة المحورية (يمين) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 divide-y-4 md:divide-y-0 md:divide-x-4 md:divide-x-reverse divide-[#1a2753]">
+
+        <!-- العمود الأيمن: دوران محوري / مغزلية -->
+        <div class="p-4 sm:p-6 flex flex-col items-center">
+          
+          <!-- المستطيل الأصفر: العنوان -->
+          <div class="marker-yellow px-8 py-1.5 mb-3 inline-block shadow-sm">
+            <h2 class="handwritten-title text-2xl sm:text-3xl font-black text-[#1e1e1e] tracking-wide">
+              دوران محوري / مغزلية
+            </h2>
+          </div>
+
+          <!-- النص التفسيري بالخط اليدوي -->
+          <p class="handwritten-sub font-bold text-gray-900 tracking-wider mb-6 text-center">
+            المحور ينتمي للجسم
+          </p>
+
+          <!-- مساحة الرسومات: الأرض تدور حول محورها + القرص المدمج CD -->
+          <div class="w-full flex flex-col sm:flex-row items-center justify-around gap-6 mt-2">
+            
+            <!-- الكرة الأرضية مع محور مائل تدور حول نفسها -->
+            <div class="flex flex-col items-center cursor-pointer group" id="axialEarthContainer" title="انقر لتغيير سرعة الدوران!">
+              <div class="relative w-44 h-48 flex items-center justify-center">
+                
+                <!-- سهم الدوران المحوري العلوي -->
+                <svg class="absolute top-1 right-12 z-20 w-12 h-8" viewBox="0 0 60 40">
+                  <path d="M 10,25 C 20,10 45,10 50,22" fill="none" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M 50,15 L 53,24 L 42,22" fill="#222" stroke="#222" stroke-width="1.5"/>
+                </svg>
+
+                <!-- سهم دائري محيط بالأرض حول الخصر -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none z-20" viewBox="0 0 180 180">
+                  <!-- مسار القطع الناقص الدوار -->
+                  <ellipse cx="90" cy="95" rx="84" ry="22" fill="none" stroke="#1f2937" stroke-width="2.2" stroke-dasharray="7 0" stroke-linecap="round" transform="rotate(-15 90 95)"/>
+                  <path d="M 166,80 L 175,89 L 163,94" fill="#1f2937"/>
+                  <path d="M 14,103 L 6,96 L 16,90" fill="#1f2937"/>
+                </svg>
+
+                <!-- خط المحور (ينتمي للجسم) مائل ومضيء بلون أصفر كما في الصورة -->
+                <div class="absolute w-1.5 h-44 bg-gradient-to-b from-yellow-200 via-yellow-400 to-yellow-200 rounded-full z-10 axis-glow" style="transform: rotate(15deg); border: 1px dashed rgba(60,60,60,0.6);"></div>
+
+                <!-- كرة الأرض الثلاثية الأبعاد -->
+                <div class="earth-sphere shadow-2xl z-0" style="transform: rotate(15deg);">
+                  <div class="earth-texture-stream" id="axialEarthStream">
+                    <!-- الخريطة التوضيحية القارية SVG مكررة لتوفير دوران لا نهائي وسلس -->
+                    <svg viewBox="0 0 400 140" class="w-full h-full opacity-90" preserveAspectRatio="none">
+                      <!-- تدرجات الألوان الطبيعية -->
+                      <defs>
+                        <linearGradient id="landGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                          <stop offset="0%" stop-color="#7fb069"/>
+                          <stop offset="60%" stop-color="#b89758"/>
+                          <stop offset="100%" stop-color="#4d7c3b"/>
+                        </linearGradient>
+                      </defs>
+                      <!-- قارات النصف الأول -->
+                      <g fill="url(#landGrad)" stroke="#2d5016" stroke-width="1">
+                        <!-- أفريقيا وأوروبا -->
+                        <path d="M 60,30 Q 80,25 95,35 Q 110,65 95,95 Q 80,120 70,95 Q 55,60 60,30 Z"/>
+                        <!-- الأمريكتين -->
+                        <path d="M 140,25 Q 170,30 160,60 Q 180,90 170,120 Q 145,100 150,70 Q 130,45 140,25 Z"/>
+                        <!-- آسيا وأستراليا -->
+                        <path d="M 20,40 Q 40,30 45,55 Q 30,70 15,55 Z"/>
+                      </g>
+                      <!-- قارات النصف الثاني لتكرار الحركة بانسيابية -->
+                      <g fill="url(#landGrad)" stroke="#2d5016" stroke-width="1" transform="translate(200, 0)">
+                        <path d="M 60,30 Q 80,25 95,35 Q 110,65 95,95 Q 80,120 70,95 Q 55,60 60,30 Z"/>
+                        <path d="M 140,25 Q 170,30 160,60 Q 180,90 170,120 Q 145,100 150,70 Q 130,45 140,25 Z"/>
+                        <path d="M 20,40 Q 40,30 45,55 Q 30,70 15,55 Z"/>
+                      </g>
+                      <!-- سحب جوية واقعية تسبح فوق الأرض -->
+                      <path d="M 10,25 Q 40,20 70,26 Q 50,35 15,30 Z" fill="rgba(255,255,255,0.7)"/>
+                      <path d="M 110,75 Q 150,70 190,80 Q 160,88 120,82 Z" fill="rgba(255,255,255,0.6)"/>
+                      <path d="M 210,25 Q 240,20 270,26 Q 250,35 215,30 Z" fill="rgba(255,255,255,0.7)"/>
+                      <path d="M 310,75 Q 350,70 390,80 Q 360,88 320,82 Z" fill="rgba(255,255,255,0.6)"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-gray-500 mt-2 bg-yellow-100/60 px-2 py-0.5 rounded border border-yellow-300">
+                تدور الأرض حول محورها كل 24 ساعة
+              </span>
+            </div>
+
+            <!-- القرص المدمج CD الدوار -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-36 h-36 flex items-center justify-center">
+                
+                <!-- سهم الدوران حول القرص -->
+                <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 140 140">
+                  <path d="M 110,38 C 125,48 128,70 115,85" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M 118,36 L 108,35 L 112,46" fill="#222"/>
+                  <path d="M 28,102 C 15,90 12,68 25,55" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M 22,104 L 32,105 L 28,94" fill="#222"/>
+                </svg>
+
+                <!-- رسم القرص برسم اليد ثلاثي الأبعاد المنظوري -->
+                <div class="w-32 h-32 flex items-center justify-center" style="transform: rotateX(62deg) rotateZ(-12deg);">
+                  <div class="disc-spin w-28 h-28 rounded-full border-2 border-gray-700 bg-gradient-to-tr from-gray-200 via-slate-100 to-gray-300 relative shadow-md flex items-center justify-center">
+                    <!-- انعكاسات الطيف الضوئي للقرص المدمج -->
+                    <div class="absolute inset-0 rounded-full bg-gradient-to-r from-transparent via-cyan-200/30 via-pink-200/40 to-transparent"></div>
+                    <!-- خطوط الأشعة المنعكسة -->
+                    <div class="w-full h-0.5 bg-gray-400/60 absolute"></div>
+                    <div class="h-full w-0.5 bg-gray-400/60 absolute"></div>
+                    <!-- الدائرة الداخلية للمحور -->
+                    <div class="w-10 h-10 rounded-full border-2 border-gray-600 bg-gray-100 flex items-center justify-center shadow-inner">
+                      <div class="w-4 h-4 rounded-full bg-[#fbf9f4] border border-gray-700"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="text-xs font-bold text-gray-500 mt-1">القرص المدمج (محور داخلي)</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- العمود الأيسر: دوران مداري -->
+        <div class="p-4 sm:p-6 flex flex-col items-center">
+          
+          <!-- المستطيل الوردي: العنوان -->
+          <div class="marker-pink px-8 py-1.5 mb-3 inline-block shadow-sm">
+            <h2 class="handwritten-title text-2xl sm:text-3xl font-black text-[#1e1e1e] tracking-wide">
+              دوران مداري
+            </h2>
+          </div>
+
+          <!-- النص التفسيري بالخط اليدوي -->
+          <p class="handwritten-sub font-bold text-gray-900 tracking-wider mb-6 text-center">
+            المحور خارج الجسم
+          </p>
+
+          <!-- مساحة الرسومات: دوران الأرض حول الشمس + الساقية الدوارة -->
+          <div class="w-full flex flex-col sm:flex-row items-center justify-around gap-6 mt-2">
+            
+            <!-- محاكاة دوران الأرض حول الشمس في مدار بيضاوي تفاعلي -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-48 h-40 flex items-center justify-center">
+                
+                <!-- المدار البيضاوي والأسهم بأسلوب الرسم اليدوي -->
+                <svg class="absolute inset-0 w-full h-full" viewBox="0 0 200 160">
+                  <!-- مسار المدار المائل -->
+                  <ellipse cx="100" cy="80" rx="90" ry="42" fill="none" stroke="#2c3e50" stroke-width="2.2" stroke-dasharray="4 2" transform="rotate(-18 100 80)"/>
+                  
+                  <!-- أسهم اتجاه المدار -->
+                  <!-- السهم السفلي لليمين -->
+                  <path d="M 70,128 C 90,132 115,130 135,122" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M 135,122 L 126,118 L 130,127" fill="#222"/>
+                  <!-- السهم العلوي لليسار -->
+                  <path d="M 140,32 C 115,28 90,32 70,40" fill="none" stroke="#222" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M 70,40 L 78,44 L 75,34" fill="#222"/>
+                </svg>
+
+                <!-- الشمس في البؤرة (مركز الجاذبية) -->
+                <div class="w-16 h-16 rounded-full bg-gradient-to-br from-amber-200 via-yellow-400 to-amber-600 shadow-[0_0_25px_rgba(245,158,11,0.7)] flex items-center justify-center relative border border-amber-600 z-10">
+                  <div class="w-12 h-12 rounded-full bg-yellow-300/40 filter blur-xs"></div>
+                </div>
+
+                <!-- كوكب الأرض وهو يدور في المدار بيضاوياً عبر Canvas تفاعلي -->
+                <canvas id="orbitCanvas" width="200" height="160" class="absolute inset-0 z-20 pointer-events-none"></canvas>
+              </div>
+              <span class="text-xs font-bold text-gray-500 mt-2 bg-pink-100/60 px-2 py-0.5 rounded border border-pink-300">
+                تدور الأرض حول الشمس كل 365.25 يوم
+              </span>
+            </div>
+
+            <!-- الساقية الدوارة مع سيارة ركاب (Ferris Wheel) -->
+            <div class="flex flex-col items-center">
+              <div class="relative w-40 h-40 flex items-center justify-center">
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                  <!-- أسهم اتجاه دوران عجلة الساقية -->
+                  <path d="M 160,70 C 175,100 165,135 145,155" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M 145,155 L 146,144 L 154,151" fill="#222"/>
+                  
+                  <path d="M 40,130 C 25,100 35,65 55,45" fill="none" stroke="#222" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M 55,45 L 54,56 L 46,49" fill="#222"/>
+
+                  <!-- قاعدة الساقية الثابتة على الأرض -->
+                  <polygon points="100,92 70,185 130,185" fill="none" stroke="#333" stroke-width="3" stroke-linejoin="round"/>
+                  <line x1="60" y1="185" x2="140" y2="185" stroke="#333" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="82" y1="145" x2="118" y2="145" stroke="#444" stroke-width="2"/>
+
+                  <!-- الجزء الدوار: الإطار الخارجي والأسلاك والمقصورات -->
+                  <g class="rotating-wheel">
+                    <!-- حلقتان متحدتا المركز -->
+                    <circle cx="100" cy="92" r="62" fill="none" stroke="#2c3e50" stroke-width="2.8"/>
+                    <circle cx="100" cy="92" r="46" fill="none" stroke="#34495e" stroke-width="1.8"/>
+
+                    <!-- دعامات وقضبان الساقية -->
+                    <line x1="100" y1="30" x2="100" y2="154" stroke="#475569" stroke-width="1.8"/>
+                    <line x1="38" y1="92" x2="162" y2="92" stroke="#475569" stroke-width="1.8"/>
+                    <line x1="56" y1="48" x2="144" y2="136" stroke="#475569" stroke-width="1.8"/>
+                    <line x1="56" y1="136" x2="144" y2="48" stroke="#475569" stroke-width="1.8"/>
+
+                    <!-- 8 كبائن معلقة تدور حول محور الساقية (حركة مدارية بالنسبة للمركز) وتظل معتدلة بفعل الجاذبية -->
+                    <!-- الكبائن العادية الصغيرة -->
+                    <g transform="translate(100, 30)"><g class="counter-cab"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="0" stroke="#222" stroke-width="1.5"/></g></g>
+                    <g transform="translate(144, 48)"><g class="counter-cab"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="0" stroke="#222" stroke-width="1.5"/></g></g>
+                    <g transform="translate(144, 136)"><g class="counter-cab"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="0" stroke="#222" stroke-width="1.5"/></g></g>
+                    <g transform="translate(100, 154)"><g class="counter-cab"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="0" stroke="#222" stroke-width="1.5"/></g></g>
+                    <g transform="translate(56, 136)"><g class="counter-cab"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="0" stroke="#222" stroke-width="1.5"/></g></g>
+                    <g transform="translate(38, 92)"><g class="counter-cab"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="0" stroke="#222" stroke-width="1.5"/></g></g>
+                    <g transform="translate(56, 48)"><g class="counter-cab"><rect x="-7" y="0" width="14" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="1.5"/><line x1="0" y1="-4" x2="0" y2="0" stroke="#222" stroke-width="1.5"/></g></g>
+
+                    <!-- المقصورة الرئيسية ذات شكل السيارة الموضحة بالرسم الأصلي بدقة -->
+                    <g transform="translate(162, 92)">
+                      <g class="counter-cab">
+                        <line x1="0" y1="-6" x2="0" y2="0" stroke="#222" stroke-width="1.8"/>
+                        <!-- رسم السيارة الأيقونية -->
+                        <g transform="translate(-16, -2) scale(0.7)">
+                          <path d="M 5,14 L 10,6 L 32,6 L 38,14 L 46,15 C 47,15 48,16 48,18 L 48,24 C 48,25 47,26 46,26 L 44,26 C 44,22 38,22 38,26 L 14,26 C 14,22 8,22 8,26 L 4,26 C 2,26 2,24 2,22 L 2,16 Z" fill="#ffffff" stroke="#222" stroke-width="2"/>
+                          <!-- نوافذ وعجلات السيارة -->
+                          <path d="M 12,12 L 15,8 L 22,8 L 22,12 Z M 25,8 L 31,8 L 35,12 L 25,12 Z" fill="#cbd5e1" stroke="#222" stroke-width="1.5"/>
+                          <circle cx="11" cy="26" r="4" fill="#333"/>
+                          <circle cx="41" cy="26" r="4" fill="#333"/>
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+
+                  <!-- المسمار المركزي للمحور الدوار -->
+                  <circle cx="100" cy="92" r="5" fill="#f59e0b" stroke="#1f2937" stroke-width="2"/>
+                </svg>
+              </div>
+              <span class="text-xs font-bold text-gray-500 mt-1">عجلة فيريس وركابها</span>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- الإطار السفلي لسؤال التعليل التفاعلي متطابق تماماً مع الصورة الأصلية -->
+    <div class="mt-6 sketch-border-red bg-[#fdfaf5] p-3 sm:p-4 text-center cursor-pointer transition-all hover:bg-red-50/40 shadow-sm" onclick="toggleExplanation()">
+      <p class="handwritten-title text-xl sm:text-2xl md:text-3xl font-bold tracking-wide select-none">
+        <span class="text-[#b92e2e]">سؤال علل:</span>
+        <span class="text-gray-900"> الساقية الدوارة (محورية) بينما ركاب الساقية (مدارية)!</span>
+      </p>
+
+      <!-- نص الإجابة يظهر عند النقر مع شرح علمي دقيق -->
+      <div id="answerSection" class="hidden mt-4 pt-3 border-t-2 border-dashed border-red-300 text-gray-800 text-lg sm:text-xl font-bold bg-white/70 p-3 rounded-lg shadow-inner text-right leading-relaxed">
+        <div class="flex items-start gap-2">
+          <span class="text-2xl text-emerald-600">💡</span>
+          <div>
+            <strong class="text-red-700">التفسير العلمي:</strong>
+            <ul class="list-disc list-inside mt-1 space-y-1 text-base sm:text-lg">
+              <li><strong class="text-blue-800">الساقية الدوارة (حركة محورية / مغزلية):</strong> لأن محور الدوران يمر في مركز الساقية نفسها (المحور ينتمي للجسم).</li>
+              <li><strong class="text-purple-800">ركاب الساقية (حركة مدارية):</strong> لأن كل مقصورة أو راكب يدور في مسار دائري حول مركز الساقية البعيد عنه (المحور يقع خارج جسم الراكب).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      
+      <div class="mt-1 text-xs text-red-500 font-sans tracking-tight">
+        (اضغط هنا لعرض / إخفاء التفسير النموذجي للإجابة)
+      </div>
+    </div>
+
+    <!-- أزرار تفاعلية للتحكم في السرعات واستكشاف الحركة -->
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-3 font-sans text-sm">
+      <button onclick="toggleEarthSpeed()" class="bg-blue-800 hover:bg-blue-900 text-white font-bold py-2 px-4 rounded-full shadow transition-transform transform active:scale-95 flex items-center gap-2">
+        <span>🌍 تسريع / إبطاء غزل الأرض</span>
+      </button>
+      <button onclick="toggleOrbitSpeed()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-4 rounded-full shadow transition-transform transform active:scale-95 flex items-center gap-2">
+        <span>☀️ تحكم بمدار الشمس</span>
+      </button>
+    </div>
+
+    <!-- توقيع دفتر الملاحظات كالأصل في الأسفل -->
+    <div class="flex justify-between items-center text-gray-400 text-xs mt-3 px-2">
+      <span>Physic Interactive Notebook</span>
+      <span>Gemini Notebook ✎</span>
+    </div>
+
+  </div>
+
+  <script>
+    // التحكم في حركة دوران الأرض في المدار البيضاوي حول الشمس باستخدام Canvas
+    const canvas = document.getElementById('orbitCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let orbitAngle = 0;
+    let orbitSpeed = 0.015;
+    let isOrbitPaused = false;
+
+    // بارامترات المدار البيضاوي المائل
+    const centerX = 100;
+    const centerY = 80;
+    const radiusX = 76;
+    const radiusY = 32;
+    const tiltRad = -18 * (Math.PI / 180);
+
+    function drawOrbitalEarth() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (!isOrbitPaused) {
+        orbitAngle += orbitSpeed;
+      }
+
+      // حساب الموضع في المدار مع زاوية الميلان
+      const rawX = Math.cos(orbitAngle) * radiusX;
+      const rawY = Math.sin(orbitAngle) * radiusY;
+
+      // تطبيق مصفوفة الدوران للميلان المداري
+      const rotatedX = centerX + (rawX * Math.cos(tiltRad) - rawY * Math.sin(tiltRad));
+      const rotatedY = centerY + (rawX * Math.sin(tiltRad) + rawY * Math.cos(tiltRad));
+
+      // مقياس الحجم حسب العمق المنظوري (الأمام أكبر والخلف أصغر)
+      const depthScale = 0.8 + 0.35 * Math.sin(orbitAngle);
+      const earthR = 12 * depthScale;
+
+      ctx.save();
+      ctx.translate(rotatedX, rotatedY);
+
+      // ظل الأرض الخارجي
+      ctx.beginPath();
+      ctx.arc(0, 0, earthR, 0, Math.PI * 2);
+      ctx.fillStyle = '#1e3a8a';
+      ctx.fill();
+
+      // تدرج لوني يعطي عمقاً كروياً ثلاثي الأبعاد
+      const grad = ctx.createRadialGradient(-earthR * 0.3, -earthR * 0.3, earthR * 0.1, 0, 0, earthR);
+      grad.addColorStop(0, '#93c5fd');
+      grad.addColorStop(0.4, '#2563eb');
+      grad.addColorStop(0.8, '#1d4ed8');
+      grad.addColorStop(1, '#0f172a');
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, earthR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // رسم معالم قارات بسيطة بلون أخضر
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(-earthR * 0.2, -earthR * 0.1, earthR * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(earthR * 0.3, earthR * 0.3, earthR * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // إطار محدد برسم اليد
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // سهم اتجاه الحركة المدارية الصغير على الكوكب نفسه
+      ctx.restore();
+
+      requestAnimationFrame(drawOrbitalEarth);
+    }
+
+    // بدء حلقة الحركة
+    window.onload = function() {
+      drawOrbitalEarth();
+    };
+
+    // التحكم في سرعة دوران الأرض المحوري
+    let currentSpinDuration = 10;
+    const axialStream = document.getElementById('axialEarthStream');
+
+    function toggleEarthSpeed() {
+      if (currentSpinDuration === 10) {
+        currentSpinDuration = 3; // حركة سريعة
+      } else if (currentSpinDuration === 3) {
+        currentSpinDuration = 20; // حركة بطيئة وتأملية
+      } else {
+        currentSpinDuration = 10; // السرعة الطبيعية
+      }
+      axialStream.style.animationDuration = currentSpinDuration + 's';
+    }
+
+    // إيقاف أو تسريع المدار
+    function toggleOrbitSpeed() {
+      if (orbitSpeed === 0.015) {
+        orbitSpeed = 0.045; // تسريع المدار
+      } else if (orbitSpeed === 0.045) {
+        orbitSpeed = 0.005; // إبطاء شديد
+      } else {
+        orbitSpeed = 0.015; // العادي
+      }
+    }
+
+    // إظهار وإخفاء إجابة سؤال علل
+    function toggleExplanation() {
+      const section = document.getElementById('answerSection');
+      if (section.classList.contains('hidden')) {
+        section.classList.remove('hidden');
+      } else {
+        section.classList.add('hidden');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد ومصدر فيديو شورتس - مركز الثقل (CG Shorts)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خطوط عربية فاخرة للشورتس -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@500;700;800;900&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <!-- FontAwesome للأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js للرسم ثلاثي الأبعاد -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP للتحريك السينمائي السلس -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <!-- Tone.js للموسيقى السينمائية والمؤثرات الصوتية المدمجة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at 50% 20%, #1e293b, #0f172a, #020617);
+            color: #f8fafc;
+            user-select: none;
+            overflow-x: hidden;
+        }
+
+        /* شاشة هاتف الشورتس الرأسية بنسبة 9:16 */
+        .shorts-container {
+            width: min(100%, 380px);
+            aspect-ratio: 9 / 16;
+            max-height: 82vh;
+            background: #ffffff;
+            border-radius: 28px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* توهج النقطة الحمراء لمركز الثقل */
+        @keyframes pulseRing {
+            0% { transform: scale(0.9); opacity: 0.9; }
+            50% { transform: scale(1.6); opacity: 0.3; }
+            100% { transform: scale(2.1); opacity: 0; }
+        }
+        .pulse-ring {
+            animation: pulseRing 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+        }
+
+        /* شارات التسمية الأكاديمية العائمة */
+        .academic-badge {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(8px);
+            border: 2px solid #1a2744;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        /* شريط تقدم الفيديو */
+        .progress-bar-fill {
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-3 sm:p-5">
+
+    <!-- شريط الرأس والتحكم العلوي -->
+    <header class="w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 bg-slate-900/60 backdrop-blur-md px-5 py-3 rounded-2xl border border-slate-700/60 shadow-lg">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-white shadow-md">
+                <i class="fa-solid fa-clapperboard text-lg"></i>
+            </div>
+            <div>
+                <h1 class="text-base sm:text-lg font-black tracking-wide flex items-center gap-2">
+                    استوديو تصدير الشورتس: مركز الثقل (CG)
+                    <span class="text-[10px] bg-red-600/30 text-red-400 border border-red-500/40 px-2 py-0.5 rounded-full font-bold">9:16 Shorts</span>
+                </h1>
+                <p class="text-xs text-slate-400">فيديو تعليمي سينمائي معد خصيصاً ليوتيوب شورتس وتيك توك وريديت</p>
+            </div>
+        </div>
+
+        <!-- أزرار الإجراءات الرئيسية -->
+        <div class="flex items-center gap-2">
+            <button id="btnAudioToggle" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-600 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 transition active:scale-95" title="كتم/تشغيل الموسيقى">
+                <i id="audioIcon" class="fa-solid fa-volume-high"></i>
+                <span id="audioStatusText">الموسيقى مفعلة</span>
+            </button>
+            <button id="btnPreview" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-play text-emerald-400"></i> تشغيل العرض
+            </button>
+            <button id="btnRecord" class="px-5 py-2 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white shadow-lg shadow-red-900/40 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition active:scale-95">
+                <i class="fa-solid fa-circle-dot animate-pulse"></i> تسجيل وتنزيل مع الصوت
+            </button>
+        </div>
+    </header>
+
+    <!-- منطقة عرض الهاتف المحاكي للشورتس (Vertical 9:16 Canvas) -->
+    <main class="w-full flex-1 flex flex-col items-center justify-center my-3 relative">
+        <div class="shorts-container flex flex-col justify-between">
+
+            <!-- قماش المشهد ثلاثي الأبعاد المستقل -->
+            <canvas id="shortsCanvas" class="absolute inset-0 w-full h-full z-0 block"></canvas>
+
+            <!-- طبقة تراكب الفيديو السينمائية (UI Overlays) -->
+            <div class="relative z-10 w-full h-full flex flex-col justify-between p-4 pointer-events-none">
+
+                <!-- الرأس الداخلي للفيديو -->
+                <div class="w-full flex flex-col items-center pt-2">
+                    <div class="academic-badge px-3 py-1 rounded-full text-xs font-bold text-[#1a2744] flex items-center gap-1.5 shadow-md">
+                        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                        <span class="font-serif font-bold text-sm">فيزياء: موقع مركز الثقل (CG)</span>
+                    </div>
+
+                    <h2 id="videoTitle" class="mt-2 text-xl font-black text-[#1a2744] text-center drop-shadow-sm leading-tight transition-all duration-300">
+                        هل يمكن أن يقع في الفراغ؟
+                    </h2>
+                </div>
+
+                <!-- شارات توضيحية للمجسم الحالي تتغير ديناميكياً مع اللقطة -->
+                <div id="dynamicBadge" class="self-center bg-[#1a2744]/95 text-white px-4 py-2 rounded-2xl border border-white/20 shadow-xl max-w-[85%] text-center transition-all duration-500 transform translate-y-0 opacity-100">
+                    <span id="badgeSub" class="text-[11px] font-bold text-amber-300 block mb-0.5">المشهد الأول</span>
+                    <span id="badgeDesc" class="text-xs sm:text-sm font-bold leading-snug">
+                        مركز الثقل قد يقع خارج مادة الجسم أو في تجويفه الهوائي!
+                    </span>
+                </div>
+
+                <!-- مؤشر الهدف السينمائي على النقطة الحمراء (CG Tracker Overlay) -->
+                <div id="cgTracker" class="absolute w-12 h-12 -translate-x-1/2 -translate-y-1/2 pointer-events-none transition-all duration-75 flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-full border-2 border-red-500 pulse-ring"></div>
+                    <div class="w-3.5 h-3.5 rounded-full bg-red-600 shadow-[0_0_12px_#ef4444] border-2 border-white"></div>
+                    <span class="absolute -top-6 text-[12px] font-black text-[#1a2744] bg-white/90 px-1.5 py-0.2 rounded shadow border border-slate-300">CG</span>
+                </div>
+
+                <!-- أسفل الفيديو: شريط تقدم اللقطة والتسمية الأكاديمية الأصلية -->
+                <div class="w-full flex flex-col items-center pb-2">
+                    <div class="w-full bg-slate-300/80 h-1.5 rounded-full overflow-hidden mb-2 backdrop-blur">
+                        <div id="progressBar" class="progress-bar-fill h-full bg-gradient-to-r from-red-600 to-amber-500 w-0"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between w-full text-slate-800 text-[11px] font-bold px-1">
+                        <span class="font-serif text-sm font-bold text-[#1a2744] bg-white/80 px-2 py-0.5 rounded border border-slate-300">(شكل 88)</span>
+                        <span id="timerText" class="font-mono bg-slate-900/80 text-white px-2 py-0.5 rounded-md text-[10px]">00:00 / 00:20</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- إشعار حالة التسجيل أو التجهيز -->
+            <div id="recordingOverlay" class="absolute inset-0 bg-slate-950/85 z-30 flex flex-col items-center justify-center p-6 text-center opacity-0 pointer-events-none transition-opacity duration-300">
+                <div class="w-16 h-16 rounded-full border-4 border-red-500 border-t-transparent animate-spin mb-4"></div>
+                <h3 class="text-lg font-black text-white mb-1">جاري تصوير وتجهيز الفيديو السينمائي...</h3>
+                <p class="text-xs text-slate-300 mb-4">يتم التقاط المشاهد ثلاثية الأبعاد بدقة الشورتس 9:16 وتجميع ملف الفيديو</p>
+                <div class="w-48 bg-slate-800 h-2 rounded-full overflow-hidden border border-slate-700">
+                    <div id="exportProgressBar" class="h-full bg-red-500 w-0 transition-all duration-200"></div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- شريط معلومات وتحكم السفلي -->
+    <footer class="w-full max-w-4xl bg-slate-900/60 backdrop-blur-md p-3.5 rounded-2xl border border-slate-700/60 text-xs text-slate-300 flex flex-wrap items-center justify-between gap-3 shadow-md">
+        <div class="flex items-center gap-2">
+            <i class="fa-solid fa-music text-amber-400"></i>
+            <span><strong>الموسيقى والمؤثرات:</strong> موسيقى تصويرية سنمائية إجرائية ومؤثرات انتقال مدمجة بالكامل وتُسجل داخل ملف الفيديو.</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="text-slate-400">دقة التصدير:</span>
+            <span class="px-2 py-0.5 bg-slate-800 border border-slate-700 rounded text-emerald-400 font-mono font-bold">1080x1920 (9:16)</span>
+        </div>
+    </footer>
+
+    <!-- منطق الفيديو والمشهد ثلاثي الأبعاد ومحرك التسجيل -->
+    <script>
+        // إعداد متغيرات Three.js
+        const canvas = document.getElementById('shortsCanvas');
+        let renderer, scene, camera;
+        let objectsGroup = new THREE.Group();
+        
+        // الأجسام الأربعة
+        const models = {};
+        let activeFocusTarget = null;
+        let currentSceneIndex = 0;
+        let isTimelinePlaying = false;
+        let timelineTween = null;
+
+        // مراجع عناصر الواجهة
+        const videoTitle = document.getElementById('videoTitle');
+        const badgeSub = document.getElementById('badgeSub');
+        const badgeDesc = document.getElementById('badgeDesc');
+        const progressBar = document.getElementById('progressBar');
+        const timerText = document.getElementById('timerText');
+        const cgTracker = document.getElementById('cgTracker');
+        const dynamicBadge = document.getElementById('dynamicBadge');
+        const recordingOverlay = document.getElementById('recordingOverlay');
+        const exportProgressBar = document.getElementById('exportProgressBar');
+        const btnPreview = document.getElementById('btnPreview');
+        const btnRecord = document.getElementById('btnRecord');
+        const btnAudioToggle = document.getElementById('btnAudioToggle');
+        const audioIcon = document.getElementById('audioIcon');
+        const audioStatusText = document.getElementById('audioStatusText');
+
+        // ================== محرك الموسيقى والمؤثرات الصوتية (Tone.js Engine) ==================
+        let isAudioInitialized = false;
+        let isMuted = false;
+        let audioDestinationNode = null;
+        let ambientSynth = null;
+        let chimeSynth = null;
+        let whooshSynth = null;
+        let bassSynth = null;
+        let musicLoopEvent = null;
+
+        async function initAudioEngine() {
+            if (isAudioInitialized) return;
+            try {
+                await Tone.start();
+                
+                // إنشاء مجرى صوتي للتسجيل بجانب مخرج مكبرات الصوت
+                audioDestinationNode = Tone.context.createMediaStreamDestination();
+
+                // تأثير ريفيرب (Reverb) فضائي سينمائي عميق
+                const reverb = new Tone.Reverb({ decay: 4.5, preDelay: 0.08, wet: 0.45 }).toDestination();
+                reverb.connect(audioDestinationNode);
+                await reverb.generate();
+
+                // تأثير كورس (Chorus) لدفء النغمات
+                const chorus = new Tone.Chorus(2.2, 3.5, 0.4).connect(reverb);
+
+                // 1. آلة الأجواء السينمائية (Ambient Synth) للأوتار الناعمة
+                ambientSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 1.2, decay: 1.5, sustain: 0.7, release: 2.2 }
+                }).connect(chorus);
+                ambientSynth.volume.value = -12;
+
+                // 2. آلة الرنين عند إبراز مركز الثقل (Focus CG Ping Chime)
+                chimeSynth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "triangle8" },
+                    envelope: { attack: 0.02, decay: 0.8, sustain: 0.1, release: 1.4 }
+                }).connect(reverb);
+                chimeSynth.volume.value = -8;
+
+                // 3. مؤثر الانتقال الهوائي السينمائي (Whoosh / Swoosh)
+                whooshSynth = new Tone.NoiseSynth({
+                    noise: { type: 'pink' },
+                    envelope: { attack: 0.25, decay: 0.45, sustain: 0, release: 0.3 }
+                }).connect(reverb);
+                whooshSynth.volume.value = -16;
+
+                // 4. خط باص عميق ومطمئن (Deep Cinematic Sub Bass)
+                bassSynth = new Tone.MonoSynth({
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.5, decay: 1.2, sustain: 0.8, release: 1.5 },
+                    filterEnvelope: { attack: 0.1, decay: 0.5, sustain: 0.5, release: 1.0, baseFrequency: 60, octaves: 2 }
+                }).connect(reverb);
+                bassSynth.volume.value = -10;
+
+                isAudioInitialized = true;
+            } catch (err) {
+                console.warn("Audio initialization postponed until user gesture:", err);
+            }
+        }
+
+        // تشغيل النغمات الموسيقية الخاصة بكل مشهد
+        function playSceneSoundtrack(sceneIndex) {
+            if (!isAudioInitialized || isMuted) return;
+
+            const now = Tone.now();
+
+            // صوت Whoosh سينمائي سريع عند انتقال الكاميرا
+            try {
+                if (whooshSynth) whooshSynth.triggerAttackRelease(0.35, now);
+            } catch (e) {}
+
+            // نغمات متدرجة ومتسقة مع مدة كل مشهد
+            try {
+                if (sceneIndex === 0) {
+                    // مقدمة غامضة وتشويقية (Am9 -> Fmaj7)
+                    ambientSynth.triggerAttackRelease(["A3", "C4", "E4", "B4"], 3.0, now + 0.1);
+                    bassSynth.triggerAttackRelease("A1", 3.2, now + 0.1);
+                    setTimeout(() => playCGHighlightSound(), 800);
+                } else if (sceneIndex === 1) {
+                    // مشهد القدر (Dm7 -> F)
+                    ambientSynth.triggerAttackRelease(["D3", "F3", "A3", "C4"], 3.5, now + 0.1);
+                    bassSynth.triggerAttackRelease("D2", 3.5, now + 0.1);
+                    setTimeout(() => playCGHighlightSound(), 600);
+                } else if (sceneIndex === 2) {
+                    // مشهد الكرسي (G -> Em7)
+                    ambientSynth.triggerAttackRelease(["G3", "B3", "D4", "F#4"], 3.5, now + 0.1);
+                    bassSynth.triggerAttackRelease("G1", 3.5, now + 0.1);
+                    setTimeout(() => playCGHighlightSound(), 600);
+                } else if (sceneIndex === 3) {
+                    // مشهد الفنجان (Cmaj7 -> Em)
+                    ambientSynth.triggerAttackRelease(["C3", "E3", "G3", "B3"], 3.5, now + 0.1);
+                    bassSynth.triggerAttackRelease("C2", 3.5, now + 0.1);
+                    setTimeout(() => playCGHighlightSound(), 600);
+                } else if (sceneIndex === 4) {
+                    // مشهد الموزة والختام (Fmaj7 -> Gsus4 -> A) ذروة سينمائية ملهمة
+                    ambientSynth.triggerAttackRelease(["F3", "A3", "C4", "E4"], 2.2, now + 0.1);
+                    ambientSynth.triggerAttackRelease(["A3", "C#4", "E4", "A4"], 2.5, now + 2.3);
+                    bassSynth.triggerAttackRelease("F1", 2.2, now + 0.1);
+                    bassSynth.triggerAttackRelease("A1", 2.5, now + 2.3);
+                    setTimeout(() => playCGHighlightSound(), 700);
+                }
+            } catch (e) {
+                console.warn(e);
+            }
+        }
+
+        // رنين لطيف عند التركيز على مركز الثقل
+        function playCGHighlightSound() {
+            if (!isAudioInitialized || isMuted || !chimeSynth) return;
+            const now = Tone.now();
+            try {
+                chimeSynth.triggerAttackRelease(["E5", "B5"], 0.6, now);
+            } catch (e) {}
+        }
+
+        // تبديل كتم الصوت
+        btnAudioToggle.addEventListener('click', async () => {
+            if (!isAudioInitialized) {
+                await initAudioEngine();
+            }
+            isMuted = !isMuted;
+            if (isMuted) {
+                Tone.Destination.mute = true;
+                audioIcon.className = "fa-solid fa-volume-xmark text-slate-400";
+                audioStatusText.innerText = "الموسيقى مكتومة";
+                btnAudioToggle.classList.replace('text-amber-300', 'text-slate-400');
+            } else {
+                Tone.Destination.mute = false;
+                audioIcon.className = "fa-solid fa-volume-high text-amber-300";
+                audioStatusText.innerText = "الموسيقى مفعلة";
+                btnAudioToggle.classList.replace('text-slate-400', 'text-amber-300');
+            }
+        });
+
+        // ألوان مطابقة تماماً للمرجع
+        const PALETTE = {
+            pot: 0x8a929a,
+            chair: 0xb58b5c,
+            cup: 0xc3c7cb,
+            cgRed: 0xd91e1e
+        };
+
+        // سيناريو لقطات الشورتس (20 ثانية سينمائية شاملة)
+        const SCENES = [
+            {
+                id: 'intro',
+                title: 'أين يقع مركز الثقل (CG)؟',
+                sub: 'مفاجأة فيزيائية!',
+                desc: 'قد تتفاجأ أن مركز الثقل لا يقع دائماً داخل مادة الجسم، بل يمكن أن يكون معلقاً في الفراغ!',
+                camPos: { x: 0, y: 0.6, z: 12.8 },
+                lookAt: { x: 0, y: 0.2, z: 0 },
+                targetMesh: null,
+                duration: 3.5
+            },
+            {
+                id: 'pot',
+                title: '1. قِدر الطهي المجوف',
+                sub: 'في الهواء داخل التجويف',
+                desc: 'بسبب تماثل الأسطوانة وتجويفها، يقع مركز الثقل في الفراغ الهوائي داخل القدر تماماً!',
+                camPos: { x: -4.2, y: 1.8, z: 4.8 },
+                lookAt: { x: -4.2, y: 0.9, z: 0 },
+                targetMesh: () => models.potCG,
+                duration: 4.0
+            },
+            {
+                id: 'chair',
+                title: '2. الكرسي الخشبي',
+                sub: 'معلق أسفل المقعد!',
+                desc: 'بسبب كتلة الأرجل ومسند الظهر، يقع مركز الثقل في الفضاء الفارغ تحت لوح المقعد!',
+                camPos: { x: -0.3, y: 1.2, z: 5.2 },
+                lookAt: { x: -0.3, y: 0.8, z: 0 },
+                targetMesh: () => models.chairCG,
+                duration: 4.0
+            },
+            {
+                id: 'cup',
+                title: '3. فنجان الشاي ذو المقبض',
+                sub: 'داخل الهواء مع إزاحة طفيفة',
+                desc: 'كتلة المقبض تزيحه قليلاً، فيستقر مركز الثقل في فراغ الفنجان الداخلي!',
+                camPos: { x: 3.2, y: 2.8, z: 3.6 },
+                lookAt: { x: 3.2, y: 2.2, z: 0 },
+                targetMesh: () => models.cupCG,
+                duration: 4.0
+            },
+            {
+                id: 'banana',
+                title: '4. الموزة المقوسة الحقيقية',
+                sub: 'خارج مادة الجسم كلياً!',
+                desc: 'بسبب الشكل الهلالي، يقع مركز الثقل في الفراغ الخارجي المقابل لتقعر الموزة دون لمسها!',
+                camPos: { x: 4.8, y: 0.2, z: 3.8 },
+                lookAt: { x: 4.8, y: -0.4, z: 0 },
+                targetMesh: () => models.bananaCG,
+                duration: 4.5
+            }
+        ];
+
+        const TOTAL_DURATION = SCENES.reduce((acc, s) => acc + s.duration, 0); // 20 ثانية
+
+        // 1. تهيئة بيئة Three.js بدقة وجودة عالية
+        function initThree() {
+            const width = canvas.clientWidth || 360;
+            const height = canvas.clientHeight || 640;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xfbfcfe);
+
+            // كاميرا عمودية مخصصة للنسبة الرأسية 9:16
+            camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 100);
+            camera.position.set(0, 0.6, 12.8);
+
+            renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                antialias: true,
+                preserveDrawingBuffer: true, // ضروري جداً لتسجيل الفيديو بسلاسة
+                powerPreference: "high-performance"
+            });
+            renderer.setSize(width, height, false);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // إضاءة سينمائية ناعمة
+            setupLights();
+
+            // بناء النماذج الأربعة المتقنة
+            createPot();
+            createChair();
+            createCup();
+            createBanana();
+
+            scene.add(objectsGroup);
+            window.addEventListener('resize', onResize);
+            onResize();
+        }
+
+        function setupLights() {
+            const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+            scene.add(ambient);
+
+            const keyLight = new THREE.DirectionalLight(0xfffaed, 0.9);
+            keyLight.position.set(-6, 10, 8);
+            keyLight.castShadow = true;
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xecf4ff, 0.5);
+            fillLight.position.set(7, 4, 6);
+            scene.add(fillLight);
+
+            const rimLight = new THREE.DirectionalLight(0xffffff, 0.3);
+            rimLight.position.set(0, -6, -4);
+            scene.add(rimLight);
+        }
+
+        // دالة إنشاء علامة مركز الثقل CG
+        function createCGMarker(radius = 0.16) {
+            const group = new THREE.Group();
+            const geo = new THREE.SphereGeometry(radius, 32, 32);
+            const mat = new THREE.MeshStandardMaterial({
+                color: PALETTE.cgRed,
+                emissive: 0x991111,
+                emissiveIntensity: 0.5,
+                roughness: 0.2
+            });
+            const sphere = new THREE.Mesh(geo, mat);
+            group.add(sphere);
+
+            // حلقة خارجية متوهجة
+            const ringGeo = new THREE.RingGeometry(radius * 1.3, radius * 1.6, 32);
+            const ringMat = new THREE.MeshBasicMaterial({
+                color: 0xef4444,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.7
+            });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            group.add(ring);
+            group.userData = { ring: ring };
+            return group;
+        }
+
+        // بناء القِدر
+        function createPot() {
+            const potGroup = new THREE.Group();
+            potGroup.position.set(-4.2, 0.2, 0);
+
+            const mat = new THREE.MeshStandardMaterial({ color: PALETTE.pot, roughness: 0.4, metalness: 0.4, side: THREE.DoubleSide });
+            const body = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.35, 2.0, 40, 1, true), mat);
+            body.position.y = 1.0;
+            potGroup.add(body);
+
+            const bottom = new THREE.Mesh(new THREE.CircleGeometry(1.35, 40), mat);
+            bottom.rotation.x = -Math.PI / 2;
+            potGroup.add(bottom);
+
+            // المقابض
+            const hGeo = new THREE.TorusGeometry(0.32, 0.06, 12, 24, Math.PI);
+            const hL = new THREE.Mesh(hGeo, mat);
+            hL.rotation.z = Math.PI / 2;
+            hL.position.set(-1.52, 1.3, 0);
+            potGroup.add(hL);
+
+            const hR = new THREE.Mesh(hGeo, mat);
+            hR.rotation.z = -Math.PI / 2;
+            hR.position.set(1.52, 1.3, 0);
+            potGroup.add(hR);
+
+            // مركز الثقل في الفراغ داخل القدر
+            const cg = createCGMarker(0.18);
+            cg.position.set(0, 0.95, 0);
+            potGroup.add(cg);
+            models.potCG = cg;
+
+            objectsGroup.add(potGroup);
+            models.pot = potGroup;
+        }
+
+        // بناء الكرسي
+        function createChair() {
+            const chairGroup = new THREE.Group();
+            chairGroup.position.set(-0.3, -0.6, 0);
+
+            const woodMat = new THREE.MeshStandardMaterial({ color: PALETTE.chair, roughness: 0.65, metalness: 0.05 });
+
+            // المقعد
+            const seat = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 1.8), woodMat);
+            seat.position.set(0, 1.8, 0);
+            chairGroup.add(seat);
+
+            // الأرجل الأربعة
+            const legGeo = new THREE.CylinderGeometry(0.08, 0.06, 1.85, 16);
+            const positions = [
+                [-0.7, 0.9, 0.65, 0.08, 0.08],
+                [0.7, 0.9, 0.65, -0.08, 0.08],
+                [-0.7, 0.9, -0.65, 0.08, -0.08],
+                [0.7, 0.9, -0.65, -0.08, -0.08]
+            ];
+            positions.forEach(p => {
+                const leg = new THREE.Mesh(legGeo, woodMat);
+                leg.position.set(p[0], p[1], p[2]);
+                leg.rotation.z = p[3];
+                leg.rotation.x = p[4];
+                chairGroup.add(leg);
+            });
+
+            // مسند الظهر
+            const postGeo = new THREE.CylinderGeometry(0.07, 0.07, 2.4, 16);
+            const pL = new THREE.Mesh(postGeo, woodMat);
+            pL.position.set(-0.75, 3.0, -0.8);
+            chairGroup.add(pL);
+
+            const pR = new THREE.Mesh(postGeo, woodMat);
+            pR.position.set(0.75, 3.0, -0.8);
+            chairGroup.add(pR);
+
+            const crest = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.35, 0.12), woodMat);
+            crest.position.set(0, 4.1, -0.8);
+            chairGroup.add(crest);
+
+            const centerSplatter = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.12, 2.0, 16), woodMat);
+            centerSplatter.position.set(0, 2.9, -0.8);
+            centerSplatter.scale.set(1, 1, 0.3);
+            chairGroup.add(centerSplatter);
+
+            // مركز الثقل في الفراغ أسفل المقعد
+            const cg = createCGMarker(0.18);
+            cg.position.set(0, 1.25, 0);
+            chairGroup.add(cg);
+            models.chairCG = cg;
+
+            chairGroup.rotation.y = -0.3;
+            objectsGroup.add(chairGroup);
+            models.chair = chairGroup;
+        }
+
+        // بناء الفنجان
+        function createCup() {
+            const cupGroup = new THREE.Group();
+            cupGroup.position.set(3.2, 1.8, 0);
+
+            const mat = new THREE.MeshStandardMaterial({ color: PALETTE.cup, roughness: 0.3, metalness: 0.2, side: THREE.DoubleSide });
+
+            const points = [
+                new THREE.Vector2(0, 0),
+                new THREE.Vector2(0.4, 0.05),
+                new THREE.Vector2(0.65, 0.4),
+                new THREE.Vector2(0.9, 0.85),
+                new THREE.Vector2(0.95, 1.0),
+                new THREE.Vector2(0.88, 1.0),
+                new THREE.Vector2(0.6, 0.4),
+                new THREE.Vector2(0, 0.1)
+            ];
+            const cupBody = new THREE.Mesh(new THREE.LatheGeometry(points, 32), mat);
+            cupGroup.add(cupBody);
+
+            const handle = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 12, 24, Math.PI * 1.25), mat);
+            handle.position.set(0.9, 0.55, 0);
+            handle.rotation.z = -Math.PI / 1.5;
+            cupGroup.add(handle);
+
+            const cg = createCGMarker(0.12);
+            cg.position.set(0.08, 0.6, 0);
+            cupGroup.add(cg);
+            models.cupCG = cg;
+
+            cupGroup.rotation.y = -0.25;
+            objectsGroup.add(cupGroup);
+            models.cup = cupGroup;
+        }
+
+        // خامة الموزة الإجرائية
+        function createRealisticBananaTexture() {
+            const cvs = document.createElement('canvas');
+            cvs.width = 512;
+            cvs.height = 256;
+            const ctx = cvs.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, cvs.width, 0);
+            grad.addColorStop(0.0, '#382b13');
+            grad.addColorStop(0.05, '#8f8125');
+            grad.addColorStop(0.15, '#fad538');
+            grad.addColorStop(0.85, '#fde047');
+            grad.addColorStop(0.93, '#8ea832');
+            grad.addColorStop(1.0, '#322d14');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+            // خطوط تضليع طبيعية
+            ctx.fillStyle = 'rgba(120, 105, 20, 0.25)';
+            for (let i = 0; i < 5; i++) {
+                ctx.fillRect(0, (cvs.height / 5) * i + 10, cvs.width, 3);
+            }
+
+            const tex = new THREE.CanvasTexture(cvs);
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            return tex;
+        }
+
+        // بناء الموزة الواقعية
+        function createBanana() {
+            const bananaGroup = new THREE.Group();
+            bananaGroup.position.set(4.8, -0.9, 0);
+
+            const curvePoints = [
+                new THREE.Vector3(-1.8, 0.15, 0),
+                new THREE.Vector3(-1.2, -0.65, 0.05),
+                new THREE.Vector3(-0.35, -0.92, 0.08),
+                new THREE.Vector3(0.65, -0.68, 0.05),
+                new THREE.Vector3(1.35, -0.05, 0),
+                new THREE.Vector3(1.7, 0.8, -0.05)
+            ];
+            const curve = new THREE.CatmullRomCurve3(curvePoints, false, 'centripetal');
+
+            const numSeg = 44;
+            const radSeg = 6;
+            const tex = createRealisticBananaTexture();
+            const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, metalness: 0.08 });
+
+            const geo = new THREE.BufferGeometry();
+            const pos = [], norms = [], uvs = [], idxs = [];
+            const frames = curve.computeFrenetFrames(numSeg, false);
+
+            for (let i = 0; i <= numSeg; i++) {
+                const u = i / numSeg;
+                const pt = curve.getPointAt(u);
+                const N = frames.normals[i];
+                const B = frames.binormals[i];
+
+                let r = Math.sin(Math.pow(u, 0.85) * Math.PI) * 0.42;
+                if (u < 0.08) r = 0.08 + (u / 0.08) * 0.14;
+                if (u > 0.88) r = 0.15 + (1 - (u - 0.88) / 0.12) * 0.16;
+
+                for (let j = 0; j <= radSeg; j++) {
+                    const v = j / radSeg;
+                    const angle = v * Math.PI * 2;
+                    const rVar = r * (1.0 + Math.cos(angle * 5) * 0.08);
+
+                    const cx = -Math.cos(angle) * rVar;
+                    const cy = Math.sin(angle) * rVar;
+
+                    const normal = new THREE.Vector3().addScaledVector(N, cx).addScaledVector(B, cy).normalize();
+                    const vertex = new THREE.Vector3().copy(pt).addScaledVector(N, cx).addScaledVector(B, cy);
+
+                    pos.push(vertex.x, vertex.y, vertex.z);
+                    norms.push(normal.x, normal.y, normal.z);
+                    uvs.push(u, v);
+                }
+            }
+
+            for (let i = 0; i < numSeg; i++) {
+                for (let j = 0; j < radSeg; j++) {
+                    const a = i * (radSeg + 1) + j;
+                    const b = (i + 1) * (radSeg + 1) + j;
+                    const c = (i + 1) * (radSeg + 1) + (j + 1);
+                    const d = i * (radSeg + 1) + (j + 1);
+                    idxs.push(a, b, d);
+                    idxs.push(b, c, d);
+                }
+            }
+
+            geo.setIndex(idxs);
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('normal', new THREE.Float32BufferAttribute(norms, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+
+            const bananaMesh = new THREE.Mesh(geo, mat);
+            bananaGroup.add(bananaMesh);
+
+            // الطرف الأسود
+            const tipMesh = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.22, 8), new THREE.MeshStandardMaterial({ color: 0x1f190e, roughness: 0.9 }));
+            tipMesh.position.set(-1.9, 0.22, 0);
+            tipMesh.rotation.z = Math.PI / 1.7;
+            bananaGroup.add(tipMesh);
+
+            // الجذع الأخضر
+            const stemMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.08, 0.1, 0.45, 6),
+                new THREE.MeshStandardMaterial({ color: 0x4d531a, roughness: 0.8 })
+            );
+            stemMesh.position.set(1.85, 1.0, -0.06);
+            stemMesh.rotation.z = -0.3;
+            bananaGroup.add(stemMesh);
+
+            // مركز الثقل خارج الموزة تماماً
+            const cg = createCGMarker(0.14);
+            cg.position.set(0.15, 0.08, 0.06);
+            bananaGroup.add(cg);
+            models.bananaCG = cg;
+
+            bananaGroup.rotation.y = 0.2;
+            bananaGroup.rotation.z = 0.04;
+            objectsGroup.add(bananaGroup);
+            models.banana = bananaGroup;
+        }
+
+        // تحديث إحداثيات مؤشر النقطة الحمراء على الشاشة
+        const projVec = new THREE.Vector3();
+        function updateCGTracker() {
+            if (!activeFocusTarget) {
+                cgTracker.style.opacity = '0';
+                return;
+            }
+            activeFocusTarget.getWorldPosition(projVec);
+            projVec.project(camera);
+
+            if (projVec.z > 1) {
+                cgTracker.style.opacity = '0';
+                return;
+            }
+
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const x = (projVec.x * 0.5 + 0.5) * w;
+            const y = (-projVec.y * 0.5 + 0.5) * h;
+
+            cgTracker.style.opacity = '1';
+            cgTracker.style.left = `${x}px`;
+            cgTracker.style.top = `${y}px`;
+        }
+
+        function onResize() {
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            if (renderer && camera) {
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h, false);
+            }
+        }
+
+        // 2. محرك السينما والجدول الزمني (Timeline Engine)
+        let currentLookAt = new THREE.Vector3(0, 0, 0);
+
+        async function playShortsTimeline(onComplete) {
+            // تفعيل محرك الصوت تلقائياً عند أول تشغيل
+            if (!isAudioInitialized) {
+                await initAudioEngine();
+            }
+
+            if (timelineTween) timelineTween.kill();
+            isTimelinePlaying = true;
+
+            const tl = gsap.timeline({
+                onUpdate: () => {
+                    const progress = tl.progress();
+                    progressBar.style.width = `${progress * 100}%`;
+                    const currentSec = (progress * TOTAL_DURATION).toFixed(1);
+                    timerText.innerText = `00:${currentSec < 10 ? '0' : ''}${Math.floor(currentSec)} / 00:20`;
+                },
+                onComplete: () => {
+                    isTimelinePlaying = false;
+                    if (onComplete) onComplete();
+                }
+            });
+
+            timelineTween = tl;
+
+            let accumulatedTime = 0;
+            SCENES.forEach((sceneData, idx) => {
+                tl.call(() => {
+                    currentSceneIndex = idx;
+                    activeFocusTarget = sceneData.targetMesh ? sceneData.targetMesh() : null;
+
+                    // تحديث النصوص
+                    videoTitle.innerText = sceneData.title;
+                    badgeSub.innerText = sceneData.sub;
+                    badgeDesc.innerText = sceneData.desc;
+
+                    // تشغيل المقطع الموسيقي والمؤثرات لهذا المشهد
+                    playSceneSoundtrack(idx);
+
+                    // تأثير حركي خفيف على النصوص
+                    gsap.fromTo(dynamicBadge, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4 });
+                }, null, accumulatedTime);
+
+                // تحريك الكاميرا إلى الموضع المستهدف بحركة سينمائية
+                tl.to(camera.position, {
+                    x: sceneData.camPos.x,
+                    y: sceneData.camPos.y,
+                    z: sceneData.camPos.z,
+                    duration: sceneData.duration,
+                    ease: "power2.inOut"
+                }, accumulatedTime);
+
+                tl.to(currentLookAt, {
+                    x: sceneData.lookAt.x,
+                    y: sceneData.lookAt.y,
+                    z: sceneData.lookAt.z,
+                    duration: sceneData.duration,
+                    ease: "power2.inOut",
+                    onUpdate: () => camera.lookAt(currentLookAt)
+                }, accumulatedTime);
+
+                accumulatedTime += sceneData.duration;
+            });
+        }
+
+        // 3. أداة تسجيل الفيديو وتصدير MP4 / WebM مع دمج الصوت
+        async function recordAndExportVideo() {
+            // تهيئة الصوت لضمان وجود مسار الصوت داخل التسجيل
+            if (!isAudioInitialized) {
+                await initAudioEngine();
+            }
+
+            // تعطيل الأزرار أثناء التسجيل
+            btnRecord.disabled = true;
+            btnPreview.disabled = true;
+            btnAudioToggle.disabled = true;
+            recordingOverlay.classList.remove('opacity-0', 'pointer-events-none');
+            recordingOverlay.classList.add('opacity-100');
+
+            // التقاط بث الكانفاس (60 إطار في الثانية للنعومة السينمائية)
+            const videoStream = canvas.captureStream(60);
+
+            // دمج دفق الصوت من Tone.js في المسار الموحد للتسجيل
+            let combinedStream = videoStream;
+            if (audioDestinationNode && audioDestinationNode.stream) {
+                const audioTracks = audioDestinationNode.stream.getAudioTracks();
+                if (audioTracks.length > 0) {
+                    combinedStream = new MediaStream([
+                        ...videoStream.getVideoTracks(),
+                        audioTracks[0]
+                    ]);
+                }
+            }
+
+            // تحديد أفضل ترميز مدعوم في متصفح المستخدم
+            let mimeType = 'video/webm;codecs=vp9,opus';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/webm;codecs=vp8,opus';
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'video/webm';
+                }
+            }
+
+            const recorder = new MediaRecorder(combinedStream, {
+                mimeType: mimeType,
+                videoBitsPerSecond: 12000000 // 12 Mbps جودة فيديو فائقة
+            });
+
+            const recordedChunks = [];
+            recorder.ondataavailable = (e) => {
+                if (e.data && e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                }
+            };
+
+            recorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: mimeType });
+                const videoUrl = URL.createObjectURL(blob);
+
+                // تنزيل الملف تلقائياً
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = videoUrl;
+                a.download = `Center_of_Gravity_Shorts_Audio_9x16.webm`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(videoUrl);
+                }, 200);
+
+                // إعادة الواجهة
+                recordingOverlay.classList.remove('opacity-100');
+                recordingOverlay.classList.add('opacity-0', 'pointer-events-none');
+                btnRecord.disabled = false;
+                btnPreview.disabled = false;
+                btnAudioToggle.disabled = false;
+            };
+
+            // بدء التسجيل وتشغيل المشهد من البداية
+            recorder.start(100);
+
+            // محاكاة شريط تحميل التصدير
+            gsap.fromTo(exportProgressBar, { width: '0%' }, { width: '100%', duration: TOTAL_DURATION, ease: 'linear' });
+
+            playShortsTimeline(() => {
+                recorder.stop();
+            });
+        }
+
+        // إعداد أزرار التحكم
+        btnPreview.addEventListener('click', () => {
+            playShortsTimeline();
+        });
+
+        btnRecord.addEventListener('click', () => {
+            recordAndExportVideo();
+        });
+
+        // حلقة الرسم والتصيير الحركي
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getDelta();
+            const elapsed = clock.getElapsedTime();
+
+            // دوران الحلقات المتوهجة حول مراكز الثقل
+            [models.potCG, models.chairCG, models.cupCG, models.bananaCG].forEach(cg => {
+                if (cg && cg.userData && cg.userData.ring) {
+                    cg.userData.ring.rotation.z += delta * 1.8;
+                }
+            });
+
+            // تدوير خفيف للمجسمات لإضفاء لمسة ثلاثية الأبعاد جذابة
+            if (models.pot) models.pot.rotation.y = Math.sin(elapsed * 0.5) * 0.15;
+            if (models.chair) models.chair.rotation.y = -0.3 + Math.sin(elapsed * 0.4) * 0.1;
+            if (models.cup) models.cup.rotation.y = -0.25 + Math.sin(elapsed * 0.6) * 0.2;
+            if (models.banana) models.banana.rotation.y = 0.2 + Math.cos(elapsed * 0.5) * 0.15;
+
+            camera.lookAt(currentLookAt);
+            renderer.render(scene, camera);
+            updateCGTracker();
+        }
+
+        // بدء التشغيل التلقائي عند التحميل
+        window.onload = () => {
+            initThree();
+            animate();
+            // تفعيل تلقائي عند أول لمسة أو نقرة لبدء تشغيل الصوت وفقاً لسياسات المتصفحات
+            const startOnFirstInteraction = () => {
+                initAudioEngine();
+                window.removeEventListener('click', startOnFirstInteraction);
+                window.removeEventListener('touchstart', startOnFirstInteraction);
+            };
+            window.addEventListener('click', startOnFirstInteraction);
+            window.addEventListener('touchstart', startOnFirstInteraction);
+
+            setTimeout(() => {
+                playShortsTimeline();
+            }, 800);
+        };
+    </script>
+</body>
+</html>

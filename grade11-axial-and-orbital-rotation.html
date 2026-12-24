@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>توليد فيديو شورت: الدوران المحوري والمداري</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* خلفية بيئة العمل بتنسيق الورق المسطر */
+        body {
+            background-color: #f6f3ea;
+            background-image: 
+                linear-gradient(90deg, transparent 40px, rgba(239, 68, 68, 0.25) 40px, rgba(239, 68, 68, 0.25) 42px, transparent 42px),
+                linear-gradient(#e7e0cc 1px, transparent 1px);
+            background-size: 100% 100%, 100% 28px;
+            min-height: 100vh;
+        }
+
+        /* إطار شاشة الهاتف للشورت 9:16 */
+        .phone-frame {
+            position: relative;
+            width: 320px;
+            height: 568px; /* نسبة 9:16 عمودية مصغرة للعرض المريح */
+            border-radius: 36px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 10px #1e293b;
+            overflow: hidden;
+            background: #0f172a;
+        }
+
+        @media (min-width: 640px) {
+            .phone-frame {
+                width: 360px;
+                height: 640px;
+            }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .pulse-badge {
+            animation: pulse-glow 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.9; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.04); }
+        }
+    </style>
+</head>
+<body class="py-6 px-3 sm:px-6 flex flex-col items-center">
+
+    <!-- شريط الرأس -->
+    <div class="max-w-4xl w-full text-center mb-6">
+        <span class="inline-block bg-blue-100 text-blue-800 text-xs sm:text-sm font-black px-4 py-1.5 rounded-full mb-2 shadow-sm">
+            🎬 صانع فيديو الشورت العلمي (9:16 Shorts / Reels)
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-black text-slate-800">
+            فيديو توضيحي: الفرق بين الدوران المحوري والمداري
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1 font-semibold">
+            شاهد العرض المباشر، استمع إلى الموسيقى التوضيحية المولدة، وقُم بتصدير وتحميل فيديو MP4 عالي الجودة بنقرة واحدة!
+        </p>
+    </div>
+
+    <!-- لوحة التحكم والشاشة العمودية -->
+    <div class="max-w-4xl w-full flex flex-col lg:flex-row items-center justify-center gap-8 bg-white/90 backdrop-blur border border-amber-200/80 rounded-3xl p-6 sm:p-8 shadow-xl">
+        
+        <!-- معاينة شاشة الشورت (Aspect Ratio 9:16) -->
+        <div class="flex flex-col items-center">
+            <div class="phone-frame">
+                <!-- شاشة الرسم الداخلية -->
+                <canvas id="videoCanvas" width="720" height="1280"></canvas>
+            </div>
+            <div class="mt-3 flex items-center gap-2 text-xs font-bold text-slate-500">
+                <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                <span>دقة الشورت: 720×1280 (HD 9:16)</span>
+            </div>
+        </div>
+
+        <!-- خيارات التحكم والتسجيل والتنزيل -->
+        <div class="flex-1 max-w-md flex flex-col gap-5 text-right w-full">
+            
+            <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
+                <h3 class="text-sm font-extrabold text-amber-900 mb-2 flex items-center gap-2">
+                    <span>🎵</span> الصوت والموسيقى المدمجة:
+                </h3>
+                <p class="text-xs text-slate-600 leading-relaxed font-semibold">
+                    يتم توليد مقطوعة موسيقية إلكترونية علمية حية ومتوافقة مع الحركة عبر ترددات صوتية برمجية مدمجة دون أي روابط خارجية، وتُسجل داخل الفيديو تلقائياً.
+                </p>
+                <div class="mt-3 flex items-center gap-3">
+                    <button id="btnToggleSound" onclick="toggleAudioPreview()" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+                        <span id="soundIcon">🔊</span>
+                        <span id="soundText">تشغيل الصوت أثناء المعاينة</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- محدد المشهد في الفيديو -->
+            <div class="space-y-2">
+                <label class="text-xs font-bold text-slate-700">المشهد المعروض في المعاينة:</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="setPreviewScene(0)" id="scBtn0" class="py-2 text-xs font-bold rounded-xl transition bg-blue-600 text-white shadow">
+                        1. المقدمة والأرض
+                    </button>
+                    <button onclick="setPreviewScene(1)" id="scBtn1" class="py-2 text-xs font-bold rounded-xl transition bg-slate-100 hover:bg-slate-200 text-slate-700">
+                        2. المداري (الشمس)
+                    </button>
+                    <button onclick="setPreviewScene(2)" id="scBtn2" class="py-2 text-xs font-bold rounded-xl transition bg-slate-100 hover:bg-slate-200 text-slate-700">
+                        3. الساقية والملخص
+                    </button>
+                </div>
+            </div>
+
+            <!-- أزرار التشغيل والتصدير -->
+            <div class="pt-3 border-t border-slate-200 space-y-3">
+                <button id="btnRecord" onclick="startExportProcess()" class="w-full py-3.5 px-6 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white font-extrabold rounded-2xl shadow-lg hover:shadow-red-500/25 flex items-center justify-center gap-3 transition transform active:scale-95">
+                    <span class="text-lg">⏺️</span>
+                    <span id="recordLabel">تسجيل وتصدير فيديو الشورت (MP4)</span>
+                </button>
+
+                <!-- شريط التقدم أثناء التصدير -->
+                <div id="exportProgressContainer" class="hidden space-y-1.5">
+                    <div class="flex justify-between text-xs font-bold text-slate-600">
+                        <span id="exportStatusText">جاري رندر وتسجيل المشاهد والصوت...</span>
+                        <span id="exportPercentText">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 rounded-full h-2.5 overflow-hidden">
+                        <div id="exportProgressBar" class="bg-red-600 h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- زر التحميل المباشر بعد انتهاء الرندر -->
+                <div id="downloadContainer" class="hidden">
+                    <a id="downloadLink" href="#" download="rotation_vs_revolution_short.mp4" class="w-full py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl shadow-md flex items-center justify-center gap-2 transition text-center text-sm">
+                        <span>⬇️</span>
+                        <span>تحميل الفيديو المسجل (MP4) الآن</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- رسالة إرشادية -->
+            <div class="text-[11px] text-slate-500 font-semibold bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                💡 مدة الفيديو الشورت المصدر: <strong>16 ثانية</strong> تشمل جميع محاور الدرس بصرياً، نصوص بارزة، ورسوم ثلاثية الأبعاد متحركة مع موسيقى علمية متناسقة.
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- كود المحاكاة والمحرك الصوتي ومسجل الفيديو -->
+    <script>
+        // إعدادات الكانفاس للفيديو العمودي
+        const canvas = document.getElementById('videoCanvas');
+        const ctx = canvas.getContext('2d');
+        const CW = canvas.width;  // 720
+        const CH = canvas.height; // 1280
+
+        // متغيرات الحركة والزمن
+        let currentTime = 0;
+        let isExporting = false;
+        let previewScene = 0;
+        let autoPlayPreview = true;
+        let previewAudioActive = false;
+
+        // ثوابت الفيديو الشورت
+        const TOTAL_DURATION = 16; // 16 ثانية لفيديو الشورت
+        const FPS = 30;
+
+        // ==========================
+        // محرك الصوت والموسيقى التوليدية (Web Audio API)
+        // ==========================
+        let audioCtx = null;
+        let audioDestinationNode = null;
+        let isAudioInitialized = false;
+
+        function initAudio() {
+            if (isAudioInitialized && audioCtx) return;
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+            audioDestinationNode = audioCtx.createMediaStreamDestination();
+            isAudioInitialized = true;
+        }
+
+        // نغمات الموسيقى المنسقة بنمط علمي حماسي
+        const melodyNotes = [
+            { t: 0.0, f: 220, dur: 0.25 },
+            { t: 0.5, f: 330, dur: 0.2 },
+            { t: 1.0, f: 440, dur: 0.3 },
+            { t: 1.5, f: 330, dur: 0.2 },
+            { t: 2.0, f: 293.66, dur: 0.3 },
+            { t: 2.5, f: 370, dur: 0.25 },
+            { t: 3.0, f: 440, dur: 0.4 },
+            { t: 3.7, f: 554.37, dur: 0.25 }
+        ];
+
+        let nextNoteTime = 0;
+
+        function playSynthesizedBeat(timeInLoop, outputNode) {
+            if (!audioCtx) return;
+            const loopTime = timeInLoop % 4.0;
+
+            // كيك وإيقاع خفيف كل 0.5 ثانية
+            if (Math.abs((timeInLoop % 0.5)) < 0.03) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(110, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(35, audioCtx.currentTime + 0.12);
+
+                gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+
+                osc.connect(gain);
+                gain.connect(outputNode);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.16);
+            }
+
+            // نغمات متسلسلة للجو العلمي
+            melodyNotes.forEach(n => {
+                if (Math.abs(loopTime - n.t) < 0.02) {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(n.f, audioCtx.currentTime);
+
+                    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + n.dur);
+
+                    osc.connect(gain);
+                    gain.connect(outputNode);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + n.dur + 0.05);
+                }
+            });
+        }
+
+        function toggleAudioPreview() {
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            previewAudioActive = !previewAudioActive;
+            document.getElementById('soundIcon').innerText = previewAudioActive ? '🔊' : '🔇';
+            document.getElementById('soundText').innerText = previewAudioActive ? 'كتم صوت المعاينة' : 'تشغيل الصوت أثناء المعاينة';
+        }
+
+        // ==========================
+        // محرك رسم مشاهد الشورت (Short Render Pipeline)
+        // ==========================
+        function drawRealisticGlobe(context, x, y, radius, spinAngle) {
+            context.save();
+            context.translate(x, y);
+
+            // تدرج المحيط ثلاثي الأبعاد
+            const ocean = context.createRadialGradient(-radius * 0.35, -radius * 0.35, radius * 0.1, 0, 0, radius);
+            ocean.addColorStop(0, '#60a5fa');
+            ocean.addColorStop(0.65, '#2563eb');
+            ocean.addColorStop(1, '#1d4ed8');
+            context.fillStyle = ocean;
+            context.beginPath();
+            context.arc(0, 0, radius, 0, Math.PI * 2);
+            context.fill();
+
+            context.clip();
+
+            // قارات واقعية مبسطة متحركة
+            const continents = [
+                { lat: 10, lon: 20, rx: 22, ry: 30, col: '#16a34a' },
+                { lat: 25, lon: 45, rx: 12, ry: 14, col: '#22c55e' },
+                { lat: 48, lon: 20, rx: 18, ry: 15, col: '#15803d' },
+                { lat: 42, lon: 85, rx: 36, ry: 26, col: '#15803d' },
+                { lat: 22, lon: 78, rx: 15, ry: 18, col: '#16a34a' },
+                { lat: -25, lon: 134, rx: 19, ry: 16, col: '#16a34a' },
+                { lat: 45, lon: 260, rx: 28, ry: 20, col: '#15803d' },
+                { lat: -12, lon: 300, rx: 22, ry: 26, col: '#15803d' }
+            ];
+
+            continents.forEach(cont => {
+                const effLon = (cont.lon + (spinAngle * 180 / Math.PI)) % 360;
+                const relLon = (effLon > 180 ? effLon - 360 : effLon) * Math.PI / 180;
+                if (Math.cos(relLon) > -0.2) {
+                    const latRad = cont.lat * Math.PI / 180;
+                    const px = radius * Math.cos(latRad) * Math.sin(relLon);
+                    const py = -radius * Math.sin(latRad);
+                    const scaleX = Math.max(0.15, Math.cos(relLon));
+
+                    context.save();
+                    context.translate(px, py);
+                    context.scale(scaleX, 1);
+                    context.fillStyle = cont.col;
+                    context.beginPath();
+                    context.ellipse(0, 0, (cont.rx / 90) * radius, (cont.ry / 90) * radius, 0, 0, Math.PI * 2);
+                    context.fill();
+                    context.restore();
+                }
+            });
+
+            // خطوط الطول والعرض
+            context.strokeStyle = 'rgba(255,255,255,0.3)';
+            context.lineWidth = 1.5;
+            [-30, 0, 30].forEach(deg => {
+                const cy = -radius * Math.sin(deg * Math.PI / 180);
+                const rx = radius * Math.cos(deg * Math.PI / 180);
+                context.beginPath();
+                context.ellipse(0, cy, rx, rx * 0.28, 0, 0, Math.PI * 2);
+                context.stroke();
+            });
+
+            // إضاءة كروية ثلاثية الأبعاد
+            const shadow = context.createRadialGradient(-radius * 0.35, -radius * 0.35, 4, 0, 0, radius);
+            shadow.addColorStop(0, 'rgba(255,255,255,0.35)');
+            shadow.addColorStop(0.7, 'transparent');
+            shadow.addColorStop(1, 'rgba(5, 15, 45, 0.65)');
+            context.fillStyle = shadow;
+            context.beginPath();
+            context.arc(0, 0, radius, 0, Math.PI * 2);
+            context.fill();
+
+            context.restore();
+
+            // إطار كروي لامع
+            context.save();
+            context.strokeStyle = '#38bdf8';
+            context.lineWidth = 3;
+            context.beginPath();
+            context.arc(x, y, radius, 0, Math.PI * 2);
+            context.stroke();
+            context.restore();
+        }
+
+        // رسم سهم توجيهي مقوس
+        function drawCurveArrow(context, cx, cy, r, startAngle, endAngle, color = '#38bdf8') {
+            context.save();
+            context.strokeStyle = color;
+            context.fillStyle = color;
+            context.lineWidth = 4;
+            context.beginPath();
+            context.arc(cx, cy, r, startAngle, endAngle);
+            context.stroke();
+
+            const arrowX = cx + r * Math.cos(endAngle);
+            const arrowY = cy + r * Math.sin(endAngle);
+            const tangent = endAngle + Math.PI / 2;
+
+            context.beginPath();
+            context.moveTo(arrowX, arrowY);
+            context.lineTo(arrowX - 12 * Math.cos(tangent - 0.4), arrowY - 12 * Math.sin(tangent - 0.4));
+            context.lineTo(arrowX - 12 * Math.cos(tangent + 0.4), arrowY - 12 * Math.sin(tangent + 0.4));
+            context.closePath();
+            context.fill();
+            context.restore();
+        }
+
+        // ==========================
+        // رندر إطار الشورت لكل ثانية زمنية (t من 0 إلى 16)
+        // ==========================
+        function renderShortFrame(t) {
+            // 1. خلفية متدرجة سينمائية للشورت
+            const bgGrad = ctx.createLinearGradient(0, 0, 0, CH);
+            bgGrad.addColorStop(0, '#090d16');
+            bgGrad.addColorStop(0.5, '#0f172a');
+            bgGrad.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, CW, CH);
+
+            // شبكة ورقية هندسية خفيفة خلف المشهد
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+            ctx.lineWidth = 1;
+            for (let y = 0; y < CH; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(CW, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // شريط التقدم العلوي للشورت
+            const progress = (t % TOTAL_DURATION) / TOTAL_DURATION;
+            ctx.fillStyle = '#ef4444';
+            ctx.fillRect(0, 0, CW * progress, 8);
+
+            // ترويسة الفيديو العلوية
+            ctx.save();
+            ctx.font = '900 24px Cairo';
+            ctx.fillStyle = '#38bdf8';
+            ctx.textAlign = 'center';
+            ctx.fillText('فيزياء الحركة الدائرية • دقيقة علمية', CW / 2, 70);
+            ctx.restore();
+
+            // توزيع المشاهد على زمن الشورت (16 ثانية)
+            // المشهد 1: الدوران المحوري (0 إلى 5.5 ثانية)
+            // المشهد 2: الدوران المداري (5.5 إلى 11 ثانية)
+            // المشهد 3: الساقية الدوارة والخلاصة الذهبية (11 إلى 16 ثانية)
+            const sceneIndex = (t < 5.5) ? 0 : (t < 11.0) ? 1 : 2;
+
+            if (sceneIndex === 0) {
+                // =============== المشهد 1: الدوران المحوري ===============
+                // العنوان والبادج
+                ctx.save();
+                ctx.fillStyle = '#2563eb';
+                ctx.beginPath();
+                ctx.roundRect(CW / 2 - 190, 110, 380, 52, 26);
+                ctx.fill();
+
+                ctx.font = '900 26px Cairo';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText('1. الدوران المحوري (Rotation)', CW / 2, 146);
+
+                // الشرح التوضيحي البارز
+                ctx.font = '700 22px Cairo';
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillText('المحور يستقر: داخل الجسم (Internal Axis)', CW / 2, 215);
+                ctx.restore();
+
+                // كوكب الأرض يدور حول محوره الداخلي
+                const earthCX = CW / 2;
+                const earthCY = 540;
+                const earthR = 175;
+                const spinAngle = t * 2.8;
+
+                ctx.save();
+                ctx.translate(earthCX, earthCY);
+                ctx.rotate(23.5 * Math.PI / 180); // ميلان المحور
+
+                // خط المحور الداخلي الأحمر
+                ctx.strokeStyle = '#ef4444';
+                ctx.lineWidth = 6;
+                ctx.setLineDash([14, 8]);
+                ctx.beginPath();
+                ctx.moveTo(0, -earthR * 1.55);
+                ctx.lineTo(0, earthR * 1.55);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // أطراف المحور
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(0, -earthR * 1.55, 10, 0, Math.PI * 2);
+                ctx.arc(0, earthR * 1.55, 10, 0, Math.PI * 2);
+                ctx.fill();
+
+                // رسم خريطة الكرة الأرضية المتحركة
+                drawRealisticGlobe(ctx, 0, 0, earthR, spinAngle);
+
+                // سهم الدوران المحوري
+                drawCurveArrow(ctx, 0, 0, earthR * 1.35, -Math.PI * 0.8, -Math.PI * 0.15, '#60a5fa');
+
+                // تسمية القطب
+                ctx.font = '900 20px Cairo';
+                ctx.fillStyle = '#fca5a5';
+                ctx.textAlign = 'center';
+                ctx.fillText('محور داخلي (يخترق المركز)', 0, -earthR * 1.68);
+                ctx.restore();
+
+                // صندوق النتيجة والملاحظة المدرسية
+                ctx.save();
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(40, 880, CW - 80, 260, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '900 26px Cairo';
+                ctx.fillStyle = '#60a5fa';
+                ctx.textAlign = 'center';
+                ctx.fillText('🌍 دوران الأرض حول نفسها', CW / 2, 940);
+
+                ctx.font = '600 21px Cairo';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('• زمن الدورة: مرة واحدة كل 24 ساعة', CW / 2, 995);
+                ctx.fillText('• الظاهرة الناتجة: تعاقب الليل والنهار', CW / 2, 1045);
+                ctx.fillText('• النقاط على المحور تظل ساكنة مكانها!', CW / 2, 1095);
+                ctx.restore();
+
+            } else if (sceneIndex === 1) {
+                // =============== المشهد 2: الدوران المداري ===============
+                ctx.save();
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.roundRect(CW / 2 - 200, 110, 400, 52, 26);
+                ctx.fill();
+
+                ctx.font = '900 26px Cairo';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText('2. الدوران المداري (Revolution)', CW / 2, 146);
+
+                ctx.font = '700 22px Cairo';
+                ctx.fillStyle = '#fef08a';
+                ctx.fillText('المحور يستقر: خارج الجسم (External Axis)', CW / 2, 215);
+                ctx.restore();
+
+                // الشمس في المركز والمدار حولها
+                const orbitCX = CW / 2;
+                const orbitCY = 540;
+                const orbitR = 210;
+                const orbitAngle = (t - 5.5) * 1.5;
+
+                // رسم المدار المنقط
+                ctx.save();
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+                ctx.lineWidth = 3;
+                ctx.setLineDash([12, 8]);
+                ctx.beginPath();
+                ctx.arc(orbitCX, orbitCY, orbitR, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                // الشمس في المركز (المحور الخارجي)
+                const sunGrad = ctx.createRadialGradient(orbitCX, orbitCY, 10, orbitCX, orbitCY, 65);
+                sunGrad.addColorStop(0, '#fef08a');
+                sunGrad.addColorStop(0.6, '#f59e0b');
+                sunGrad.addColorStop(1, '#b45309');
+                ctx.fillStyle = sunGrad;
+                ctx.beginPath();
+                ctx.arc(orbitCX, orbitCY, 65, 0, Math.PI * 2);
+                ctx.fill();
+
+                // نقطة المحور الخارجي
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(orbitCX, orbitCY, 8, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = '900 19px Cairo';
+                ctx.fillStyle = '#fef3c7';
+                ctx.textAlign = 'center';
+                ctx.fillText('الشمس (المحور الخارجي)', orbitCX, orbitCY + 95);
+
+                // كوكب الأرض في المدار
+                const earthX = orbitCX + orbitR * Math.cos(orbitAngle);
+                const earthY = orbitCY + orbitR * Math.sin(orbitAngle);
+                drawRealisticGlobe(ctx, earthX, earthY, 46, t * 4);
+
+                // سهم الطواف المداري
+                drawCurveArrow(ctx, orbitCX, orbitCY, orbitR * 0.75, -Math.PI * 0.3, Math.PI * 0.35, '#f59e0b');
+
+                // بطاقة الشرح
+                ctx.save();
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(40, 880, CW - 80, 260, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '900 26px Cairo';
+                ctx.fillStyle = '#fbbf24';
+                ctx.textAlign = 'center';
+                ctx.fillText('☀️ طواف الأرض حول الشمس', CW / 2, 940);
+
+                ctx.font = '600 21px Cairo';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('• زمن الدورة: مرة واحدة كل 365.25 يوماً', CW / 2, 995);
+                ctx.fillText('• الظاهرة الناتجة: تعاقب فصول السنة الأربعة', CW / 2, 1045);
+                ctx.fillText('• كامل كتلة الجسم تطوف حول نقطة خارجية', CW / 2, 1095);
+                ctx.restore();
+
+            } else {
+                // =============== المشهد 3: الساقية الدوارة والقاعدة الذهبية ===============
+                ctx.save();
+                ctx.fillStyle = '#7c3aed';
+                ctx.beginPath();
+                ctx.roundRect(CW / 2 - 210, 110, 420, 52, 26);
+                ctx.fill();
+
+                ctx.font = '900 26px Cairo';
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText('3. لغز الساقية الدوّارة (الشكل 40)', CW / 2, 146);
+
+                ctx.font = '700 21px Cairo';
+                ctx.fillStyle = '#e9d5ff';
+                ctx.fillText('نوعان من الحركة في نفس اللعبة في آن واحد!', CW / 2, 215);
+                ctx.restore();
+
+                // رسم الساقية الدوارة بحركة سريعة
+                const wheelCX = CW / 2;
+                const wheelCY = 540;
+                const wheelR = 190;
+                const wheelAngle = (t - 11.0) * 1.8;
+
+                ctx.save();
+                ctx.translate(wheelCX, wheelCY);
+                ctx.rotate(wheelAngle);
+
+                // إطار الساقية
+                ctx.strokeStyle = '#60a5fa';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(0, 0, wheelR, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // أذرع الساقية
+                const numSpokes = 8;
+                for (let i = 0; i < numSpokes; i++) {
+                    const ang = i * Math.PI * 2 / numSpokes;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(wheelR * Math.cos(ang), wheelR * Math.sin(ang));
+                    ctx.strokeStyle = '#93c5fd';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    // كبائن الركاب
+                    const cabX = wheelR * Math.cos(ang);
+                    const cabY = wheelR * Math.sin(ang);
+                    ctx.save();
+                    ctx.translate(cabX, cabY);
+                    ctx.rotate(-wheelAngle); // الكابينة تتدلى رأسياً
+                    ctx.fillStyle = (i === 0) ? '#ef4444' : '#0ea5e9';
+                    ctx.fillRect(-18, -18, 36, 36);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(-18, -18, 36, 36);
+
+                    // رمز الراكب
+                    ctx.font = '18px Cairo';
+                    ctx.fillText('👤', -10, 8);
+                    ctx.restore();
+                }
+
+                // مركز الساقية (محور دوران الساقية)
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(0, 0, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                // بطاقة المقارنة الفورية
+                ctx.save();
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(40, 870, CW - 80, 275, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.font = '900 24px Cairo';
+                ctx.fillStyle = '#c084fc';
+                ctx.textAlign = 'center';
+                ctx.fillText('🎡 القاعدة الفيزيائية الذهبية:', CW / 2, 925);
+
+                ctx.font = '700 20px Cairo';
+                ctx.fillStyle = '#93c5fd';
+                ctx.fillText('• قرص الساقية: دوران محوري (محوره في وسطه)', CW / 2, 980);
+
+                ctx.font = '700 20px Cairo';
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('• الركاب في الكبائن: دوران مداري (محورهم خارجي)', CW / 2, 1035);
+
+                ctx.font = '800 22px Cairo';
+                ctx.fillStyle = '#4ade80';
+                ctx.fillText('✅ السر كله في موضع المحور!', CW / 2, 1100);
+                ctx.restore();
+            }
+
+            // علامة الحساب والحقوق أسفل الشورت
+            ctx.save();
+            ctx.font = 'bold 18px Cairo';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.textAlign = 'center';
+            ctx.fillText('@Physics_Shorts • فيزياء الحركة الدائرية', CW / 2, 1230);
+            ctx.restore();
+        }
+
+        // ==========================
+        // حلقة المعاينة المباشرة (Live Preview Loop)
+        // ==========================
+        let lastFrameTime = 0;
+        function previewLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const delta = (timestamp - lastFrameTime) / 1000;
+            lastFrameTime = timestamp;
+
+            if (!isExporting) {
+                if (autoPlayPreview) {
+                    currentTime = (currentTime + delta) % TOTAL_DURATION;
+                }
+                renderShortFrame(currentTime);
+
+                if (previewAudioActive && audioCtx) {
+                    playSynthesizedBeat(currentTime, audioCtx.destination);
+                }
+            }
+
+            requestAnimationFrame(previewLoop);
+        }
+
+        // اختيار المشهد أثناء المعاينة
+        function setPreviewScene(idx) {
+            previewScene = idx;
+            autoPlayPreview = false;
+            if (idx === 0) currentTime = 2.0;
+            if (idx === 1) currentTime = 7.5;
+            if (idx === 2) currentTime = 13.0;
+
+            [0, 1, 2].forEach(i => {
+                const btn = document.getElementById(`scBtn${i}`);
+                if (i === idx) {
+                    btn.className = "py-2 text-xs font-bold rounded-xl transition bg-blue-600 text-white shadow";
+                } else {
+                    btn.className = "py-2 text-xs font-bold rounded-xl transition bg-slate-100 hover:bg-slate-200 text-slate-700";
+                }
+            });
+            renderShortFrame(currentTime);
+        }
+
+        // ==========================
+        // تصدير الفيديو بصوت حقيقي وبصيغة MP4
+        // ==========================
+        async function startExportProcess() {
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                await audioCtx.resume();
+            }
+
+            isExporting = true;
+            document.getElementById('btnRecord').disabled = true;
+            document.getElementById('btnRecord').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('exportProgressContainer').classList.remove('hidden');
+            document.getElementById('downloadContainer').classList.add('hidden');
+
+            const stream = canvas.captureStream(FPS);
+
+            // إضافة مسار الصوت المدمج إلى تدفق الفيديو
+            if (audioDestinationNode && audioDestinationNode.stream) {
+                const audioTracks = audioDestinationNode.stream.getAudioTracks();
+                if (audioTracks.length > 0) {
+                    stream.addTrack(audioTracks[0]);
+                }
+            }
+
+            // فحص أفضل كودك مدعوم (MP4 / WebM مع fallback)
+            let mimeType = 'video/mp4';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/webm;codecs=vp9,opus';
+                if (!MediaRecorder.isTypeSupported(mimeType)) {
+                    mimeType = 'video/webm';
+                }
+            }
+
+            const mediaRecorder = new MediaRecorder(stream, {
+                mimeType: mimeType,
+                videoBitsPerSecond: 4500000 // جودة عالية HD 4.5 Mbps
+            });
+
+            const recordedChunks = [];
+            mediaRecorder.ondataavailable = e => {
+                if (e.data && e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                }
+            };
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: mimeType });
+                const videoURL = URL.createObjectURL(blob);
+                const dlLink = document.getElementById('downloadLink');
+                dlLink.href = videoURL;
+                // تسمية الملف بـ mp4
+                dlLink.download = (mimeType.includes('mp4')) ? 'rotation_vs_revolution_short.mp4' : 'rotation_vs_revolution_short.webm';
+
+                document.getElementById('exportProgressContainer').classList.add('hidden');
+                document.getElementById('downloadContainer').classList.remove('hidden');
+
+                document.getElementById('btnRecord').disabled = false;
+                document.getElementById('btnRecord').classList.remove('opacity-50', 'cursor-not-allowed');
+                document.getElementById('recordLabel').innerText = 'إعادة تسجيل الفيديو مجدداً 🔄';
+                isExporting = false;
+                autoPlayPreview = true;
+            };
+
+            mediaRecorder.start();
+
+            // رندر الإطارات بدقة وتسلسل زمني متصل
+            let exportTime = 0;
+            const timeStep = 1 / FPS;
+            const totalFrames = TOTAL_DURATION * FPS;
+            let currentFrame = 0;
+
+            const progressBar = document.getElementById('exportProgressBar');
+            const percentText = document.getElementById('exportPercentText');
+
+            function exportNextFrame() {
+                if (currentFrame < totalFrames) {
+                    exportTime = currentFrame * timeStep;
+                    renderShortFrame(exportTime);
+
+                    // إرسال النبضات الموسيقية إلى مسار تسجيل الفيديو
+                    if (audioDestinationNode) {
+                        playSynthesizedBeat(exportTime, audioDestinationNode);
+                    }
+
+                    currentFrame++;
+                    const percent = Math.floor((currentFrame / totalFrames) * 100);
+                    progressBar.style.width = percent + '%';
+                    percentText.innerText = percent + '%';
+
+                    // إعطاء فرصة للمتصفح لتحديث الشاشة وسحب الإطار
+                    setTimeout(exportNextFrame, 1000 / FPS);
+                } else {
+                    mediaRecorder.stop();
+                }
+            }
+
+            exportNextFrame();
+        }
+
+        // بدء تشغيل المعاينة المباشرة فور التحميل
+        window.onload = function() {
+            renderShortFrame(0);
+            requestAnimationFrame(previewLoop);
+        };
+    </script>
+</body>
+</html>

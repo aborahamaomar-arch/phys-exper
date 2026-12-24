@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تجربة استنتاج العلاقة بين الإزاحة الزاوية والإزاحة الخطية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js للرسم البياني التفاعلي -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Font Awesome للأيقونات -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- خط تجوال العربي الجميل -->
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- شريط العنوان والترويسة -->
+  <header class="bg-gradient-to-r from-indigo-700 via-indigo-800 to-purple-800 text-white shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-reverse space-x-3">
+        <div class="p-3 bg-white/10 rounded-2xl backdrop-blur-md border border-white/20 shadow-inner">
+          <i class="fa-solid fa-compass-drafting text-2xl text-amber-300"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-wide">المختبر الفيزيائي التفاعلي</h1>
+          <p class="text-xs sm:text-sm text-indigo-200">تجربة: استنتاج العلاقة بين الإزاحة الزاوية (θ) والإزاحة الخطية (s / l)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="resetAllBtn" class="px-4 py-2 bg-rose-500/80 hover:bg-rose-600 text-white text-xs sm:text-sm rounded-xl font-bold transition flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-rotate-right"></i>
+          إعادة ضبط التجربة
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- محتوى التطبيق الرئيسي -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 flex flex-col gap-6 w-full">
+
+    <!-- شريط التبويبات والمراحل التعليمية -->
+    <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-white p-2 rounded-2xl shadow-sm border border-slate-200 text-sm font-bold">
+      <button onclick="switchTab('tools')" id="tab-tools" class="tab-btn active py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition bg-indigo-600 text-white shadow-sm">
+        <i class="fa-solid fa-toolbox"></i>
+        <span>١. الأدوات</span>
+      </button>
+      <button onclick="switchTab('simulation')" id="tab-simulation" class="tab-btn py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-flask-vial"></i>
+        <span>٢. المحاكاة والخطوات</span>
+      </button>
+      <button onclick="switchTab('results')" id="tab-results" class="tab-btn py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-table-list"></i>
+        <span>٣. تسجيل القراءات</span>
+      </button>
+      <button onclick="switchTab('graph')" id="tab-graph" class="tab-btn py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>٤. الرسم البياني</span>
+      </button>
+      <button onclick="switchTab('conclusion')" id="tab-conclusion" class="tab-btn col-span-2 sm:col-span-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition text-slate-600 hover:bg-slate-100">
+        <i class="fa-solid fa-graduation-cap"></i>
+        <span>٥. الاستنتاج والحساب</span>
+      </button>
+    </nav>
+
+    <!-- القسم الأول: الأدوات اللازمة -->
+    <section id="section-tools" class="tab-section block bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <span class="text-xs uppercase tracking-wider font-extrabold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">أولاً: بطاقة الأدوات</span>
+        <h2 class="text-2xl font-extrabold text-slate-800 mt-2">الأدوات اللازمة لإجراء التجربة</h2>
+        <p class="text-slate-500 text-sm mt-1">تعرف على وظيفة كل أداة مستخدمة في قياس الإزاحة الخطية والزاوية.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- قرص دائري -->
+        <div class="group bg-slate-50 hover:bg-indigo-50/50 p-5 rounded-2xl border border-slate-200 transition duration-300 text-center flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-pink-100 text-pink-600 flex items-center justify-center text-3xl mb-3 shadow-inner group-hover:scale-110 transition transform">
+            <i class="fa-regular fa-circle-dot"></i>
+          </div>
+          <h3 class="font-bold text-slate-800 text-base mb-1">قرص دائري (بكرة)</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">بكرة ذات نصف قطر منتظم (<span class="font-bold text-pink-600">r ≈ 8 cm</span>) لقياس الدوران الزاوي بدقة.</p>
+        </div>
+
+        <!-- حامل معدني -->
+        <div class="group bg-slate-50 hover:bg-indigo-50/50 p-5 rounded-2xl border border-slate-200 transition duration-300 text-center flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-3xl mb-3 shadow-inner group-hover:scale-110 transition transform">
+            <i class="fa-solid fa-bars-staggered"></i>
+          </div>
+          <h3 class="font-bold text-slate-800 text-base mb-1">حامل معدني</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">لتثبيت محور دوران القرص بشكل رأسي وثابت أثناء الدوران.</p>
+        </div>
+
+        <!-- خيط خفيف -->
+        <div class="group bg-slate-50 hover:bg-indigo-50/50 p-5 rounded-2xl border border-slate-200 transition duration-300 text-center flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mb-3 shadow-inner group-hover:scale-110 transition transform">
+            <i class="fa-solid fa-lines-leaning"></i>
+          </div>
+          <h3 class="font-bold text-slate-800 text-base mb-1">خيط متين غير مرن</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">يلف حول محيط القرص ليمثل طول الخيط المنفلت الإزاحة الخطية (l = s).</p>
+        </div>
+
+        <!-- أثقال مناسبة -->
+        <div class="group bg-slate-50 hover:bg-indigo-50/50 p-5 rounded-2xl border border-slate-200 transition duration-300 text-center flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mb-3 shadow-inner group-hover:scale-110 transition transform">
+            <i class="fa-solid fa-weight-hanging"></i>
+          </div>
+          <h3 class="font-bold text-slate-800 text-base mb-1">أثقال مناسبة</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">تعلق في طرف الخيط للحفاظ على شدّه ومساعدته على تدوير البكرة بانسيابية.</p>
+        </div>
+
+        <!-- مسطرة مترية -->
+        <div class="group bg-slate-50 hover:bg-indigo-50/50 p-5 rounded-2xl border border-slate-200 transition duration-300 text-center flex flex-col items-center">
+          <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-3xl mb-3 shadow-inner group-hover:scale-110 transition transform">
+            <i class="fa-solid fa-ruler-combined"></i>
+          </div>
+          <h3 class="font-bold text-slate-800 text-base mb-1">مسطرة مدرجة</h3>
+          <p class="text-xs text-slate-500 leading-relaxed">لقياس طول الخيط الهابط بوحدة السنتيمتر (cm) بعد كل مرحلة دوران.</p>
+        </div>
+      </div>
+
+      <div class="mt-8 bg-indigo-50 border border-indigo-100 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-xl shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <p class="text-xs sm:text-sm text-indigo-900 leading-relaxed">
+            <strong>الفكرة الأساسية:</strong> عندما يدور القرص بزاوية <span class="font-bold">θ</span>، فإن كل نقطة على حافته تقطع مسافة خطية على محيطه تساوي طول الخيط الملفوف أو المسحوب <span class="font-bold">l</span> وفق القاعدة الفيزيائية: <span class="font-black text-indigo-700 font-mono">l = r · θ</span>.
+          </p>
+        </div>
+        <button onclick="switchTab('simulation')" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md transition whitespace-nowrap">
+          الانتقال للمحاكاة والتنفيذ <i class="fa-solid fa-arrow-left mr-1"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: خطوات العمل والمحاكاة -->
+    <section id="section-simulation" class="tab-section hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <span class="text-xs uppercase tracking-wider font-extrabold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">ثانياً: التجربة العملية</span>
+        <h2 class="text-2xl font-extrabold text-slate-800 mt-2">محاكاة المختبر الافتراضي</h2>
+        <p class="text-slate-500 text-sm mt-1">اختر عدد الدورات لمراقبة دوران البكرة وهبوط الثقل، وتأكد من القراءات الناتجة.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- قماش الرسم والمحاكاة (Canvas) -->
+        <div class="lg:col-span-7 bg-slate-900 rounded-2xl overflow-hidden shadow-inner flex flex-col relative border border-slate-800">
+          <div class="bg-slate-800 px-4 py-2 flex justify-between items-center text-xs text-slate-300 border-b border-slate-700">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>المحاكاة الفيزيائية الحية</span>
+            </div>
+            <span class="font-mono text-indigo-300">r ≈ 7.96 cm ≈ 8.0 cm</span>
+          </div>
+          
+          <div class="relative w-full h-[380px] sm:h-[420px] bg-gradient-to-b from-slate-900 to-slate-950 flex items-center justify-center p-2">
+            <canvas id="simCanvas" class="w-full h-full block cursor-pointer"></canvas>
+            
+            <!-- لوحة القياس الفوري عائمة فوق الكانفاس -->
+            <div class="absolute top-4 left-4 bg-slate-800/90 backdrop-blur-md border border-slate-700 p-3 rounded-xl text-white shadow-xl text-xs space-y-1.5 font-mono">
+              <div class="text-slate-400 text-[10px] uppercase border-b border-slate-700 pb-1 mb-1 font-bold">القيم اللحظية الحالية</div>
+              <div class="flex justify-between gap-3">
+                <span class="text-amber-300 font-sans">زاوية الدوران:</span>
+                <span id="canvasRotDeg" class="font-bold">0°</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-pink-400 font-sans">الإزاحة الزاوية (θ):</span>
+                <span id="canvasRotRad" class="font-bold">0.00 rad</span>
+              </div>
+              <div class="flex justify-between gap-3">
+                <span class="text-blue-300 font-sans">طول الخيط (l):</span>
+                <span id="canvasCordLen" class="font-bold">0.0 cm</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- شريط التحكم السريع أسفل الكانفاس -->
+          <div class="p-4 bg-slate-800 border-t border-slate-700 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <button id="stepQuarterBtn" onclick="applyPresetStep(0.25)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition">¼ دورة</button>
+              <button id="stepHalfBtn" onclick="applyPresetStep(0.50)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition">½ دورة</button>
+              <button id="stepThreeFourthBtn" onclick="applyPresetStep(0.75)" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold text-white transition">¾ دورة</button>
+              <button id="stepFullBtn" onclick="applyPresetStep(1.00)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">دورة كاملة</button>
+            </div>
+            <button onclick="resetSimulation()" class="px-3 py-1.5 rounded-lg bg-slate-700/80 hover:bg-rose-600/80 text-xs text-slate-300 hover:text-white transition">
+              <i class="fa-solid fa-arrow-rotate-left"></i> صفر المؤشر
+            </button>
+          </div>
+        </div>
+
+        <!-- تفاصيل الخطوات وإدخال المتحكمات -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+          <div class="bg-indigo-50/70 border border-indigo-100 rounded-2xl p-5">
+            <h3 class="font-bold text-indigo-950 text-base mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-indigo-600"></i>
+              خطوات تنفيذ التجربة:
+            </h3>
+            <ol class="text-xs sm:text-sm text-slate-700 space-y-2.5 list-decimal list-inside leading-relaxed">
+              <li>ثبّت البكرة الدائرية على الحامل المعدني بحيث تدور بحرية تامة.</li>
+              <li>لف الخيط حول محيط البكرة وعلق ثقلاً مناسباً بطرفه المتدلي.</li>
+              <li>ضع علامة مرجعية حمراء على حافة البكرة وضبط المسطرة عند الصفر.</li>
+              <li>أدر القرص بمقدار <strong>ربع دورة</strong> (<span class="font-mono font-bold text-indigo-700">π/2 rad</span>)، وسجل طول الخيط الهابط.</li>
+              <li>كرر الخطوة السابقة لنصف دورة (<span class="font-mono font-bold text-indigo-700">π rad</span>)، ثم ثلاثة أرباع دورة (<span class="font-mono font-bold text-indigo-700">3π/2 rad</span>)، ودورة كاملة (<span class="font-mono font-bold text-indigo-700">2π rad</span>).</li>
+            </ol>
+          </div>
+
+          <!-- شريط تمرير يدوي حر -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+            <div class="flex justify-between items-center">
+              <label class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders text-indigo-500"></i>
+                تحكم حر بزاوية الدوران:
+              </label>
+              <span id="sliderDisplay" class="text-xs font-mono font-extrabold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">0.00 rad</span>
+            </div>
+            <input type="range" id="angleSlider" min="0" max="6.283" step="0.01" value="0" class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+            <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+              <span>0 (البداية)</span>
+              <span>π/2</span>
+              <span>π</span>
+              <span>3π/2</span>
+              <span>2π (360°)</span>
+            </div>
+
+            <!-- زر إضافة القراءة للجدول -->
+            <button id="addReadingBtn" onclick="recordCurrentReading()" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus-circle"></i>
+              تسجيل القراءة الحالية في الجدول
+            </button>
+            <p id="recordNote" class="text-[11px] text-emerald-600 text-center font-medium hidden">تم نقل القراءة بنجاح إلى جدول النتائج!</p>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- القسم الثالث: تسجيل القراءات والنتائج -->
+    <section id="section-results" class="tab-section hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+      <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap justify-between items-end gap-3">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-extrabold text-purple-600 bg-purple-50 px-3 py-1 rounded-full">ثالثاً: جدول البيانات</span>
+          <h2 class="text-2xl font-extrabold text-slate-800 mt-2">تسجيل القراءات والنتائج التجريبية</h2>
+          <p class="text-slate-500 text-sm mt-1">المقارنة بين دورات البكرة وزاوية الإزاحة وطول الخيط الفعلي.</p>
+        </div>
+        <button onclick="fillSampleData()" class="px-4 py-2 bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          ملء البيانات النموذجية (من ورقة الاختبار)
+        </button>
+      </div>
+
+      <!-- الجدول كما في الورقة تماماً مع إمكانية التعديل والتفاعل -->
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+        <table class="w-full text-center border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 text-sm font-bold border-b border-slate-200">
+              <th class="py-3.5 px-4">دورة البكرة</th>
+              <th class="py-3.5 px-4">
+                زاوية الإزاحة بالراديان (θ rad)
+                <div class="text-[11px] text-purple-600 font-normal">المحور الأفقي (X)</div>
+              </th>
+              <th class="py-3.5 px-4">
+                طول الخيط (l / s) بوحدة cm
+                <div class="text-[11px] text-pink-600 font-normal">المحور الرأسي (Y)</div>
+              </th>
+              <th class="py-3.5 px-4">
+                نسبة الميل (l / θ = r)
+                <div class="text-[11px] text-slate-500 font-normal">نصف القطر المستنتج (cm)</div>
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-sm font-semibold" id="readingsTableBody">
+            <!-- ربع دورة -->
+            <tr class="hover:bg-slate-50/80 transition" id="row-1">
+              <td class="py-3 px-4 font-bold text-slate-800 flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                ربع دورة
+              </td>
+              <td class="py-3 px-4 font-mono text-purple-700">
+                <span class="text-xs bg-purple-50 px-2 py-0.5 rounded border border-purple-200">π / 2 ≈ 1.57</span>
+              </td>
+              <td class="py-3 px-4 font-mono font-bold text-pink-600">
+                <input type="number" step="0.1" value="12.5" onchange="updateCustomRow(0, this.value)" class="w-24 text-center border border-slate-200 rounded-lg p-1 font-mono focus:ring-2 focus:ring-indigo-400 outline-none">
+              </td>
+              <td class="py-3 px-4 font-mono text-slate-600" id="ratio-0">7.96 ≈ 8.0 cm</td>
+            </tr>
+            <!-- نصف دورة -->
+            <tr class="hover:bg-slate-50/80 transition" id="row-2">
+              <td class="py-3 px-4 font-bold text-slate-800 flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                نصف دورة
+              </td>
+              <td class="py-3 px-4 font-mono text-purple-700">
+                <span class="text-xs bg-purple-50 px-2 py-0.5 rounded border border-purple-200">π ≈ 3.14</span>
+              </td>
+              <td class="py-3 px-4 font-mono font-bold text-pink-600">
+                <input type="number" step="0.1" value="25.0" onchange="updateCustomRow(1, this.value)" class="w-24 text-center border border-slate-200 rounded-lg p-1 font-mono focus:ring-2 focus:ring-indigo-400 outline-none">
+              </td>
+              <td class="py-3 px-4 font-mono text-slate-600" id="ratio-1">7.96 ≈ 8.0 cm</td>
+            </tr>
+            <!-- ثلاثة أرباع دورة -->
+            <tr class="hover:bg-slate-50/80 transition" id="row-3">
+              <td class="py-3 px-4 font-bold text-slate-800 flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                ثلاثة أرباع دورة
+              </td>
+              <td class="py-3 px-4 font-mono text-purple-700">
+                <span class="text-xs bg-purple-50 px-2 py-0.5 rounded border border-purple-200">3π / 2 ≈ 4.71</span>
+              </td>
+              <td class="py-3 px-4 font-mono font-bold text-pink-600">
+                <input type="number" step="0.1" value="37.5" onchange="updateCustomRow(2, this.value)" class="w-24 text-center border border-slate-200 rounded-lg p-1 font-mono focus:ring-2 focus:ring-indigo-400 outline-none">
+              </td>
+              <td class="py-3 px-4 font-mono text-slate-600" id="ratio-2">7.96 ≈ 8.0 cm</td>
+            </tr>
+            <!-- دورة كاملة -->
+            <tr class="hover:bg-slate-50/80 transition" id="row-4">
+              <td class="py-3 px-4 font-bold text-slate-800 flex items-center justify-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>
+                دورة كاملة
+              </td>
+              <td class="py-3 px-4 font-mono text-purple-700">
+                <span class="text-xs bg-purple-50 px-2 py-0.5 rounded border border-purple-200">2π ≈ 6.28</span>
+              </td>
+              <td class="py-3 px-4 font-mono font-bold text-pink-600">
+                <input type="number" step="0.1" value="50.0" onchange="updateCustomRow(3, this.value)" class="w-24 text-center border border-slate-200 rounded-lg p-1 font-mono focus:ring-2 focus:ring-indigo-400 outline-none">
+              </td>
+              <td class="py-3 px-4 font-mono text-slate-600" id="ratio-3">7.96 ≈ 8.0 cm</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="text-xs text-slate-500 flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-indigo-500"></i>
+          <span>يمكنك تعديل أي قيمة داخل الحقول وسيقوم النظام بتحديث الرسم البياني وحسابات نصف القطر تلقائياً.</span>
+        </div>
+        <button onclick="switchTab('graph')" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md transition flex items-center gap-2">
+          <span>مشاهدة الرسم البياني المباشر</span>
+          <i class="fa-solid fa-chart-line"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- القسم الرابع: تحليل النتائج والرسم البياني -->
+    <section id="section-graph" class="tab-section hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <span class="text-xs uppercase tracking-wider font-extrabold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">رابعاً: التحليل الرياضي</span>
+        <h2 class="text-2xl font-extrabold text-slate-800 mt-2">التمثيل البياني للعلاقة بين (l) و (θ)</h2>
+        <p class="text-slate-500 text-sm mt-1">رسم الإزاحة الخطية على المحور الرأسي (y) مقابل الإزاحة الزاوية على المحور الأفقي (x).</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+        <!-- حاوية الرسم البياني -->
+        <div class="lg:col-span-8 bg-slate-50 p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-inner">
+          <div class="h-[360px] sm:h-[420px] w-full">
+            <canvas id="displaceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- بطاقة قراءة وتحليل الميل -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100 rounded-2xl p-5 shadow-sm">
+            <h3 class="text-base font-bold text-indigo-900 mb-3 flex items-center gap-2">
+              <i class="fa-solid fa-square-root-variable text-indigo-600"></i>
+              دلالة ميل الخط المستقيم (Slope)
+            </h3>
+            
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              بما أن العلاقة خطية وتمر بنقطة الأصل <span class="font-mono">(0,0)</span>، فإن معادلة الخط المستقيم هي:
+            </p>
+
+            <div class="bg-white p-3 rounded-xl border border-indigo-200 text-center font-mono text-base font-extrabold text-indigo-700 mb-3 shadow-sm">
+              l = Slope · θ
+            </div>
+
+            <p class="text-xs text-slate-600 mb-2 leading-relaxed">
+              وبالمقارنة مع القانون الفيزيائي <span class="font-bold text-pink-600 font-mono">l = r · θ</span>:
+            </p>
+
+            <div class="bg-pink-50 border border-pink-200 p-3 rounded-xl text-center">
+              <div class="text-xs text-pink-800 font-bold mb-1">الميل يمثل هندسياً وفيزيائياً:</div>
+              <div class="font-mono text-lg font-black text-pink-700">الميل (Slope) = r (نصف القطر)</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 text-xs space-y-2">
+            <div class="font-bold text-slate-700">حساب الميل من نقطة القراءة الأولى:</div>
+            <div class="bg-slate-50 p-2.5 rounded-lg font-mono text-slate-800 text-center text-sm border border-slate-200">
+              Slope = Δl / Δθ = 12.5 / 1.57 = <span class="text-indigo-600 font-bold">7.96 ≈ 8.0 cm</span>
+            </div>
+            <p class="text-[11px] text-slate-400">نلاحظ أن الخط المستقيم يمر بنقطة الأصل، مما يثبت التناسب الطردي المطلق.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الخامس: الاستنتاج وحساب نصف القطر -->
+    <section id="section-conclusion" class="tab-section hidden bg-white rounded-3xl p-6 shadow-sm border border-slate-200">
+      <div class="border-b border-slate-100 pb-4 mb-6">
+        <span class="text-xs uppercase tracking-wider font-extrabold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full">خامساً: الاستنتاج النهائي</span>
+        <h2 class="text-2xl font-extrabold text-slate-800 mt-2">الاستنتاج وحساب نصف قطر البكرة</h2>
+        <p class="text-slate-500 text-sm mt-1">تطبيق القوانين الفيزيائية والإجابة على أسئلة التجربة كما وردت في الورقة الامتحانية.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- بطاقة استنتاج نوع العلاقة -->
+        <div class="bg-gradient-to-br from-pink-50 to-rose-50 border border-pink-200 rounded-2xl p-6 relative overflow-hidden">
+          <div class="absolute -left-6 -bottom-6 text-pink-100 text-9xl font-black select-none pointer-events-none">α</div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center text-lg shadow-sm">
+              <i class="fa-solid fa-arrow-trend-up"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-pink-950">١. استنتاج العلاقة</h3>
+              <p class="text-xs text-pink-700">بين زاوية الإزاحة الزاوية (θ) وطول الخيط (l)</p>
+            </div>
+          </div>
+
+          <p class="text-sm text-slate-700 leading-relaxed mb-4">
+            من خلال جدول القراءات والتمثيل البياني، كلما زادت الإزاحة الزاوية <span class="font-bold text-purple-700">(θ)</span> ازداد طول الخيط المنفلت <span class="font-bold text-pink-700">(l)</span> بنسبة ثابتة.
+          </p>
+
+          <div class="bg-white/90 border border-pink-300 p-4 rounded-xl text-center shadow-sm">
+            <span class="text-xs text-slate-500 block mb-1">نوع العلاقة الفيزيائية:</span>
+            <span class="text-2xl font-black text-pink-600 tracking-wide">علاقة طردية (Linear Direct)</span>
+            <span class="block text-xs font-mono text-pink-500 mt-1">l ∝ θ  (عند ثبوت نصف القطر r)</span>
+          </div>
+        </div>
+
+        <!-- بطاقة حساب نصف قطر البكرة -->
+        <div class="bg-gradient-to-br from-indigo-50 to-purple-50 border border-indigo-200 rounded-2xl p-6 relative overflow-hidden">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shadow-sm">
+              <i class="fa-solid fa-calculator"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-indigo-950">٢. حساب نصف قطر البكرة (r)</h3>
+              <p class="text-xs text-indigo-700">تطبيق الصيغة الرياضية لحساب قيمة r</p>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-600 mb-3 leading-relaxed">
+            باستخدام العلاقة العامة: <span class="font-bold font-mono">l = s = r · θ</span> وبالقسمة على <span class="font-bold font-mono">θ</span>:
+          </p>
+
+          <!-- المعادلة بالشكل المكتوب بالورقة -->
+          <div class="bg-white/90 border border-indigo-200 p-4 rounded-xl flex items-center justify-center gap-3 font-mono font-bold text-lg sm:text-xl shadow-sm text-indigo-900">
+            <span class="text-pink-600 font-black">r</span>
+            <span>=</span>
+            <div class="inline-flex flex-col items-center">
+              <span class="border-b border-indigo-400 pb-0.5 px-2">s (أو l)</span>
+              <span class="pt-0.5">θ</span>
+            </div>
+            <span>=</span>
+            <div class="inline-flex flex-col items-center text-purple-700">
+              <span class="border-b border-purple-400 pb-0.5 px-2">12.5</span>
+              <span class="pt-0.5">1.57</span>
+            </div>
+            <span>=</span>
+            <span class="bg-pink-100 text-pink-700 px-3 py-1 rounded-lg border border-pink-300 font-black text-xl">≈ 8 cm</span>
+          </div>
+
+          <p class="text-[12px] text-slate-500 mt-3 text-center">
+            قيمة نصف قطر البكرة الدائرية المستخدمة في التجربة هي <span class="font-bold text-indigo-700">8 سم</span> (أو 0.08 م).
+          </p>
+        </div>
+
+      </div>
+
+      <!-- اختبار قصير للتأكيد على الفهم -->
+      <div class="mt-8 bg-slate-50 border border-slate-200 rounded-2xl p-6">
+        <h3 class="text-base font-bold text-slate-800 mb-4 flex items-center gap-2">
+          <i class="fa-solid fa-circle-question text-indigo-600"></i>
+          اختبر فهمك السريع للتجربة:
+        </h3>
+        <div class="space-y-4">
+          <div class="p-4 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-sm font-semibold text-slate-700">إذا تضاعف نصف قطر البكرة إلى 16 cm مع بقاء زاوية الدوران θ = π/2 ثابتة، ماذا يحدث لطول الخيط l؟</p>
+            <div class="flex items-center gap-2">
+              <button onclick="checkQuizAnswer(this, false)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-bold transition">يقل للنصف</button>
+              <button onclick="checkQuizAnswer(this, true)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-bold transition">يتضاعف إلى 25 cm</button>
+              <button onclick="checkQuizAnswer(this, false)" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs rounded-lg font-bold transition">يبقى ثابتاً</button>
+            </div>
+          </div>
+          <div id="quizFeedback" class="hidden text-xs font-bold p-3 rounded-xl"></div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-500 mt-auto">
+    <p>مختبر الفيزياء التفاعلي الذكي &bull; محاكاة تجربة الإزاحة الزاوية والإزاحة الخطية</p>
+  </footer>
+
+  <!-- جافاسكربت المنطق والمحاكاة -->
+  <script>
+    // المتغيرات والثوابت الأساسية
+    const RADIUS_CM = 7.96; // نصف القطر الفعلي ليعطي 12.5 عند 1.571 (π/2)
+    let currentAngle = 0;   // بالراديان
+    let targetAngle = 0;    // للتأثير الحركي السلس
+    let isAnimating = false;
+
+    // بيانات الجدول الافتراضية
+    const standardData = [
+      { name: "ربع دورة", fraction: 0.25, rad: Math.PI / 2, radVal: 1.57, length: 12.5 },
+      { name: "نصف دورة", fraction: 0.50, rad: Math.PI, radVal: 3.14, length: 25.0 },
+      { name: "ثلاثة أرباع دورة", fraction: 0.75, rad: 3 * Math.PI / 2, radVal: 4.71, length: 37.5 },
+      { name: "دورة كاملة", fraction: 1.00, rad: 2 * Math.PI, radVal: 6.28, length: 50.0 }
+    ];
+
+    let currentTableData = [...standardData];
+    let chartInstance = null;
+
+    // تهيئة العناصر
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+    const angleSlider = document.getElementById('angleSlider');
+    const sliderDisplay = document.getElementById('sliderDisplay');
+
+    // ضبط دقة الكانفاس لتكون حادة وعالية الوضوح
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      drawSimulation();
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (chartInstance) chartInstance.resize();
+    });
+
+    // رسم المحاكاة داخل Canvas
+    function drawSimulation() {
+      const rect = canvas.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // مركز القرص
+      const centerX = w * 0.45;
+      const centerY = h * 0.40;
+      const pulleyRadius = Math.min(w, h) * 0.24;
+
+      // 1. رسم الحامل المعدني الثابت في الخلف
+      ctx.save();
+      // القاعدة السفلية للحامل
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.roundRect(centerX - 90, h - 25, 180, 15, 6);
+      ctx.fill();
+
+      // العمود الرأسي للحامل
+      ctx.fillStyle = '#64748b';
+      ctx.fillRect(centerX - 8, centerY - 20, 16, h - centerY - 5);
+
+      // الذراع العلوي
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.roundRect(centerX - 15, centerY - 15, 30, 30, 8);
+      ctx.fill();
+      ctx.restore();
+
+      // 2. رسم المسطرة المترية على الجانب الأيمن
+      const rulerX = centerX + pulleyRadius + 35;
+      const rulerStartY = centerY;
+      const rulerLength = h - centerY - 40;
+
+      ctx.save();
+      // جسم المسطرة الخشبي/الأصفر
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(rulerX, rulerStartY, 32, rulerLength, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // تدريجات المسطرة
+      ctx.fillStyle = '#78350f';
+      ctx.font = '9px monospace';
+      ctx.textAlign = 'right';
+      const maxCmScale = 60;
+      for (let cm = 0; cm <= maxCmScale; cm += 5) {
+        const yPos = rulerStartY + (cm / maxCmScale) * rulerLength;
+        ctx.beginPath();
+        ctx.moveTo(rulerX, yPos);
+        ctx.lineTo(rulerX + (cm % 10 === 0 ? 14 : 8), yPos);
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = cm % 10 === 0 ? 1.5 : 0.8;
+        ctx.stroke();
+
+        if (cm % 10 === 0 && cm > 0) {
+          ctx.fillText(cm.toString(), rulerX + 28, yPos + 3);
+        }
+      }
+      // علامة الصفر
+      ctx.fillText('0', rulerX + 28, rulerStartY + 9);
+      ctx.restore();
+
+      // 3. رسم الخيط المتدلي المتصل بالبكرة
+      const cordTangentX = centerX + pulleyRadius;
+      const cordLengthCm = currentAngle * RADIUS_CM;
+      const cordPixelLength = (cordLengthCm / maxCmScale) * rulerLength;
+      const weightY = centerY + cordPixelLength;
+
+      ctx.save();
+      // الخيط النازل
+      ctx.strokeStyle = '#f43f5e'; // وردي كما في الورقة
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(cordTangentX, centerY);
+      ctx.lineTo(cordTangentX, weightY);
+      ctx.stroke();
+
+      // مؤشر أفقي دقيق من الثقل نحو المسطرة
+      ctx.strokeStyle = '#38bdf8';
+      ctx.setLineDash([3, 3]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cordTangentX + 5, weightY);
+      ctx.lineTo(rulerX, weightY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // الثقل المعدني
+      ctx.fillStyle = '#10b981'; // أخضر الزمرد
+      ctx.strokeStyle = '#047857';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cordTangentX - 12, weightY, 24, 28, [4, 4, 10, 10]);
+      ctx.fill();
+      ctx.stroke();
+      // خطاف الثقل
+      ctx.beginPath();
+      ctx.arc(cordTangentX, weightY, 5, Math.PI, 0);
+      ctx.strokeStyle = '#6b7280';
+      ctx.stroke();
+
+      // نص وزن الثقل
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9px Tajawal, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('50g', cordTangentX, weightY + 18);
+      ctx.restore();
+
+      // 4. رسم القرص الدائري (البكرة)
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate(currentAngle); // تدوير البكرة حسب الزاوية الحالية
+
+      // الحلقة الخارجية للبكرة
+      const discGradient = ctx.createRadialGradient(0, 0, 5, 0, 0, pulleyRadius);
+      discGradient.addColorStop(0, '#f8fafc');
+      discGradient.addColorStop(0.85, '#cbd5e1');
+      discGradient.addColorStop(1, '#64748b');
+
+      ctx.fillStyle = discGradient;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulleyRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // تجويف محيطي للخيط
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulleyRadius - 4, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // خطوط وشعاع البكرة لتمييز الحركة الدورانية
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(ang) * (pulleyRadius - 6), Math.sin(ang) * (pulleyRadius - 6));
+        ctx.stroke();
+      }
+
+      // مؤشر أحمر مميز (Reference Pointer) لتتبع الزاوية بالعين
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(pulleyRadius - 12, 0, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // محور المركز المعدني
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // 5. رسم قوس زاوية الإزاحة الزاوية θ
+      if (currentAngle > 0.05) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, pulleyRadius * 0.45, 0, currentAngle, false);
+        ctx.strokeStyle = 'rgba(236, 72, 153, 0.9)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // نص θ
+        const midAng = currentAngle / 2;
+        const textDist = pulleyRadius * 0.6;
+        const tx = centerX + Math.cos(midAng) * textDist;
+        const ty = centerY + Math.sin(midAng) * textDist;
+        ctx.fillStyle = '#ec4899';
+        ctx.font = 'bold 15px Tajawal, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('θ', tx, ty);
+        ctx.restore();
+      }
+
+      // تحديث شاشات القراءة اللحظية
+      const deg = Math.round((currentAngle * 180) / Math.PI);
+      document.getElementById('canvasRotDeg').textContent = `${deg}°`;
+      document.getElementById('canvasRotRad').textContent = `${currentAngle.toFixed(2)} rad`;
+      document.getElementById('canvasCordLen').textContent = `${cordLengthCm.toFixed(1)} cm`;
+      sliderDisplay.textContent = `${currentAngle.toFixed(2)} rad`;
+    }
+
+    // الانتقال السلس بالأنيميشن إلى زاوية محددة
+    function smoothAnimateTo(target) {
+      targetAngle = target;
+      if (isAnimating) return;
+      isAnimating = true;
+
+      function step() {
+        const diff = targetAngle - currentAngle;
+        if (Math.abs(diff) < 0.005) {
+          currentAngle = targetAngle;
+          angleSlider.value = currentAngle;
+          drawSimulation();
+          isAnimating = false;
+        } else {
+          currentAngle += diff * 0.15;
+          angleSlider.value = currentAngle;
+          drawSimulation();
+          requestAnimationFrame(step);
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    // تطبيق خطوة دوران محددة مسبقاً (ربع، نصف، ثلاثة أرباع، دورة)
+    function applyPresetStep(fraction) {
+      const targetRad = fraction * (2 * Math.PI);
+      smoothAnimateTo(targetRad);
+    }
+
+    function resetSimulation() {
+      smoothAnimateTo(0);
+    }
+
+    // التحكم بالمنزلق اليدوي
+    angleSlider.addEventListener('input', (e) => {
+      targetAngle = parseFloat(e.target.value);
+      currentAngle = targetAngle;
+      drawSimulation();
+    });
+
+    // تسجيل القراءة الحالية
+    function recordCurrentReading() {
+      const note = document.getElementById('recordNote');
+      note.classList.remove('hidden');
+      setTimeout(() => note.classList.add('hidden'), 2500);
+
+      // وميض التبويب
+      const tabBtn = document.getElementById('tab-results');
+      tabBtn.classList.add('ring-2', 'ring-emerald-400');
+      setTimeout(() => tabBtn.classList.remove('ring-2', 'ring-emerald-400'), 1500);
+    }
+
+    // تغيير التبويبات والمراحل
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+      });
+
+      const activeSection = document.getElementById(`section-${tabId}`);
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeSection) activeSection.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+      }
+
+      if (tabId === 'simulation') {
+        setTimeout(resizeCanvas, 50);
+      } else if (tabId === 'graph') {
+        setTimeout(initOrUpdateChart, 50);
+      }
+    }
+
+    // تحديث صف مخصص في الجدول
+    function updateCustomRow(index, val) {
+      const parsedVal = parseFloat(val) || 0;
+      currentTableData[index].length = parsedVal;
+      const ratioElem = document.getElementById(`ratio-${index}`);
+      if (ratioElem) {
+        const calculatedR = (parsedVal / currentTableData[index].radVal).toFixed(2);
+        ratioElem.textContent = `${calculatedR} ≈ 8.0 cm`;
+      }
+      if (chartInstance) {
+        initOrUpdateChart();
+      }
+    }
+
+    // ملء بيانات ورقة الاختبار الأصلية
+    function fillSampleData() {
+      currentTableData = JSON.parse(JSON.stringify(standardData));
+      const inputs = document.querySelectorAll('#readingsTableBody input');
+      inputs.forEach((input, i) => {
+        input.value = currentTableData[i].length.toFixed(1);
+        updateCustomRow(i, currentTableData[i].length);
+      });
+    }
+
+    // إعداد ورسم المخطط البياني باستخدام Chart.js
+    function initOrUpdateChart() {
+      const ctxChart = document.getElementById('displaceChart').getContext('2d');
+
+      // تجهيز نقاط البيانات: نقطة البداية (0,0) ثم النقاط الأربعة
+      const plotPoints = [
+        { x: 0, y: 0 },
+        { x: 1.57, y: currentTableData[0].length },
+        { x: 3.14, y: currentTableData[1].length },
+        { x: 4.71, y: currentTableData[2].length },
+        { x: 6.28, y: currentTableData[3].length }
+      ];
+
+      if (chartInstance) {
+        chartInstance.data.datasets[0].data = plotPoints;
+        chartInstance.update();
+        return;
+      }
+
+      chartInstance = new Chart(ctxChart, {
+        type: 'line',
+        data: {
+          datasets: [{
+            label: 'العلاقة بين زاوية الإزاحة وطول الخيط (l vs θ)',
+            data: plotPoints,
+            borderColor: '#2563eb', // لون خط الورقة الأزرق الجريء
+            backgroundColor: 'rgba(37, 99, 235, 0.08)',
+            borderWidth: 3.5,
+            fill: true,
+            tension: 0, // خط مستقيم دقيق
+            pointBackgroundColor: '#1e3a8a',
+            pointBorderColor: '#ffffff',
+            pointBorderWidth: 2.5,
+            pointRadius: 6,
+            pointHoverRadius: 9
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              type: 'linear',
+              position: 'bottom',
+              min: 0,
+              max: 7.0,
+              title: {
+                display: true,
+                text: 'زاوية الإزاحة الزاوية θ (rad)',
+                color: '#ec4899',
+                font: { family: 'Tajawal', size: 13, weight: 'bold' }
+              },
+              ticks: {
+                stepSize: 1.57,
+                callback: function(val) {
+                  if (val === 0) return '0';
+                  if (Math.abs(val - 1.57) < 0.1) return '1.57 (π/2)';
+                  if (Math.abs(val - 3.14) < 0.1) return '3.14 (π)';
+                  if (Math.abs(val - 4.71) < 0.1) return '4.71 (3π/2)';
+                  if (Math.abs(val - 6.28) < 0.1) return '6.28 (2π)';
+                  return val;
+                },
+                color: '#475569'
+              },
+              grid: {
+                color: 'rgba(148, 163, 184, 0.25)',
+                lineWidth: 1
+              }
+            },
+            y: {
+              min: 0,
+              max: 60,
+              title: {
+                display: true,
+                text: 'طول الخيط المنفلت l (cm)',
+                color: '#db2777',
+                font: { family: 'Tajawal', size: 13, weight: 'bold' }
+              },
+              ticks: {
+                stepSize: 12.5,
+                color: '#475569'
+              },
+              grid: {
+                color: 'rgba(148, 163, 184, 0.25)',
+                lineWidth: 1
+              }
+            }
+          },
+          plugins: {
+            legend: {
+              display: true,
+              labels: {
+                font: { family: 'Tajawal', size: 12, weight: 'bold' },
+                color: '#1e293b'
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ` الإزاحة الخطية l = ${ctx.parsed.y} cm | زاوية الدوران θ = ${ctx.parsed.x} rad`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // التحقق من إجابة السؤال التفاعلي
+    function checkQuizAnswer(btn, isCorrect) {
+      const feedback = document.getElementById('quizFeedback');
+      feedback.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+      if (isCorrect) {
+        feedback.classList.add('bg-emerald-100', 'text-emerald-800');
+        feedback.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> إجابة صحيحة وممتازة! بما أن l = r · θ، فإن مضاعفة نصف القطر r تضاعف المسافة الخطية l طردياً (16 × 1.57 ≈ 25 cm).';
+      } else {
+        feedback.classList.add('bg-rose-100', 'text-rose-800');
+        feedback.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600 mr-1"></i> إجابة غير دقيقة. تذكر أن العلاقة طردية مباشرة بين l ونصف القطر r، فإذا زاد r للضعف سيتضاعف l أيضاً.';
+      }
+    }
+
+    // زر إعادة الضبط الشامل
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      fillSampleData();
+      resetSimulation();
+      switchTab('tools');
+    });
+
+    // التهيئة عند تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      drawSimulation();
+    });
+  </script>
+</body>
+</html>

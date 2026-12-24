@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة السرعة الزاوية في الحركة الدائرية</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Cairo & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- KaTeX for beautiful math equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            /* خلفية ورق مسطر واقعي مع خط هامش جانبي */
+            background-color: #fdfbf7;
+            background-image: 
+                /* خط الهامش العمودي الأيمن لدفتر الملاحظات العربي */
+                linear-gradient(90deg, transparent 92%, rgba(244, 63, 94, 0.45) 92%, rgba(244, 63, 94, 0.45) 92.4%, transparent 92.4%),
+                /* خطوط التسطير الأفقية الزرقاء المنتظمة (كل 32px) */
+                repeating-linear-gradient(
+                    transparent,
+                    transparent 31px,
+                    #dbeafe 31px,
+                    #dbeafe 32px
+                );
+            background-size: 100% 100%, 100% 32px;
+            color: #1e293b;
+        }
+
+        .math-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* حاويات بنمط ورقي كرتوني وألواح مدرسيّة مع ظلال لطيفة */
+        .paper-card {
+            background-color: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(8px);
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 15px -2px rgba(100, 116, 139, 0.12), 0 2px 6px -2px rgba(100, 116, 139, 0.08);
+        }
+
+        /* نمط الورق المسطر داخل منطقة المحاكاة (Canvas) */
+        .canvas-paper {
+            background-color: #fafbfc;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 23px,
+                #e2e8f0 23px,
+                #e2e8f0 24px
+            );
+        }
+
+        /* تحسين مظهر أشرطة التمرير */
+        input[type=range] {
+            accent-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between selection:bg-blue-200 selection:text-blue-900">
+
+    <!-- Header Section -->
+    <header class="border-b border-blue-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-50 py-3.5 px-4 sm:px-8 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-500/20 text-white">
+                    <i class="fa-solid fa-arrows-rotate text-lg animate-spin" style="animation-duration: 9s;"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight text-blue-950">
+                        السرعة الزاوية في الحركة الدائرية
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">دفتر فيزياء 11 • الحركة الدائرية المنتظمة والإزاحة الزاوية</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                    <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                    دفتر تجارب فيزيائي تفاعلي
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-7xl mx-auto w-full p-4 sm:p-6 lg:p-8 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Side: Interactive Canvas & Animation Viewport (7 Cols) -->
+        <div class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Canvas Container -->
+            <div class="relative paper-card rounded-3xl p-4 sm:p-6 flex flex-col items-center border border-slate-300">
+                
+                <!-- Badge Indicators on Top of Canvas -->
+                <div class="w-full flex items-center justify-between text-xs sm:text-sm font-bold mb-3 px-2">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-300">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                            الابتدائية: <span id="badge-theta-i">0°</span>
+                        </span>
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-300">
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>
+                            النهائية: <span id="badge-theta-f">90°</span>
+                        </span>
+                    </div>
+
+                    <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-mono font-bold">
+                        Δθ = <span id="badge-delta-rad">1.57</span> rad
+                    </span>
+                </div>
+
+                <!-- Simulation Canvas -->
+                <div class="w-full aspect-square max-w-[460px] flex items-center justify-center relative">
+                    <canvas id="motionCanvas" class="w-full h-full rounded-2xl block canvas-paper border-2 border-slate-300 cursor-grab active:cursor-grabbing shadow-inner"></canvas>
+                </div>
+
+                <!-- Canvas Tooltip Guidance -->
+                <p class="text-xs text-slate-500 mt-3 text-center font-medium">
+                    <i class="fa-solid fa-pen-fancy text-blue-600 ml-1"></i>
+                    يمكنك سحب النقاط بالماوس أو اللمس مباشرة كأنك ترسم في دفترك، أو استخدام أشرطة التحكم.
+                </p>
+
+                <!-- Animation Controls Bar -->
+                <div class="w-full mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <button id="playBtn" class="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-95 transition-all text-white font-bold shadow-md shadow-blue-500/20">
+                            <i id="playIcon" class="fa-solid fa-play"></i>
+                            <span id="playText">بدء الحركة</span>
+                        </button>
+                        <button id="resetBtn" title="إعادة ضبط" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 active:scale-95 transition-all text-slate-700">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-3 bg-blue-50/80 px-4 py-2 rounded-xl border border-blue-200">
+                        <span class="text-xs text-slate-600 font-bold">الزمن الحالي:</span>
+                        <span id="timerText" class="font-mono text-blue-700 font-black text-base">0.00 s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mathematical Definition & Formula Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Concept Card -->
+                <div class="paper-card rounded-2xl p-5 hover:border-blue-400 transition">
+                    <div class="flex items-center gap-2.5 text-blue-700 font-bold mb-2">
+                        <i class="fa-solid fa-book-open text-base"></i>
+                        <h3>تعريف السرعة الزاوية (ω)</h3>
+                    </div>
+                    <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                        هي <strong class="text-slate-900 font-bold underline decoration-blue-400">المعدل الزمني للتغير في الإزاحة الزاوية</strong>، أي مقدار الزاوية (بالراديان) التي يمسحها نصف القطر خلال وحدة الزمن.
+                    </p>
+                    <div class="mt-3 text-xs text-slate-600 flex items-center gap-2 font-medium">
+                        <span class="text-blue-700 font-bold">وحدة القياس الدولية:</span>
+                        <span class="bg-blue-50 border border-blue-200 px-2 py-0.5 rounded text-blue-900 font-mono font-bold">rad/s (راديان/ثانية)</span>
+                    </div>
+                </div>
+
+                <!-- Equation Card -->
+                <div class="paper-card rounded-2xl p-5 hover:border-blue-400 transition">
+                    <div class="flex items-center gap-2.5 text-indigo-700 font-bold mb-2">
+                        <i class="fa-solid fa-square-root-variable text-base"></i>
+                        <h3>القانون الرياضي</h3>
+                    </div>
+                    <div class="flex flex-col items-center justify-center p-2.5 bg-amber-50/60 rounded-xl border border-amber-200 my-1">
+                        <span class="text-xl sm:text-2xl font-bold font-mono tracking-wider text-slate-900">
+                            ω = <span class="inline-block border-b-2 border-slate-800 pb-0.5 text-center px-1">Δθ</span> / <span class="pt-0.5 inline-block text-center px-1">Δt</span>
+                        </span>
+                        <span class="text-xs text-slate-600 mt-1 font-mono font-semibold">
+                            ω = (θ<sub>f</sub> - θ<sub>i</sub>) / (t<sub>f</sub> - t<sub>i</sub>)
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Side: Live Values, Controls & Conversion Table (5 Cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-6">
+
+            <!-- Live Calculation Results Box -->
+            <div class="paper-card rounded-3xl p-5 sm:p-6 border border-slate-300">
+                <h3 class="text-sm uppercase tracking-wider text-slate-700 font-bold mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-blue-600"></i>
+                    النتائج المباشرة للتعويض في القانون
+                </h3>
+
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    
+                    <!-- Result: Delta Theta -->
+                    <div class="bg-blue-50/70 border border-blue-200 rounded-2xl p-3 flex flex-col items-center justify-center">
+                        <span class="text-xs text-slate-600 mb-1 font-semibold">الإزاحة الزاوية (Δθ)</span>
+                        <div class="text-lg sm:text-xl font-mono font-bold text-blue-800" id="res-delta-theta">1.57 rad</div>
+                        <span class="text-[11px] text-slate-500 font-mono" id="res-delta-deg">(90.0°)</span>
+                    </div>
+
+                    <!-- Result: Angular Velocity -->
+                    <div class="bg-amber-50/80 border border-amber-300 rounded-2xl p-3 flex flex-col items-center justify-center">
+                        <span class="text-xs text-amber-800 mb-1 font-bold">السرعة الزاوية (ω)</span>
+                        <div class="text-xl sm:text-2xl font-mono font-black text-amber-900" id="res-omega">0.79 rad/s</div>
+                        <span class="text-[11px] text-amber-700 font-mono font-semibold">ω = Δθ / Δt</span>
+                    </div>
+
+                    <!-- Result: Arc Length (s) -->
+                    <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3 flex flex-col items-center justify-center">
+                        <span class="text-xs text-slate-600 mb-1 font-semibold">طول القوس (s = r·Δθ)</span>
+                        <div class="text-lg font-mono font-bold text-emerald-800" id="res-arc-length">15.7 m</div>
+                        <span class="text-[11px] text-slate-500 font-mono">المسافة المقطوعة</span>
+                    </div>
+
+                    <!-- Result: Linear Speed (v) -->
+                    <div class="bg-purple-50/70 border border-purple-200 rounded-2xl p-3 flex flex-col items-center justify-center">
+                        <span class="text-xs text-slate-600 mb-1 font-semibold">السرعة الخطية (v = r·ω)</span>
+                        <div class="text-lg font-mono font-bold text-purple-800" id="res-linear-v">7.85 m/s</div>
+                        <span class="text-[11px] text-slate-500 font-mono">v = s / Δt</span>
+                    </div>
+
+                </div>
+
+                <!-- Equation Step by Step Breakdown -->
+                <div class="mt-4 p-3 bg-slate-50 rounded-xl border border-slate-200 text-xs sm:text-sm text-slate-800 space-y-1 font-mono">
+                    <div class="flex justify-between items-center text-slate-600">
+                        <span>Δθ = θ<sub>f</sub> - θ<sub>i</sub>:</span>
+                        <span class="text-blue-700 font-bold" id="calc-step-theta">1.57 - 0 = 1.57 rad</span>
+                    </div>
+                    <div class="flex justify-between items-center pt-1 border-t border-slate-200">
+                        <span>ω = Δθ / Δt:</span>
+                        <span class="text-amber-800 font-bold" id="calc-step-omega">1.57 rad / 2.0 s = 0.79 rad/s</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Standard Book Angle Reference Table (from textbook snippet) -->
+            <div class="paper-card rounded-2xl p-4 border border-slate-300">
+                <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <span>جدول التحويل بين الدرجة والراديان</span>
+                    <span class="text-blue-700 font-mono text-[11px] font-bold">2π rad = 360°</span>
+                </h4>
+                <div class="grid grid-cols-6 gap-1 text-center font-mono text-xs">
+                    <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                        <div class="text-slate-500 text-[10px]">30°</div>
+                        <div class="text-blue-700 font-bold">π/6</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                        <div class="text-slate-500 text-[10px]">45°</div>
+                        <div class="text-blue-700 font-bold">π/4</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                        <div class="text-slate-500 text-[10px]">60°</div>
+                        <div class="text-blue-700 font-bold">π/3</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                        <div class="text-slate-500 text-[10px]">90°</div>
+                        <div class="text-blue-700 font-bold">π/2</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                        <div class="text-slate-500 text-[10px]">180°</div>
+                        <div class="text-blue-700 font-bold">π</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded-lg border border-slate-200">
+                        <div class="text-slate-500 text-[10px]">360°</div>
+                        <div class="text-blue-700 font-bold">2π</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Textbook Example 1 Runner Simulation & Quiz -->
+            <div class="paper-card rounded-3xl p-5 sm:p-6 border border-indigo-200 space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+                    <div class="flex items-center gap-2 text-indigo-800 font-bold text-base">
+                        <i class="fa-solid fa-person-running text-lg text-indigo-600"></i>
+                        <span>تطبيق عملي: مثال (1) من الكتاب المدرسي</span>
+                    </div>
+                    <button id="applyBookExampleBtn" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 px-3 py-1.5 rounded-lg transition font-bold shadow-sm">
+                        تحميل مسألة اللاعب تلقائياً
+                    </button>
+                </div>
+
+                <p class="text-xs text-slate-700 leading-relaxed bg-indigo-50/40 p-3 rounded-xl border border-indigo-100 font-medium">
+                    يقف حكم مباراة الركض في مركز المسار الدائري المخصص للسباق على بُعد <span class="text-indigo-900 font-bold">r = 200 m</span> من لاعب يقف على الخط المرجعي باتجاه الشرق، فركض اللاعب باتجاه الشمال نحو زاوية <span class="text-amber-800 font-bold">θ = 90° (π/2 rad)</span>.
+                </p>
+
+                <!-- Step-by-step Interactive Solution Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-slate-600 block mb-1 font-bold">(أ) مسافة القوس المقطوعة:</span>
+                        <div class="font-mono text-blue-700 font-bold text-sm">s = r · θ = 200 × (π/2) ≈ 314 m</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-sm">
+                        <span class="text-slate-600 block mb-1 font-bold">(ب) مسافة دورة كاملة:</span>
+                        <div class="font-mono text-emerald-700 font-bold text-sm">L = 2π · r = 200 × 2π ≈ 1256 m</div>
+                    </div>
+                </div>
+
+                <!-- Interactive Mini Quiz -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3 shadow-sm">
+                    <h5 class="text-xs font-bold text-amber-700 flex items-center gap-1.5">
+                        <i class="fa-regular fa-circle-question text-amber-600"></i>
+                        <span>اختبر فهمك السريع:</span>
+                    </h5>
+                    <p class="text-xs text-slate-700 font-medium">
+                        إذا قطع عداء زاوية مقدارها <span class="font-mono text-blue-700 font-bold">π rad</span> (نصف دورة) خلال <span class="font-mono text-indigo-700 font-bold">10 ثوانٍ</span>، فما هي سرعته الزاوية (ω)؟
+                    </p>
+                    <div class="flex flex-wrap gap-2 text-xs font-mono" id="quizContainer">
+                        <button onclick="checkQuiz(this, false)" class="quiz-btn px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-slate-800 transition font-bold">0.15 rad/s</button>
+                        <button onclick="checkQuiz(this, true)" class="quiz-btn px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-slate-800 transition font-bold">0.314 rad/s (π/10)</button>
+                        <button onclick="checkQuiz(this, false)" class="quiz-btn px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-lg text-slate-800 transition font-bold">3.14 rad/s</button>
+                    </div>
+                    <div id="quizFeedback" class="text-xs hidden font-bold"></div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer Note -->
+    <footer class="border-t border-slate-200 bg-white/70 py-3 text-center text-xs text-slate-500 font-medium">
+        تطبيق تعليمي تفاعلي للفيزياء • مطابق لدروس الحركة الدورانية
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        // DOM Elements
+        const canvas = document.getElementById('motionCanvas');
+        const ctx = canvas.getContext('2d');
+
+        const badgeThetaI = document.getElementById('badge-theta-i');
+        const badgeThetaF = document.getElementById('badge-theta-f');
+        const badgeDeltaRad = document.getElementById('badge-delta-rad');
+
+        const resDeltaTheta = document.getElementById('res-delta-theta');
+        const resDeltaDeg = document.getElementById('res-delta-deg');
+        const resOmega = document.getElementById('res-omega');
+        const resArcLength = document.getElementById('res-arc-length');
+        const resLinearV = document.getElementById('res-linear-v');
+        const calcStepTheta = document.getElementById('calc-step-theta');
+        const calcStepOmega = document.getElementById('calc-step-omega');
+
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const playText = document.getElementById('playText');
+        const resetBtn = document.getElementById('resetBtn');
+        const timerText = document.getElementById('timerText');
+
+        // State (قيم افتراضية قابلة للتعديل مباشرة عبر السحب بالماوس أو اللمس أو زر المثال)
+        let thetaI_deg = 0;
+        let thetaF_deg = 90;
+        let deltaT = 2.0;
+        let radiusMeter = 10;
+
+        let isPlaying = false;
+        let animationProgress = 0; // 0 to 1
+        let lastTimestamp = 0;
+        let currentSimTime = 0; // seconds
+
+        // Conversion helper
+        const degToRad = (deg) => (deg * Math.PI) / 180;
+        const radToDeg = (rad) => (rad * 180) / Math.PI;
+
+        // Resize Canvas dynamically with sharp resolution
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.resetTransform();
+            ctx.scale(dpr, dpr);
+            renderCanvas();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Update all values & formulas
+        function updateCalculations() {
+            // Calculate Displacements
+            const thetaI_rad = degToRad(thetaI_deg);
+            const thetaF_rad = degToRad(thetaF_deg);
+            const deltaTheta_rad = thetaF_rad - thetaI_rad;
+            const deltaTheta_deg = thetaF_deg - thetaI_deg;
+
+            // Angular Velocity (omega) = deltaTheta / deltaT
+            const omega = deltaT > 0 ? (deltaTheta_rad / deltaT) : 0;
+            // Arc length (s = r * deltaTheta)
+            const s = Math.abs(radiusMeter * deltaTheta_rad);
+            // Linear velocity (v = r * omega)
+            const v = Math.abs(radiusMeter * omega);
+
+            // Update UI Badges
+            badgeThetaI.textContent = `${Math.round(thetaI_deg)}°`;
+            badgeThetaF.textContent = `${Math.round(thetaF_deg)}°`;
+            badgeDeltaRad.textContent = `${deltaTheta_rad.toFixed(2)}`;
+
+            // Update Result Cards
+            resDeltaTheta.textContent = `${deltaTheta_rad.toFixed(2)} rad`;
+            resDeltaDeg.textContent = `(${deltaTheta_deg.toFixed(1)}°)`;
+            resOmega.textContent = `${omega.toFixed(2)} rad/s`;
+            resArcLength.textContent = `${s.toFixed(2)} m`;
+            resLinearV.textContent = `${v.toFixed(2)} m/s`;
+
+            // Update Breakdown Steps
+            calcStepTheta.textContent = `${thetaF_rad.toFixed(2)} - ${thetaI_rad.toFixed(2)} = ${deltaTheta_rad.toFixed(2)} rad`;
+            calcStepOmega.textContent = `${deltaTheta_rad.toFixed(2)} rad / ${deltaT.toFixed(1)} s = ${omega.toFixed(2)} rad/s`;
+
+            renderCanvas();
+        }
+
+        // Draw Simulation on Canvas
+        function renderCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+            const cx = width / 2;
+            const cy = height / 2;
+            const circleRadius = Math.min(width, height) * 0.38;
+
+            ctx.clearRect(0, 0, width, height);
+
+            // 1. Draw subtle notebook graph lines inside canvas
+            ctx.save();
+            ctx.strokeStyle = 'rgba(203, 213, 225, 0.6)';
+            ctx.lineWidth = 1;
+            ctx.setLineDash([4, 4]);
+
+            // Concentric reference rings
+            ctx.beginPath();
+            ctx.arc(cx, cy, circleRadius * 0.5, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            // Crosshair Axes (X, Y)
+            ctx.beginPath();
+            ctx.moveTo(cx - circleRadius - 20, cy);
+            ctx.lineTo(cx + circleRadius + 20, cy);
+            ctx.moveTo(cx, cy - circleRadius - 20);
+            ctx.lineTo(cx, cy + circleRadius + 20);
+            ctx.stroke();
+            ctx.restore();
+
+            // 2. Reference Axis 0° Line (الخط المرجعي)
+            ctx.save();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(cx + circleRadius + 15, cy);
+            ctx.stroke();
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 12px Cairo, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('المحور المرجعي (0° / 0 rad)', cx + 20, cy + 18);
+            ctx.restore();
+
+            // 3. Main Circular Track
+            ctx.save();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 10;
+            ctx.beginPath();
+            ctx.arc(cx, cy, circleRadius, 0, 2 * Math.PI);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+
+            // Angles in standard Math (Counter-clockwise from positive X-axis)
+            const radI = degToRad(thetaI_deg);
+            const radF = degToRad(thetaF_deg);
+            const deltaRad = radF - radI;
+
+            // Current animated angle
+            const currentAngleRad = radI + deltaRad * animationProgress;
+
+            // 4. Fill Sector representing swept angle (Δθ)
+            if (Math.abs(deltaRad) > 0.001) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, circleRadius, -radI, -currentAngleRad, deltaRad > 0);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.15)';
+                ctx.fill();
+
+                // Highlighted Arc outline (طول القوس s)
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, circleRadius, -radI, -currentAngleRad, deltaRad > 0);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 5. Initial Angle Radius Line (θ_i) - Emerald
+            const xi = cx + circleRadius * Math.cos(-radI);
+            const yi = cy + circleRadius * Math.sin(-radI);
+            ctx.save();
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([5, 3]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(xi, yi);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Initial point pin
+            ctx.fillStyle = '#059669';
+            ctx.beginPath();
+            ctx.arc(xi, yi, 7, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#065f46';
+            ctx.font = 'bold 12px Cairo, sans-serif';
+            ctx.fillText('θi', xi + (Math.cos(-radI) * 14) - 6, yi + (Math.sin(-radI) * 14) + 4);
+            ctx.restore();
+
+            // 6. Final Angle Target Radius Line (θ_f) - Amber
+            const xf = cx + circleRadius * Math.cos(-radF);
+            const yf = cy + circleRadius * Math.sin(-radF);
+            ctx.save();
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(xf, yf);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Final point pin
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath();
+            ctx.arc(xf, yf, 7, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = '#92400e';
+            ctx.font = 'bold 12px Cairo, sans-serif';
+            ctx.fillText('θf', xf + (Math.cos(-radF) * 14) - 6, yf + (Math.sin(-radF) * 14) + 4);
+            ctx.restore();
+
+            // 7. Rotating Runner / Body (الجسم المتحرك في اللحظة الحالية)
+            const curX = cx + circleRadius * Math.cos(-currentAngleRad);
+            const curY = cy + circleRadius * Math.sin(-currentAngleRad);
+
+            // Active radius line
+            ctx.save();
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(curX, curY);
+            ctx.stroke();
+
+            // Tangential Linear Velocity Vector (متجه السرعة الخطية v المماسية)
+            if (isPlaying || animationProgress > 0) {
+                const tangentAngle = -currentAngleRad + (deltaRad >= 0 ? -Math.PI / 2 : Math.PI / 2);
+                const arrowLength = 40;
+                const vx = curX + arrowLength * Math.cos(tangentAngle);
+                const vy = curY + arrowLength * Math.sin(tangentAngle);
+
+                ctx.strokeStyle = '#9333ea';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(curX, curY);
+                ctx.lineTo(vx, vy);
+                ctx.stroke();
+
+                // Arrow head
+                const headLen = 8;
+                const headAngle1 = tangentAngle + Math.PI * 0.85;
+                const headAngle2 = tangentAngle - Math.PI * 0.85;
+                ctx.beginPath();
+                ctx.moveTo(vx, vy);
+                ctx.lineTo(vx + headLen * Math.cos(headAngle1), vy + headLen * Math.sin(headAngle1));
+                ctx.moveTo(vx, vy);
+                ctx.lineTo(vx + headLen * Math.cos(headAngle2), vy + headLen * Math.sin(headAngle2));
+                ctx.stroke();
+
+                ctx.fillStyle = '#7e22ce';
+                ctx.font = 'bold 11px Cairo';
+                ctx.fillText('v (مماسي)', vx + 5, vy);
+            }
+
+            // Current body dot
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(curX, curY, 10, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+
+            // 8. Center Pivot Point
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#1e3a8a';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 7, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 9. Angular Direction Arrow in Center (مؤشر اتجاه الدوران الزاوي ω)
+            if (Math.abs(deltaRad) > 0.05) {
+                ctx.save();
+                const arcDirRadius = 38;
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                const startInd = -radI;
+                const endInd = -currentAngleRad;
+                ctx.arc(cx, cy, arcDirRadius, startInd, endInd, deltaRad > 0);
+                ctx.stroke();
+
+                // Label for omega in center
+                ctx.fillStyle = '#b45309';
+                ctx.font = 'bold 14px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('ω', cx, cy - 46);
+                ctx.restore();
+            }
+        }
+
+        // Animation Loop
+        function animate(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const dt = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            if (isPlaying) {
+                currentSimTime += dt;
+                animationProgress = Math.min(currentSimTime / deltaT, 1);
+                timerText.textContent = `${currentSimTime.toFixed(2)} s`;
+
+                if (animationProgress >= 1) {
+                    isPlaying = false;
+                    playIcon.className = 'fa-solid fa-rotate-right';
+                    playText.textContent = 'إعادة العرض';
+                }
+                renderCanvas();
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Controls
+        playBtn.addEventListener('click', () => {
+            if (animationProgress >= 1) {
+                animationProgress = 0;
+                currentSimTime = 0;
+            }
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playIcon.className = 'fa-solid fa-pause';
+                playText.textContent = 'إيقاف مؤقت';
+                lastTimestamp = performance.now();
+            } else {
+                playIcon.className = 'fa-solid fa-play';
+                playText.textContent = 'استئناف';
+            }
+        });
+
+        resetBtn.addEventListener('click', () => {
+            isPlaying = false;
+            animationProgress = 0;
+            currentSimTime = 0;
+            timerText.textContent = '0.00 s';
+            playIcon.className = 'fa-solid fa-play';
+            playText.textContent = 'بدء الحركة';
+            renderCanvas();
+        });
+
+        // Interactive Drag on Canvas to select Angles
+        let isDragging = null; // 'initial' or 'final'
+
+        function getAngleFromEvent(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            const dx = clientX - cx;
+            const dy = clientY - cy;
+
+            // Mathematical angle counter-clockwise
+            let angleRad = Math.atan2(-dy, dx);
+            if (angleRad < 0) angleRad += 2 * Math.PI;
+            return Math.round(radToDeg(angleRad));
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const angle = getAngleFromEvent(e);
+            // Check closer to initial or final
+            const diffI = Math.abs(angle - (thetaI_deg % 360));
+            const diffF = Math.abs(angle - (thetaF_deg % 360));
+            isDragging = diffI < diffF ? 'initial' : 'final';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            const angle = getAngleFromEvent(e);
+            if (isDragging === 'initial') {
+                thetaI_deg = angle;
+            } else {
+                thetaF_deg = angle;
+            }
+            animationProgress = 0;
+            currentSimTime = 0;
+            timerText.textContent = '0.00 s';
+            updateCalculations();
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = null;
+        });
+
+        // Touch event handlers for mobile devices
+        canvas.addEventListener('touchstart', (e) => {
+            const angle = getAngleFromEvent(e);
+            const diffI = Math.abs(angle - (thetaI_deg % 360));
+            const diffF = Math.abs(angle - (thetaF_deg % 360));
+            isDragging = diffI < diffF ? 'initial' : 'final';
+            e.preventDefault();
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const angle = getAngleFromEvent(e);
+            if (isDragging === 'initial') {
+                thetaI_deg = angle;
+            } else {
+                thetaF_deg = angle;
+            }
+            animationProgress = 0;
+            currentSimTime = 0;
+            timerText.textContent = '0.00 s';
+            updateCalculations();
+        }, { passive: false });
+
+        window.addEventListener('touchend', () => {
+            isDragging = null;
+        });
+
+        // Load Example 1 button handler
+        const applyBookExampleBtn = document.getElementById('applyBookExampleBtn');
+        if (applyBookExampleBtn) {
+            applyBookExampleBtn.addEventListener('click', () => {
+                thetaI_deg = 0;
+                thetaF_deg = 90;
+                deltaT = 4.0;
+                radiusMeter = 20; // scaled representation of 200m
+                animationProgress = 0;
+                currentSimTime = 0;
+                timerText.textContent = '0.00 s';
+                updateCalculations();
+            });
+        }
+
+        // Quiz checking logic
+        window.checkQuiz = function(btn, isCorrect) {
+            const buttons = document.querySelectorAll('#quizContainer .quiz-btn');
+            buttons.forEach(b => {
+                b.classList.remove('bg-emerald-600', 'bg-rose-600', 'border-emerald-400', 'border-rose-400', 'text-white');
+            });
+
+            const feedback = document.getElementById('quizFeedback');
+            feedback.classList.remove('hidden', 'text-emerald-700', 'text-rose-700');
+
+            if (isCorrect) {
+                btn.classList.add('bg-emerald-600', 'border-emerald-600', 'text-white');
+                feedback.classList.add('text-emerald-700');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-check ml-1"></i> إجابة صحيحة! السرعة الزاوية ω = Δθ / Δt = π / 10 ≈ 0.314 rad/s.';
+            } else {
+                btn.classList.add('bg-rose-600', 'border-rose-600', 'text-white');
+                feedback.classList.add('text-rose-700');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-xmark ml-1"></i> إجابة غير صحيحة. استخدم القانون: ω = Δθ / Δt حيث Δθ = π rad و Δt = 10 s.';
+            }
+        };
+
+        // Init on load
+        window.onload = function () {
+            resizeCanvas();
+            updateCalculations();
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>

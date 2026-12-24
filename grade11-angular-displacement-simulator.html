@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكي الإزاحة الزاوية - فيزياء 11</title>
+    <!-- Tailwind CSS للتصميم العصري -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خطوط جوجل: Cairo للواجهة العربية و Inter للمعادلات الرياضية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            background-color: #fbfbf9;
+            /* خلفية كشكول مسطر مدرسي مع خط الهامش الأيمن للدفاتر العربية */
+            background-image: 
+                linear-gradient(to left, transparent 48px, #f43f5e 48px, #f43f5e 50px, transparent 50px, transparent 53px, #f43f5e 53px, #f43f5e 54px, transparent 54px),
+                linear-gradient(to bottom, #dbeafe 1.5px, transparent 1.5px);
+            background-size: 100% 100%, 100% 28px;
+            background-position: 0 0, 0 8px;
+        }
+
+        .math-font {
+            font-family: 'Inter', serif;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        .paper-card {
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(8px);
+            border: 1px solid #cbd5e1;
+            box-shadow: 0 4px 15px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+        }
+
+        /* تحسين مظهر شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* منع التحديد العرضي أثناء سحب العناصر */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col antialiased selection:bg-sky-200">
+
+    <!-- شريط العنوان العلوي -->
+    <header class="paper-card border-b border-slate-200 sticky top-0 z-50 px-4 py-3 shadow-sm">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-sky-200">
+                    Δθ
+                </div>
+                <div>
+                    <h1 class="text-lg md:text-xl font-black text-slate-800 flex items-center gap-2">
+                        محاكي الإزاحة الزاوية وطول القوس
+                        <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2.5 py-0.5 rounded-full border border-sky-300">فيزياء 11 - الترم الأول</span>
+                    </h1>
+                    <p class="text-xs text-slate-500 font-medium">الدرس 2: وصف الحركة الدائرية ومسح نصف القطر للزاوية</p>
+                </div>
+            </div>
+
+            <!-- أزرار الإجراءات السريعة -->
+            <div class="flex items-center gap-2">
+                <button id="btnExample1" class="px-3.5 py-1.5 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm transition-all flex items-center gap-1.5 active:scale-95">
+                    <span>🏃‍♂️ مثال (1) العدّاء</span>
+                </button>
+                <button id="btnReset" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition-all active:scale-95">
+                    إعادة ضبط
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- منطقة العمل الرئيسية -->
+    <main class="max-w-7xl mx-auto w-full p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-grow">
+        
+        <!-- بطاقة تعريف الإزاحة الزاوية المعتمد في منهج فيزياء 11 -->
+        <div class="lg:col-span-12 paper-card rounded-2xl p-4 border-r-4 border-r-sky-600 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-sm bg-gradient-to-l from-sky-50/70 via-white to-white">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center font-bold text-xl border border-sky-200 shrink-0">
+                    📖
+                </div>
+                <div>
+                    <span class="text-xs font-bold text-sky-800 uppercase tracking-wide">التعريف المعتمد في المنهاج (فيزياء 11):</span>
+                    <h2 class="text-sm md:text-base font-bold text-slate-800 mt-0.5 leading-relaxed">
+                        <span class="text-sky-700 font-extrabold underline decoration-sky-300 decoration-2">الإزاحة الزاوية (Δθ):</span>
+                        هي الزاوية التي يمسحها نصف القطر المار بالنقطة المتحركة أثناء حركتها على المسار الدائري خلال فترة زمنية محددة.
+                    </h2>
+                </div>
+            </div>
+            <div class="bg-white/95 border border-slate-200 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 whitespace-nowrap self-stretch md:self-auto flex items-center justify-center gap-2 shadow-sm">
+                <span class="text-slate-500">وحدة النظام الدولي (SI):</span>
+                <span class="text-sky-700 font-black font-mono text-sm bg-sky-50 px-2 py-0.5 rounded border border-sky-200">الراديان (rad)</span>
+            </div>
+        </div>
+
+        <!-- اللوحة التفاعلية للرسم (الجانب الأيمن على الشاشات الكبيرة) -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+            <!-- كارت الكانفاس والمربعات القابلة للسحب والإخفاء -->
+            <div id="canvasCard" class="relative paper-card rounded-2xl p-3 flex flex-col items-center justify-center overflow-hidden min-h-[460px]">
+                
+                <!-- شريط أزرار استرجاع / إظهار المربعات في حال إخفائها -->
+                <div class="absolute top-2.5 inset-x-3 z-30 flex items-center justify-between pointer-events-none">
+                    <div class="flex items-center gap-1.5 pointer-events-auto bg-white/90 backdrop-blur px-2.5 py-1 rounded-xl border border-slate-200 shadow-sm text-[11px] font-bold">
+                        <span class="text-slate-500">العناصر العائمة:</span>
+                        <button id="btnToggleLawBox" class="px-2 py-0.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-all flex items-center gap-1 active:scale-95">
+                            <span>📐 مربع القانون</span>
+                        </button>
+                        <button id="btnToggleDataBox" class="px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 transition-all flex items-center gap-1 active:scale-95">
+                            <span>📊 مربع البيانات</span>
+                        </button>
+                    </div>
+                    <span class="text-[10px] text-slate-400 font-medium hidden sm:inline-block bg-white/80 px-2 py-0.5 rounded-md border border-slate-100">
+                        اسحب المربعات من شريط العنوان ✥
+                    </span>
+                </div>
+
+                <!-- 1. مربع البيانات والمواقع (قابل للسحب والطي والإخفاء) -->
+                <div id="dataBox" class="absolute top-12 right-3 z-20 flex flex-col text-xs bg-white/95 backdrop-blur rounded-xl border border-slate-300 shadow-lg no-select w-52 transition-shadow hover:shadow-xl">
+                    <!-- مقبض السحب وشريط التحكم -->
+                    <div id="dataBoxHandle" class="cursor-move bg-slate-100 hover:bg-slate-200/80 px-2.5 py-1.5 rounded-t-xl border-b border-slate-200 flex items-center justify-between">
+                        <div class="flex items-center gap-1 text-slate-700 font-bold text-[11px]">
+                            <span class="text-slate-400">⋮⋮</span>
+                            <span>📊 بيانات الحركة والمواقع</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <!-- زر الطي/الفرد -->
+                            <button id="btnMinDataBox" title="تصغير / تكبير" class="w-5 h-5 rounded hover:bg-slate-300/70 text-slate-600 flex items-center justify-center font-bold text-xs transition-colors">
+                                −
+                            </button>
+                            <!-- زر الإغلاق/الإخفاء -->
+                            <button id="btnCloseDataBox" title="إخفاء" class="w-5 h-5 rounded hover:bg-rose-100 text-slate-500 hover:text-rose-600 flex items-center justify-center font-bold text-xs transition-colors">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- محتوى بيانات الحركة -->
+                    <div id="dataBoxContent" class="p-2.5 space-y-1.5 text-xs">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+                            <span class="flex items-center gap-1 text-slate-600 font-medium">
+                                <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
+                                <span>الموقع الابتدائي <b class="math-font text-sky-600">M₁</b>:</span>
+                            </span>
+                            <span id="valDataM1" class="font-bold text-sky-700 math-font font-mono">0°</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+                            <span class="flex items-center gap-1 text-slate-600 font-medium">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                                <span>الموقع النهائي <b class="math-font text-emerald-600">M₂</b>:</span>
+                            </span>
+                            <span id="valDataM2" class="font-bold text-emerald-700 math-font font-mono">90°</span>
+                        </div>
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-1">
+                            <span class="flex items-center gap-1 text-slate-600 font-medium">
+                                <span class="w-2.5 h-2 rounded bg-amber-400/80 border border-amber-500 shrink-0"></span>
+                                <span>الإزاحة الزاوية <b class="math-font text-amber-600">Δθ</b>:</span>
+                            </span>
+                            <span id="valDataDelta" class="font-bold text-amber-800 math-font font-mono">90° (1.57 rad)</span>
+                        </div>
+                        <div class="flex items-center justify-between pt-0.5">
+                            <span class="flex items-center gap-1 text-slate-600 font-medium">
+                                <span class="w-2.5 h-1 rounded bg-rose-600 shrink-0"></span>
+                                <span>طول القوس <b class="math-font text-rose-600">s</b>:</span>
+                            </span>
+                            <span id="valDataArc" class="font-bold text-rose-700 math-font font-mono">314.2 m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. مربع القانون: علاقة طول القوس بالإزاحة (قابل للسحب والطي والإخفاء) -->
+                <div id="lawBox" class="absolute top-12 left-3 z-20 flex flex-col text-xs bg-white/95 backdrop-blur rounded-xl border-2 border-rose-200 shadow-lg no-select w-56 transition-shadow hover:shadow-xl">
+                    <!-- مقبض السحب وشريط التحكم -->
+                    <div id="lawBoxHandle" class="cursor-move bg-rose-50 hover:bg-rose-100/70 px-2.5 py-1.5 rounded-t-xl border-b border-rose-200 flex items-center justify-between">
+                        <div class="flex items-center gap-1 text-rose-800 font-bold text-[11px]">
+                            <span class="text-rose-400">⋮⋮</span>
+                            <span>📐 علاقة طول القوس بالإزاحة</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <!-- زر الطي/الفرد -->
+                            <button id="btnMinLawBox" title="تصغير / تكبير" class="w-5 h-5 rounded hover:bg-rose-200/80 text-rose-700 flex items-center justify-center font-bold text-xs transition-colors">
+                                −
+                            </button>
+                            <!-- زر الإغلاق/الإخفاء -->
+                            <button id="btnCloseLawBox" title="إخفاء" class="w-5 h-5 rounded hover:bg-rose-200 text-rose-500 hover:text-rose-800 flex items-center justify-center font-bold text-xs transition-colors">
+                                ✕
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- محتوى مربع القانون -->
+                    <div id="lawBoxContent" class="p-2.5 space-y-2 text-right">
+                        <!-- صيغة القانون البارزة -->
+                        <div class="bg-rose-50/90 rounded-lg p-1.5 text-center border border-rose-200 shadow-inner">
+                            <div class="math-font text-base font-black text-rose-600">s = r · Δθ</div>
+                            <div class="text-[10px] text-rose-700 font-semibold mt-0.5">(بشرط Δθ بوحدة الراديان rad)</div>
+                        </div>
+
+                        <!-- دلالات الرموز -->
+                        <div class="text-[11px] text-slate-600 leading-tight space-y-0.5 border-b border-slate-100 pb-1.5">
+                            <div>• <b class="text-rose-600 font-bold">s</b>: طول القوس المقطوع (m)</div>
+                            <div>• <b class="text-indigo-600 font-bold">r</b>: نصف قطر المسار (m)</div>
+                            <div>• <b class="text-amber-600 font-bold">Δθ</b>: الإزاحة الزاوية (<span class="text-sky-700 font-bold">rad</span>)</div>
+                        </div>
+
+                        <!-- التعويض اللحظي المباشر -->
+                        <div class="bg-slate-50 p-1.5 rounded text-[10px] text-slate-700 font-mono text-center border border-slate-200">
+                            <span id="valLawCalc" class="text-indigo-900 font-bold">s = 200 × 1.57 ≈ 314.2 m</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- مساحة رسم الكانفاس -->
+                <div class="w-full relative flex items-center justify-center">
+                    <canvas id="simCanvas" class="w-full max-w-[550px] aspect-square rounded-xl cursor-crosshair touch-none bg-slate-50/40 border border-slate-200 shadow-inner"></canvas>
+                </div>
+
+                <!-- تنبيه تفاعلي للسحب باللمس أو الماوس -->
+                <div class="text-center text-xs text-slate-500 mt-2 font-medium flex items-center justify-center gap-2">
+                    <span class="inline-block animate-bounce">👆</span>
+                    <span>اسحب النقطة <b>M₁ الزرقاء</b> أو <b>M₂ الخضراء</b> لمسح الزاوية، ويمكنك سحب مربعات البيانات والقانون لأي موضع تريده</span>
+                </div>
+            </div>
+
+            <!-- أزرار التحكم بالمسح والتحريك -->
+            <div class="paper-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button id="btnPlaySweep" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold text-sm shadow-md shadow-sky-200 flex items-center gap-2 transition-all active:scale-95">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M4.5 3.5v13l11-6.5-11-6.5z"/></svg>
+                        <span>محاكاة مسح نصف القطر</span>
+                    </button>
+                    <button id="btnToggleComponents" class="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs border border-slate-300 shadow-sm transition-all">
+                        <span>إظهار المركبات (x, y)</span>
+                    </button>
+                </div>
+
+                <!-- خيارات سريعة للزوايا المشهورة -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-slate-500">زوايا شهيرة:</span>
+                    <button class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-700 border border-slate-200 transition-colors" data-deg="90">90° (π/2)</button>
+                    <button class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-700 border border-slate-200 transition-colors" data-deg="180">180° (π)</button>
+                    <button class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-700 border border-slate-200 transition-colors" data-deg="270">270° (3π/2)</button>
+                    <button class="preset-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-700 border border-slate-200 transition-colors" data-deg="360">360° (2π)</button>
+                </div>
+            </div>
+
+            <!-- بطاقة قانون التحويل من درجات لراديان (موضعية مباشرة بالقرب من الرسم التفاعلي) -->
+            <div class="paper-card rounded-2xl p-4 space-y-3 border-r-4 border-r-indigo-600 bg-gradient-to-l from-indigo-50/60 via-white to-white shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h4 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                        <span class="w-5 h-5 rounded-md bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-xs">π</span>
+                        <span>محول الزاوية التفاعلي المباشر للرسم (قانون التحويل من درجات إلى راديان)</span>
+                    </h4>
+                    <span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200 font-mono">
+                        θ(rad) = (θ° · π) / 180°
+                    </span>
+                </div>
+
+                <!-- معادلة التحويل المعروضة على شكل بسط ومقام حقيقي -->
+                <div class="p-3 bg-white/95 rounded-xl border border-indigo-200 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 text-slate-800">
+                    
+                    <!-- الطرف الأيسر: رمز الزاوية بالراديان -->
+                    <div class="flex items-center gap-1">
+                        <span class="math-font text-base sm:text-lg font-black text-indigo-700">θ</span>
+                        <span class="text-[11px] font-bold text-slate-500">(rad)</span>
+                        <span class="text-lg font-black text-slate-400 mx-0.5">=</span>
+                    </div>
+
+                    <!-- كسر القانون: البسط (القائمة المنسدلة للدرجات × π) على المقام (180°) -->
+                    <div class="inline-flex flex-col items-center justify-center bg-indigo-50/80 px-2.5 py-1.5 rounded-xl border border-indigo-200">
+                        <!-- البسط -->
+                        <div class="flex items-center gap-1 pb-1 border-b-2 border-indigo-900 px-2">
+                            <!-- قائمة منسدلة لاختيار الزاوية بالدرجات -->
+                            <select id="convDegSelect" class="bg-white border-2 border-indigo-500 text-indigo-900 text-xs sm:text-sm font-black rounded-lg px-2 py-1 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 cursor-pointer">
+                                <option value="0">0°</option>
+                                <option value="30">30°</option>
+                                <option value="45">45°</option>
+                                <option value="60">60°</option>
+                                <option value="90" selected>90°</option>
+                                <option value="120">120°</option>
+                                <option value="135">135°</option>
+                                <option value="150">150°</option>
+                                <option value="180">180°</option>
+                                <option value="210">210°</option>
+                                <option value="225">225°</option>
+                                <option value="240">240°</option>
+                                <option value="270">270°</option>
+                                <option value="300">300°</option>
+                                <option value="315">315°</option>
+                                <option value="330">330°</option>
+                                <option value="360">360°</option>
+                            </select>
+                            <span class="math-font text-sm sm:text-base font-black text-indigo-950">× π</span>
+                        </div>
+                        <!-- المقام -->
+                        <div class="pt-1 text-xs sm:text-sm font-black text-indigo-900 math-font">
+                            180°
+                        </div>
+                    </div>
+
+                    <!-- علامة التساوي -->
+                    <span class="text-xl font-black text-emerald-600">=</span>
+
+                    <!-- الناتج على شكل بسط ومقام بعد علامة التساوي -->
+                    <div class="flex items-center gap-2 bg-emerald-50/90 px-3 py-1.5 rounded-xl border-2 border-emerald-300">
+                        <div class="inline-flex flex-col items-center justify-center min-w-[34px]">
+                            <!-- بسط الناتج -->
+                            <span id="convFracNum" class="border-b-2 border-emerald-800 text-emerald-800 text-sm sm:text-base font-black px-1.5 pb-0.5 math-font">π</span>
+                            <!-- مقام الناتج -->
+                            <span id="convFracDen" class="text-emerald-800 text-sm sm:text-base font-black px-1.5 pt-0.5 math-font">2</span>
+                        </div>
+                        <div class="flex flex-col text-right leading-tight">
+                            <span class="text-xs font-black text-emerald-800">rad</span>
+                            <span id="convDecimalVal" class="text-[10px] font-mono font-bold text-emerald-600">≈ 1.57 rad</span>
+                        </div>
+                    </div>
+
+                    <!-- زر لتطبيق الزاوية المختارة في الرسم التفاعلي -->
+                    <button id="btnApplyConvToSim" title="تطبيق الزاوية المحددة على زاوية الموضع النهائي M₂ ومسحها فورياً" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all shadow-sm flex items-center gap-1 active:scale-95">
+                        <span>تطبيق بالرسم 🎯</span>
+                    </button>
+                </div>
+                <p class="text-[11px] text-slate-500 text-center font-medium">
+                    اختر أي زاوية من القائمة المنسدلة في البسط ليتم حساب الكسر والناتج تلقائياً وتحريك نصف القطر على الدائرة.
+                </p>
+            </div>
+        </div>
+
+        <!-- لوحة الشرح المنهجي وجدول تحويل الزوايا ومثال العدّاء (الجانب الأيسر على الشاشات الكبيرة) -->
+        <div class="lg:col-span-5 flex flex-col gap-4">
+
+            <!-- بطاقة الشرح المنهجي وجدول تحويل الزوايا (صفحة 44 من الكتاب) -->
+            <div class="paper-card rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                    <h4 class="text-xs font-black text-slate-800 flex items-center gap-1.5">
+                        <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>جدول (1): الزوايا الشهيرة بالدرجات والراديان</span>
+                    </h4>
+                    <span class="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded border border-sky-200 font-mono">2π rad = 360°</span>
+                </div>
+
+                <div class="grid grid-cols-6 gap-1 text-center text-xs font-mono">
+                    <div class="bg-slate-50 p-1.5 rounded border border-slate-200 cursor-pointer hover:bg-sky-50 transition-colors preset-btn" data-deg="360">
+                        <div class="text-[10px] text-slate-500 font-sans">الدورة</div>
+                        <div class="font-bold text-slate-800 mt-0.5">360°</div>
+                        <div class="text-[11px] text-sky-700 font-bold">2π</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded border border-slate-200 cursor-pointer hover:bg-sky-50 transition-colors preset-btn" data-deg="180">
+                        <div class="text-[10px] text-slate-500 font-sans">نصف</div>
+                        <div class="font-bold text-slate-800 mt-0.5">180°</div>
+                        <div class="text-[11px] text-sky-700 font-bold">π</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded border border-slate-200 cursor-pointer hover:bg-sky-50 transition-colors preset-btn" data-deg="90">
+                        <div class="text-[10px] text-slate-500 font-sans">ربع</div>
+                        <div class="font-bold text-slate-800 mt-0.5">90°</div>
+                        <div class="text-[11px] text-sky-700 font-bold">π/2</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded border border-slate-200 cursor-pointer hover:bg-sky-50 transition-colors preset-btn" data-deg="60">
+                        <div class="text-[10px] text-slate-500 font-sans">سدس</div>
+                        <div class="font-bold text-slate-800 mt-0.5">60°</div>
+                        <div class="text-[11px] text-sky-700 font-bold">π/3</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded border border-slate-200 cursor-pointer hover:bg-sky-50 transition-colors preset-btn" data-deg="45">
+                        <div class="text-[10px] text-slate-500 font-sans">ثمن</div>
+                        <div class="font-bold text-slate-800 mt-0.5">45°</div>
+                        <div class="text-[11px] text-sky-700 font-bold">π/4</div>
+                    </div>
+                    <div class="bg-slate-50 p-1.5 rounded border border-slate-200 cursor-pointer hover:bg-sky-50 transition-colors preset-btn" data-deg="30">
+                        <div class="text-[10px] text-slate-500 font-sans">1/12</div>
+                        <div class="font-bold text-slate-800 mt-0.5">30°</div>
+                        <div class="text-[11px] text-sky-700 font-bold">π/6</div>
+                    </div>
+                </div>
+
+                <!-- بطاقة توضيحية لمثال (1) من الكتاب -->
+                <div class="mt-2 text-xs bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 space-y-2 text-slate-700">
+                    <div class="font-bold text-amber-900 flex items-center justify-between">
+                        <span class="flex items-center gap-1">💡 مسألة العدّاء (مثال 1 - كتاب الفيزياء ص 44):</span>
+                        <span class="text-[10px] bg-amber-200 text-amber-900 px-2 py-0.5 rounded font-bold">r = 200 m</span>
+                    </div>
+                    <p class="leading-relaxed">
+                        ركض اللاعب من الشرق (+X) حتى الشمال (+Y): 
+                        <span class="math-font font-bold text-sky-700">θ = 90° = π/2 rad</span>.
+                    </p>
+                    <div class="bg-white/80 p-2 rounded-lg border border-amber-200 space-y-1">
+                        <div>
+                            • <b>المسافة المقطوعة (طول القوس s):</b><br>
+                            <span class="math-font font-bold text-rose-600">s = r · θ = 200 · (π/2) = 100π ≈ 314.16 m</span>
+                        </div>
+                        <div class="pt-1 border-t border-slate-100">
+                            • <b>مسافة دورة كاملة:</b><br>
+                            <span class="math-font font-bold text-indigo-700">s = 2π · r = 2π · 200 = 400π ≈ 1256.64 m</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- بطاقة إرشادات المفاهيم المنهجية (شكل 41 وشكل 42) -->
+            <div class="paper-card rounded-2xl p-4 space-y-2.5 text-xs text-slate-700">
+                <h4 class="font-black text-slate-800 border-b border-slate-200 pb-1.5 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span>قواعد ومفاهيم الحركة الدائرية:</span>
+                </h4>
+                <ul class="space-y-1.5 leading-relaxed">
+                    <li class="flex items-start gap-1.5">
+                        <span class="text-sky-600 font-bold">1.</span>
+                        <span><b>الخط المرجعي (+X):</b> يُقاس اتجاه الدوران انطلاقاً من المحور الأفقي الموجب.</span>
+                    </li>
+                    <li class="flex items-start gap-1.5">
+                        <span class="text-emerald-600 font-bold">2.</span>
+                        <span><b>الاتجاه الموجب:</b> عكس اتجاه عقارب الساعة (+) يكون دائماً هو الاتجاه الموجب للإزاحة الزاوية.</span>
+                    </li>
+                    <li class="flex items-start gap-1.5">
+                        <span class="text-rose-600 font-bold">3.</span>
+                        <span><b>شرط تطبيق قانون طول القوس (s = r·Δθ):</b> يجب بالضرورة التعويض عن الإزاحة الزاوية Δθ بوحدة الراديان (rad).</span>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- نص توضيحي تذييلي -->
+    <footer class="py-4 text-center text-xs text-slate-500 border-t border-slate-200 bg-white/70">
+        <p>محاكي الإزاحة الزاوية التعليمي التفاعلي • مادة الفيزياء للصف الحادي عشر العلمي (الكويت)</p>
+    </footer>
+
+    <!-- منطق المحاكاة والبرمجة بالكامل في نفس الملف -->
+    <script>
+        // 1. حالة المحاكاة والمتغيرات الفيزيائية
+        const state = {
+            theta1: 0,        // بالدرجات
+            theta2: 90,       // بالدرجات
+            radius: 200,      // بالمتر
+            showComponents: true,
+            isDraggingM1: false,
+            isDraggingM2: false,
+            isSweeping: false,
+            sweepProgress: 1.0, // من 0 إلى 1 للتحريك
+            animationId: null
+        };
+
+        // 2. عناصر واجهة المستخدم DOM
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // عناصر أداة قانون ومحول التحويل التفاعلية
+        const convDegSelect = document.getElementById('convDegSelect');
+        const convFracNum = document.getElementById('convFracNum');
+        const convFracDen = document.getElementById('convFracDen');
+        const convDecimalVal = document.getElementById('convDecimalVal');
+        const btnApplyConvToSim = document.getElementById('btnApplyConvToSim');
+
+        // عناصر المربعات القابلة للسحب والإخفاء
+        const lawBox = document.getElementById('lawBox');
+        const lawBoxHandle = document.getElementById('lawBoxHandle');
+        const lawBoxContent = document.getElementById('lawBoxContent');
+        const btnMinLawBox = document.getElementById('btnMinLawBox');
+        const btnCloseLawBox = document.getElementById('btnCloseLawBox');
+        const btnToggleLawBox = document.getElementById('btnToggleLawBox');
+
+        const dataBox = document.getElementById('dataBox');
+        const dataBoxHandle = document.getElementById('dataBoxHandle');
+        const dataBoxContent = document.getElementById('dataBoxContent');
+        const btnMinDataBox = document.getElementById('btnMinDataBox');
+        const btnCloseDataBox = document.getElementById('btnCloseDataBox');
+        const btnToggleDataBox = document.getElementById('btnToggleDataBox');
+
+        const btnPlaySweep = document.getElementById('btnPlaySweep');
+        const btnToggleComponents = document.getElementById('btnToggleComponents');
+        const btnReset = document.getElementById('btnReset');
+        const btnExample1 = document.getElementById('btnExample1');
+        const presetButtons = document.querySelectorAll('.preset-btn');
+
+        // 3. ضبط أبعاد الكانفاس لتلائم شاشات Retina بدقة عالية
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.width * dpr; // نسبة مربعة متناسقة
+            ctx.scale(dpr, dpr);
+            render();
+        }
+
+        // تحويل الدرجات إلى راديان والعكس
+        function degToRad(deg) {
+            return (deg * Math.PI) / 180;
+        }
+
+        function radToDeg(rad) {
+            return (rad * 180) / Math.PI;
+        }
+
+        // حساب القاسم المشترك الأكبر (GCD) لتبسيط الكسور
+        function getGcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                const temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return a;
+        }
+
+        // 4. تحديث كسر الناتج بالراديان (بسط ومقام) طبقاً للقائمة المنسدلة
+        function updateConversionFraction() {
+            const deg = parseFloat(convDegSelect.value);
+            const radVal = (deg * Math.PI) / 180;
+
+            if (deg === 0) {
+                convFracNum.textContent = '0';
+                convFracDen.textContent = '1';
+                convDecimalVal.textContent = '0.00 rad';
+                return;
+            }
+
+            const gcdVal = getGcd(deg, 180);
+            const num = deg / gcdVal;
+            const den = 180 / gcdVal;
+
+            // تنسيق البسط بدلالة π
+            if (num === 1) {
+                convFracNum.textContent = 'π';
+            } else {
+                convFracNum.textContent = `${num}π`;
+            }
+
+            // تنسيق المقام
+            convFracDen.textContent = `${den}`;
+            convDecimalVal.textContent = `≈ ${radVal.toFixed(2)} rad`;
+        }
+
+        // 5. تحديث واجهة المستخدم والقيم الحية داخل مربع البيانات ومربع القانون
+        function updateUI() {
+            if (convDegSelect) {
+                const normalizedTheta = ((state.theta2 % 360) + 360) % 360;
+                const matchingOption = Array.from(convDegSelect.options).find(opt => parseFloat(opt.value) === normalizedTheta);
+                if (matchingOption && state.theta1 === 0) {
+                    convDegSelect.value = matchingOption.value;
+                    updateConversionFraction();
+                }
+            }
+
+            const deltaDeg = Math.round(state.theta2 - state.theta1);
+            const deltaRad = degToRad(deltaDeg);
+            const arcLength = Math.abs(state.radius * deltaRad);
+
+            const valDataM1 = document.getElementById('valDataM1');
+            const valDataM2 = document.getElementById('valDataM2');
+            const valDataDelta = document.getElementById('valDataDelta');
+            const valDataArc = document.getElementById('valDataArc');
+            const valLawCalc = document.getElementById('valLawCalc');
+
+            if (valDataM1) valDataM1.textContent = `${state.theta1}°`;
+            if (valDataM2) valDataM2.textContent = `${state.theta2}°`;
+            if (valDataDelta) {
+                valDataDelta.textContent = `${deltaDeg}° (${deltaRad.toFixed(2)} rad)`;
+            }
+            if (valDataArc) {
+                valDataArc.textContent = `${arcLength.toFixed(1)} m`;
+            }
+            if (valLawCalc) {
+                valLawCalc.textContent = `s = ${state.radius} × ${Math.abs(deltaRad).toFixed(2)} ≈ ${arcLength.toFixed(1)} m`;
+            }
+        }
+
+        // 6. تفعيل سحب المربعات بحرية بالفأرة أو اللمس مع بقائها داخل لوحة الرسم
+        function makeBoxDraggable(box, handle) {
+            let isDragging = false;
+            let startX = 0, startY = 0;
+            let initialX = 0, initialY = 0;
+
+            function startDrag(e) {
+                if (e.target.closest('button')) return; // تجاهل أزرار الإغلاق والتصغير
+                isDragging = true;
+                box.style.zIndex = '35';
+
+                const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                startX = clientX;
+                startY = clientY;
+
+                const parentRect = box.parentElement.getBoundingClientRect();
+                const boxRect = box.getBoundingClientRect();
+
+                initialX = boxRect.left - parentRect.left;
+                initialY = boxRect.top - parentRect.top;
+
+                // التبديل إلى موضع دقيق بـ px
+                box.style.right = 'auto';
+                box.style.bottom = 'auto';
+                box.style.left = `${initialX}px`;
+                box.style.top = `${initialY}px`;
+
+                e.stopPropagation();
+            }
+
+            function doDrag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                e.stopPropagation();
+
+                const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+                const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+                if (clientX === undefined) return;
+
+                const dx = clientX - startX;
+                const dy = clientY - startY;
+
+                const parentRect = box.parentElement.getBoundingClientRect();
+                const boxRect = box.getBoundingClientRect();
+
+                let newLeft = initialX + dx;
+                let newTop = initialY + dy;
+
+                const maxLeft = parentRect.width - boxRect.width - 6;
+                const maxTop = parentRect.height - boxRect.height - 6;
+
+                newLeft = Math.max(6, Math.min(newLeft, Math.max(6, maxLeft)));
+                newTop = Math.max(6, Math.min(newTop, Math.max(6, maxTop)));
+
+                box.style.left = `${newLeft}px`;
+                box.style.top = `${newTop}px`;
+            }
+
+            function stopDrag() {
+                if (isDragging) {
+                    isDragging = false;
+                    box.style.zIndex = '20';
+                }
+            }
+
+            handle.addEventListener('mousedown', startDrag);
+            window.addEventListener('mousemove', doDrag);
+            window.addEventListener('mouseup', stopDrag);
+
+            handle.addEventListener('touchstart', startDrag, { passive: false });
+            window.addEventListener('touchmove', doDrag, { passive: false });
+            window.addEventListener('touchend', stopDrag);
+
+            // منع النقر على المربع من التأثير على نقاط الدائرة
+            box.addEventListener('mousedown', (e) => e.stopPropagation());
+            box.addEventListener('touchstart', (e) => e.stopPropagation());
+        }
+
+        // تهيئة سحب المربعات
+        makeBoxDraggable(lawBox, lawBoxHandle);
+        makeBoxDraggable(dataBox, dataBoxHandle);
+
+        // التحكم في طي وإخفاء مربع القانون
+        btnMinLawBox.addEventListener('click', () => {
+            const isHidden = lawBoxContent.classList.toggle('hidden');
+            btnMinLawBox.textContent = isHidden ? '+' : '−';
+        });
+
+        btnCloseLawBox.addEventListener('click', () => {
+            lawBox.style.display = 'none';
+            btnToggleLawBox.classList.add('opacity-50', 'line-through');
+        });
+
+        btnToggleLawBox.addEventListener('click', () => {
+            if (lawBox.style.display === 'none') {
+                lawBox.style.display = 'flex';
+                btnToggleLawBox.classList.remove('opacity-50', 'line-through');
+            } else {
+                lawBox.style.display = 'none';
+                btnToggleLawBox.classList.add('opacity-50', 'line-through');
+            }
+        });
+
+        // التحكم في طي وإخفاء مربع البيانات
+        btnMinDataBox.addEventListener('click', () => {
+            const isHidden = dataBoxContent.classList.toggle('hidden');
+            btnMinDataBox.textContent = isHidden ? '+' : '−';
+        });
+
+        btnCloseDataBox.addEventListener('click', () => {
+            dataBox.style.display = 'none';
+            btnToggleDataBox.classList.add('opacity-50', 'line-through');
+        });
+
+        btnToggleDataBox.addEventListener('click', () => {
+            if (dataBox.style.display === 'none') {
+                dataBox.style.display = 'flex';
+                btnToggleDataBox.classList.remove('opacity-50', 'line-through');
+            } else {
+                dataBox.style.display = 'none';
+                btnToggleDataBox.classList.add('opacity-50', 'line-through');
+            }
+        });
+
+        // 7. دالة الرسم الرئيسية على لوحة الكانفاس
+        function render() {
+            const rect = canvas.getBoundingClientRect();
+            const width = rect.width;
+            const height = rect.height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const cx = width / 2;
+            const cy = height / 2;
+            // نصف القطر الهندسي المنسوب للشاشة
+            const visualRadius = width * 0.35;
+
+            // 1) رسم شبكة مربعات ورقية مسطرة خفيفة
+            ctx.save();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 0.8;
+            const step = 24;
+            for (let x = 0; x < width; x += step) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < height; y += step) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 2) رسم المحاور المتعامدة (الخط المرجعي X والمحور الرأسي Y)
+            ctx.save();
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 1.5;
+
+            // المحور الأفقي X
+            ctx.beginPath();
+            ctx.moveTo(15, cy);
+            ctx.lineTo(width - 15, cy);
+            ctx.stroke();
+
+            // المحور الرأسي Y
+            ctx.beginPath();
+            ctx.moveTo(cx, 15);
+            ctx.lineTo(cx, height - 15);
+            ctx.stroke();
+
+            // أسهم المحاور
+            ctx.fillStyle = '#64748b';
+            // سهم +X
+            ctx.beginPath();
+            ctx.moveTo(width - 12, cy);
+            ctx.lineTo(width - 20, cy - 4);
+            ctx.lineTo(width - 20, cy + 4);
+            ctx.fill();
+
+            // سهم +Y
+            ctx.beginPath();
+            ctx.moveTo(cx, 12);
+            ctx.lineTo(cx - 4, 20);
+            ctx.lineTo(cx + 4, 20);
+            ctx.fill();
+
+            // تسمية المحاور والخط المرجعي
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('+X (الخط المرجعي)', width - 24, cy - 6);
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText('+Y (الشمال)', cx + 8, 16);
+
+            // نقطة المركز C
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = '#334155';
+            ctx.fillText('C (المركز)', cx - 8, cy + 6);
+            ctx.restore();
+
+            // 3) رسم محيط الدائرة (المسار الدائري)
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, visualRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 6]);
+            ctx.stroke();
+            ctx.restore();
+
+            // حساب الزوايا وفق نظام الكانفاس
+            const rad1 = degToRad(state.theta1);
+            const targetRad2 = degToRad(state.theta2);
+
+            // عند تحريك المسح نأخذ زاوية حالية استيفائية (Interpolated)
+            const currentRad2 = rad1 + (targetRad2 - rad1) * state.sweepProgress;
+
+            const canvasAngle1 = -rad1;
+            const canvasCurrentAngle2 = -currentRad2;
+
+            const isCounterClockwise = targetRad2 >= rad1;
+
+            // 4) تظليل القطاع الزاوي الممسوح بواسطة نصف القطر
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, visualRadius, canvasAngle1, canvasCurrentAngle2, isCounterClockwise);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.28)'; // تظليل أصفر عنبري مريح
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+            ctx.restore();
+
+            // 5) رسم طول القوس الخارجي البارز s
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, visualRadius, canvasAngle1, canvasCurrentAngle2, isCounterClockwise);
+            ctx.strokeStyle = '#e11d48'; // وردي داكن مميز
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            // كتابة صيغة s = r · Δθ بجوار القوس مباشرة
+            const midRad = (rad1 + currentRad2) / 2;
+            const sLabelDistance = visualRadius + 22;
+            const sLabelX = cx + sLabelDistance * Math.cos(midRad);
+            const sLabelY = cy - sLabelDistance * Math.sin(midRad);
+            
+            ctx.fillStyle = '#be123c';
+            ctx.font = 'bold 12px Cairo, Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('s = r · Δθ', sLabelX, sLabelY);
+            ctx.restore();
+
+            // 6) رسم نصف القطر الابتدائي (متجه r₁)
+            const p1x = cx + visualRadius * Math.cos(rad1);
+            const p1y = cy - visualRadius * Math.sin(rad1);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(p1x, p1y);
+            ctx.strokeStyle = '#0284c7'; // أزرق
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+
+            // 7) رسم نصف القطر النهائي الممسوح (متجه r₂)
+            const p2x = cx + visualRadius * Math.cos(currentRad2);
+            const p2y = cy - visualRadius * Math.sin(currentRad2);
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(p2x, p2y);
+            ctx.strokeStyle = '#059669'; // أخضر
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+
+            // 8) رسم قوس زاوية الإزاحة Δθ بالقرب من المركز مع السهم
+            const arcRadius = 45;
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, arcRadius, canvasAngle1, canvasCurrentAngle2, isCounterClockwise);
+            ctx.strokeStyle = '#d97706'; // عنبري
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            // كتابة الرمز Δθ بالقرب من القوس
+            const deltaLabelX = cx + (arcRadius + 16) * Math.cos(midRad);
+            const deltaLabelY = cy - (arcRadius + 16) * Math.sin(midRad);
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'bold 13px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Δθ', deltaLabelX, deltaLabelY);
+            ctx.restore();
+
+            // 9) إظهار المركبات x و y للنقطة M₂ (كما في شكل 41 بالكتاب)
+            if (state.showComponents) {
+                ctx.save();
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.2;
+
+                // خط رأسي من M2 إلى محور X
+                ctx.beginPath();
+                ctx.moveTo(p2x, p2y);
+                ctx.lineTo(p2x, cy);
+                ctx.stroke();
+
+                // خط أفقي من M2 إلى محور Y
+                ctx.beginPath();
+                ctx.moveTo(p2x, p2y);
+                ctx.lineTo(cx, p2y);
+                ctx.stroke();
+
+                // إشارات المركبات x_M و y_M
+                ctx.font = '10px Inter, sans-serif';
+                ctx.fillStyle = '#64748b';
+                ctx.textAlign = 'center';
+                ctx.fillText('x_M', p2x, cy + 14);
+                ctx.textAlign = 'right';
+                ctx.fillText('y_M', cx - 6, p2y);
+                ctx.restore();
+            }
+
+            // 10) رسم مقبض النقطة الابتدائية M₁ (أزرق)
+            drawControlHandle(p1x, p1y, '#0284c7', 'M₁', state.isDraggingM1);
+
+            // 11) رسم مقبض النقطة النهائية M₂ (أخضر)
+            drawControlHandle(p2x, p2y, '#059669', 'M₂', state.isDraggingM2);
+
+            // نقطة المركز C
+            ctx.beginPath();
+            ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#1e293b';
+            ctx.fill();
+        }
+
+        // رسم مقابض النقاط التفاعلية القابلة للسحب
+        function drawControlHandle(x, y, color, label, isDragging) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(x, y, isDragging ? 13 : 10, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            // ظل للمقبض
+            ctx.shadowColor = 'rgba(0,0,0,0.25)';
+            ctx.shadowBlur = 6;
+
+            // تسمية النقطة
+            ctx.font = 'bold 12px Cairo, Inter, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(label, x, y - 12);
+            ctx.restore();
+        }
+
+        // 8. دالة تحريك مسح نصف القطر تدريجياً
+        function animateSweep() {
+            if (state.isSweeping) return;
+            state.isSweeping = true;
+            state.sweepProgress = 0;
+            btnPlaySweep.disabled = true;
+            btnPlaySweep.classList.add('opacity-70');
+
+            const startTime = performance.now();
+            const duration = 1400; // 1.4 ثانية
+
+            function frame(currentTime) {
+                const elapsed = currentTime - startTime;
+                let progress = elapsed / duration;
+                if (progress > 1) progress = 1;
+
+                state.sweepProgress = easeInOutQuad(progress);
+                render();
+
+                if (progress < 1) {
+                    state.animationId = requestAnimationFrame(frame);
+                } else {
+                    state.isSweeping = false;
+                    state.sweepProgress = 1;
+                    btnPlaySweep.disabled = false;
+                    btnPlaySweep.classList.remove('opacity-70');
+                    render();
+                }
+            }
+
+            state.animationId = requestAnimationFrame(frame);
+        }
+
+        function easeInOutQuad(t) {
+            return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        }
+
+        // 9. تحويل إحداثيات اللمس أو الفأرة إلى زاوية حول المركز
+        function getAngleFromPointer(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            const dx = clientX - cx;
+            const dy = cy - clientY;
+
+            let rad = Math.atan2(dy, dx);
+            if (rad < 0) rad += 2 * Math.PI;
+            return radToDeg(rad);
+        }
+
+        // التحقق من النقر بالقرب من نقطة معينة
+        function isPointerNear(clientX, clientY, targetAngleDeg) {
+            const rect = canvas.getBoundingClientRect();
+            const cx = rect.width / 2;
+            const cy = rect.height / 2;
+            const visualRadius = rect.width * 0.35;
+
+            const rad = degToRad(targetAngleDeg);
+            const px = cx + visualRadius * Math.cos(rad);
+            const py = cy - visualRadius * Math.sin(rad);
+
+            const pointerX = clientX - rect.left;
+            const pointerY = clientY - rect.top;
+
+            const dist = Math.hypot(pointerX - px, pointerY - py);
+            return dist < 32;
+        }
+
+        // 10. معالجة أحداث الفأرة واللمس للسحب التفاعلي
+        function onPointerDown(e) {
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            if (clientX === undefined) return;
+
+            if (isPointerNear(clientX, clientY, state.theta1)) {
+                state.isDraggingM1 = true;
+            } else if (isPointerNear(clientX, clientY, state.theta2)) {
+                state.isDraggingM2 = true;
+            } else {
+                // إذا نقر مباشرة على المحيط، نقل M2 لمكان النقر
+                const angle = getAngleFromPointer(clientX, clientY);
+                state.theta2 = Math.round(angle);
+                state.sweepProgress = 1;
+                updateUI();
+                render();
+            }
+        }
+
+        function onPointerMove(e) {
+            if (!state.isDraggingM1 && !state.isDraggingM2) return;
+            e.preventDefault();
+
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            if (clientX === undefined) return;
+
+            const angle = Math.round(getAngleFromPointer(clientX, clientY));
+
+            if (state.isDraggingM1) {
+                state.theta1 = angle;
+            } else if (state.isDraggingM2) {
+                state.theta2 = angle;
+            }
+
+            state.sweepProgress = 1;
+            updateUI();
+            render();
+        }
+
+        function onPointerUp() {
+            state.isDraggingM1 = false;
+            state.isDraggingM2 = false;
+            render();
+        }
+
+        // ربط مستمعي الأحداث للكانفاس
+        canvas.addEventListener('mousedown', onPointerDown);
+        window.addEventListener('mousemove', onPointerMove);
+        window.addEventListener('mouseup', onPointerUp);
+
+        canvas.addEventListener('touchstart', onPointerDown, { passive: false });
+        window.addEventListener('touchmove', onPointerMove, { passive: false });
+        window.addEventListener('touchend', onPointerUp);
+
+        // 11. ربط أزرار التحكم
+        btnPlaySweep.addEventListener('click', animateSweep);
+
+        btnToggleComponents.addEventListener('click', () => {
+            state.showComponents = !state.showComponents;
+            btnToggleComponents.classList.toggle('bg-sky-100', state.showComponents);
+            btnToggleComponents.classList.toggle('text-sky-700', state.showComponents);
+            render();
+        });
+
+        btnReset.addEventListener('click', () => {
+            if (state.animationId) cancelAnimationFrame(state.animationId);
+            state.isSweeping = false;
+            state.theta1 = 0;
+            state.theta2 = 90;
+            state.radius = 200;
+            state.sweepProgress = 1;
+            btnPlaySweep.disabled = false;
+            btnPlaySweep.classList.remove('opacity-70');
+            if (convDegSelect) {
+                convDegSelect.value = "90";
+                updateConversionFraction();
+            }
+            updateUI();
+            render();
+        });
+
+        btnExample1.addEventListener('click', () => {
+            state.theta1 = 0;
+            state.theta2 = 90;
+            state.radius = 200;
+            if (convDegSelect) {
+                convDegSelect.value = "90";
+                updateConversionFraction();
+            }
+            updateUI();
+            animateSweep();
+        });
+
+        presetButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const deg = parseFloat(btn.dataset.deg);
+                state.theta1 = 0;
+                state.theta2 = deg;
+                if (convDegSelect) {
+                    convDegSelect.value = deg;
+                    updateConversionFraction();
+                }
+                updateUI();
+                animateSweep();
+            });
+        });
+
+        convDegSelect.addEventListener('change', () => {
+            updateConversionFraction();
+            const selectedDeg = parseFloat(convDegSelect.value);
+            state.theta1 = 0;
+            state.theta2 = selectedDeg;
+            animateSweep();
+        });
+
+        btnApplyConvToSim.addEventListener('click', () => {
+            const selectedDeg = parseFloat(convDegSelect.value);
+            state.theta1 = 0;
+            state.theta2 = selectedDeg;
+            animateSweep();
+        });
+
+        // مراقبة تغيير حجم الشاشة
+        window.addEventListener('resize', resizeCanvas);
+
+        // التشغيل الأولي
+        window.onload = function() {
+            resizeCanvas();
+            updateConversionFraction();
+            updateUI();
+            setTimeout(animateSweep, 400);
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة العلاقة بين الإزاحة الزاوية والإزاحة الخطية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js for Accurate Graphing -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts: Cairo & Amiri for aesthetic Arabic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Caveat:wght@600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            color: #1e293b;
+            overflow-x: hidden;
+            user-select: none;
+            /* Authentic Cinematic Ruled Notebook Paper Background spanning entire screen */
+            background-color: #f7f5ed;
+            background-image: 
+                /* Red vertical notebook margin rule on right side for RTL */
+                linear-gradient(90deg, transparent calc(100% - 72px), rgba(239, 68, 68, 0.45) calc(100% - 72px), rgba(239, 68, 68, 0.45) calc(100% - 70px), transparent calc(100% - 70px)),
+                /* Secondary faint margin guide */
+                linear-gradient(90deg, transparent calc(100% - 76px), rgba(239, 68, 68, 0.2) calc(100% - 76px), rgba(239, 68, 68, 0.2) calc(100% - 75px), transparent calc(100% - 75px)),
+                /* Classic horizontal blue ruled lines every 30px */
+                linear-gradient(rgba(79, 131, 204, 0.28) 1.5px, transparent 1.5px),
+                /* Subtle ambient paper fiber noise / vignette */
+                radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.92) 0%, rgba(240, 235, 222, 0.95) 100%);
+            background-size: 100% 100%, 100% 100%, 100% 30px, 100% 100%;
+            background-position: 0 0, 0 0, 0 8px, 0 0;
+            background-attachment: fixed;
+            min-height: 100vh;
+        }
+
+        /* 3D Cinematic Notebook Paper Texture & Perspective */
+        .lab-desk {
+            perspective: 1200px;
+        }
+
+        /* 3D Paper Sheet Effect with realistic elevation & texture */
+        .paper-sheet-3d {
+            background-color: #fffefb;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.15) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, rgba(239, 68, 68, 0.18) 1.5px, transparent 1.5px);
+            background-size: 100% 28px, 100% 100%;
+            background-position: 0 14px, 48px 0;
+            box-shadow: 
+                0 18px 36px -10px rgba(71, 85, 105, 0.18),
+                0 0 0 1px rgba(148, 163, 184, 0.3),
+                inset 0 0 40px rgba(0, 0, 0, 0.015),
+                8px 12px 28px rgba(30, 41, 59, 0.08);
+            border-radius: 16px;
+            transform-style: preserve-3d;
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+        }
+
+        .paper-sheet-3d:hover {
+            box-shadow: 
+                0 22px 42px -10px rgba(71, 85, 105, 0.24),
+                0 0 0 1px rgba(59, 130, 246, 0.4),
+                10px 16px 32px rgba(30, 41, 59, 0.12);
+        }
+
+        /* Simulation Canvas Box styled inside ruled paper container */
+        .apparatus-sheet {
+            background-color: #fdfbf7;
+            background-image: 
+                linear-gradient(rgba(79, 131, 204, 0.22) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, transparent calc(100% - 46px), rgba(239, 68, 68, 0.3) calc(100% - 46px), rgba(239, 68, 68, 0.3) calc(100% - 44px), transparent calc(100% - 44px));
+            background-size: 100% 28px, 100% 100%;
+            background-position: 0 14px, 0 0;
+            box-shadow: 
+                0 16px 32px -8px rgba(71, 85, 105, 0.2),
+                inset 0 0 0 1.5px rgba(148, 163, 184, 0.4),
+                inset 0 0 30px rgba(0, 0, 0, 0.02);
+            border-radius: 16px;
+        }
+
+        /* Simulation Internal Interactive Stage with ruled lines */
+        .stage-ruled-paper {
+            background-color: #faf8f2;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.16) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, transparent calc(100% - 32px), rgba(239, 68, 68, 0.2) calc(100% - 32px), rgba(239, 68, 68, 0.2) calc(100% - 30px), transparent calc(100% - 30px));
+            background-size: 100% 24px, 100% 100%;
+            background-position: 0 12px, 0 0;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.05), 0 0 0 1.5px rgba(203, 213, 225, 0.9);
+        }
+
+        /* Ruled-Paper Pulley Disc Styling */
+        .pulley-paper-disc {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.25) 1.5px, transparent 1.5px),
+                radial-gradient(circle, #ffffff 45%, #f6f3eb 82%, #e5dfd2 100%);
+            background-size: 100% 16px, 100% 100%;
+            background-position: 0 8px, 0 0;
+            box-shadow: 
+                inset 0 2px 6px rgba(255, 255, 255, 0.95),
+                inset 0 -4px 8px rgba(100, 116, 139, 0.2),
+                0 10px 22px -4px rgba(71, 85, 105, 0.3),
+                0 0 0 3.5px #2563eb;
+            transition: transform 0.04s linear;
+        }
+
+        /* Ruled Paper Ruler Styling */
+        .ruler-ruled-paper {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(rgba(59, 130, 246, 0.2) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, transparent 8px, rgba(239, 68, 68, 0.35) 8px, rgba(239, 68, 68, 0.35) 9.5px, transparent 9.5px);
+            background-size: 100% 20px, 100% 100%;
+            background-position: 0 10px, 0 0;
+            border: 2px solid #2563eb;
+            box-shadow: 
+                0 8px 18px -4px rgba(71, 85, 105, 0.22),
+                inset 0 0 8px rgba(0, 0, 0, 0.02);
+        }
+
+        /* Graph Paper Texture */
+        .grid-paper-pattern {
+            background-color: #fbfcfe;
+            background-image: 
+                linear-gradient(rgba(37, 99, 235, 0.2) 1.5px, transparent 1.5px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.2) 1.5px, transparent 1.5px),
+                linear-gradient(rgba(37, 99, 235, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(37, 99, 235, 0.08) 1px, transparent 1px);
+            background-size: 36px 36px, 36px 36px, 9px 9px, 9px 9px;
+            border: 2px solid #94a3b8;
+        }
+
+        .brass-accent {
+            background: radial-gradient(circle, #fde047 15%, #ca8a04 70%, #854d0e 100%);
+        }
+
+        /* تنسيق الكسور كبسط ومقام عمودي */
+        .math-fraction {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 3px;
+            line-height: 1.1;
+        }
+        .math-fraction .numerator {
+            border-bottom: 1.5px solid currentColor;
+            padding-bottom: 1px;
+            font-size: 0.9em;
+        }
+        .math-fraction .denominator {
+            padding-top: 1px;
+            font-size: 0.9em;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1ede4;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 lab-desk flex flex-col justify-between p-3 md:p-6">
+
+    <!-- Top Cinematic Header in Clean Paper-Bound Notebook Banner -->
+    <header class="max-w-7xl mx-auto w-full mb-4 flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/95 backdrop-blur-md p-4 rounded-2xl border-2 border-slate-300 shadow-lg text-slate-900 relative">
+        <div class="flex items-center gap-3">
+            <div class="p-3 bg-gradient-to-tr from-blue-600 to-indigo-700 rounded-xl shadow-md text-white">
+                <i data-lucide="compass" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                    <span class="text-xs font-black uppercase tracking-wider text-blue-700 bg-blue-100/80 px-2.5 py-0.5 rounded-full inline-block">نشاط 2 • كراسة التجارب المسطرة</span>
+                    <span class="text-xs font-bold text-emerald-800 bg-emerald-100/90 border border-emerald-300 px-2.5 py-0.5 rounded-full inline-flex items-center gap-1 shadow-xs">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-700"></i>
+                        إعداد معلم الفيزياء: أ. محمد السيد عبدالله
+                    </span>
+                </div>
+                <h1 class="text-lg md:text-2xl font-black tracking-tight text-slate-900">العلاقة بين الإزاحة الزاوية (θ) والإزاحة الخطية (l)</h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap justify-end">
+            <button id="preset-8cm" onclick="setRadiusPreset(8)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="disc" class="w-4 h-4"></i> البكرة الأولى (r = 8 cm)
+            </button>
+            <button id="preset-5cm" onclick="setRadiusPreset(5)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="disc" class="w-4 h-4"></i> البكرة الثانية (r = 5 cm)
+            </button>
+            <button onclick="resetExperiment()" class="px-3 py-1.5 rounded-xl text-xs font-bold border border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100 transition flex items-center gap-1">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> إعادة ضبط
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace in 3D Perspective -->
+    <main class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-6">
+
+        <!-- Left Column: 3D Physics Apparatus Simulation (6 Cols) -->
+        <section class="lg:col-span-6 flex flex-col gap-5">
+            <!-- 3D Physics Apparatus Card with Ruled Paper Backdrop -->
+            <div class="relative apparatus-sheet border-2 border-blue-300/80 p-5 overflow-hidden text-slate-800 flex flex-col justify-between">
+                
+                <!-- Card Header -->
+                <div class="flex items-center justify-between border-b-2 border-blue-200/80 pb-3 mb-3 z-20">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-blue-600 animate-ping"></span>
+                        <h2 class="font-bold text-sm tracking-wide text-slate-800">القرص الدائري والبكرة والخيط المترية</h2>
+                    </div>
+                    <span class="text-xs bg-white text-blue-800 border border-blue-300 px-3 py-1 rounded-full font-mono font-bold shadow-xs">
+                        نصف القطر: <span id="apparatus-radius-badge">r = 8.0 cm</span>
+                    </span>
+                </div>
+
+                <!-- Simulation Interactive Area (Ruled Paper Canvas) -->
+                <div class="relative w-full h-[390px] rounded-xl stage-ruled-paper border-2 border-blue-300/70 overflow-hidden flex items-center justify-between px-2 sm:px-6">
+                    
+                    <!-- Unified Apparatus Stage (Pulley + Tangent String + Hanging Weight) -->
+                    <div class="relative flex-1 h-full flex items-center justify-center">
+                        
+                        <!-- Angular Guide Scale Behind Pulley -->
+                        <div class="absolute w-52 h-52 rounded-full border border-dashed border-blue-400/50 pointer-events-none flex items-center justify-center z-0">
+                            <span class="absolute top-1 text-[10px] font-mono text-blue-700 font-bold bg-white/90 px-1 rounded shadow-xs">0 / 2π</span>
+                            <span class="absolute right-2 text-[10px] font-mono text-blue-700 font-bold bg-white/90 px-1 rounded shadow-xs">
+                                <span class="math-fraction"><span class="numerator">π</span><span class="denominator">2</span></span>
+                            </span>
+                            <span class="absolute bottom-1 text-[10px] font-mono text-blue-700 font-bold bg-white/90 px-1 rounded shadow-xs">π</span>
+                            <span class="absolute left-2 text-[10px] font-mono text-blue-700 font-bold bg-white/90 px-1 rounded shadow-xs">
+                                <span class="math-fraction"><span class="numerator">3π</span><span class="denominator">2</span></span>
+                            </span>
+                        </div>
+
+                        <!-- Combined SVG Scene: Seamless Connection between Wound String, Tangent Line, and Weight Loop -->
+                        <svg id="apparatus-svg" class="absolute inset-0 w-full h-full pointer-events-none z-20" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <radialGradient id="weightGrad" cx="35%" cy="30%" r="70%">
+                                    <stop offset="0%" stop-color="#64748b" />
+                                    <stop offset="50%" stop-color="#334155" />
+                                    <stop offset="100%" stop-color="#0f172a" />
+                                </radialGradient>
+                                <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#fef08a" />
+                                    <stop offset="50%" stop-color="#ca8a04" />
+                                    <stop offset="100%" stop-color="#854d0e" />
+                                </linearGradient>
+                            </defs>
+
+                            <!-- Pulley Groove Reference Rim Circle منطبق تماماً على حافة القرص -->
+                            <circle id="svg-groove" cx="190" cy="195" r="88" fill="none" stroke="#2563eb" stroke-width="3" opacity="0.4" />
+
+                            <!-- Layer 1: Base wound turns in groove (الخيط الملفوف داخل مجرى البكرة بدقة) -->
+                            <circle id="svg-inner-turn" cx="190" cy="195" r="88" fill="none" 
+                                    stroke="#b45309" stroke-width="5" stroke-dasharray="10 4" opacity="0.65" />
+
+                            <!-- Layer 2: Active tightly wrapped string coil (طبقة الخيط المشدود منطبقة تماماً على حافة القرص) -->
+                            <circle id="svg-wrapped-string" cx="190" cy="195" r="88" fill="none" 
+                                    stroke="#b45309" stroke-width="5" stroke-linecap="round"
+                                    stroke-dasharray="552.92" stroke-dashoffset="0"
+                                    transform="rotate(-90 190 195)" />
+
+                            <!-- Layer 3: Arc (s) precisely matching and overlapping the outer string layer -->
+                            <!-- قوس الإزاحة الزاوية s منطبق تماماً على محيط القرص ومسار الخيط -->
+                            <circle id="svg-unwound-highlight" cx="190" cy="195" r="88" fill="none"
+                                    stroke="#dc2626" stroke-width="5" stroke-linecap="round"
+                                    stroke-dasharray="552.92" stroke-dashoffset="552.92"
+                                    transform="rotate(-90 190 195)" opacity="0.95" />
+
+                            <!-- Tangent Point Anchor: نقطة التماس على الخيط وحافة القرص مباشرة -->
+                            <circle cx="278" cy="195" r="3" fill="#ca8a04" />
+
+                            <!-- Tangent Hanging String: الخيط المشدود المتدلي رأسياً منطبقاً على نقطة الانفلات المماسي -->
+                            <line id="svg-tangent-string" x1="278" y1="195" x2="278" y2="215" 
+                                  stroke="#b45309" stroke-width="5" stroke-linecap="round" />
+
+                            <!-- Hanging Weight Group attached directly to string bottom at (278, y2) -->
+                            <g id="svg-weight-group" transform="translate(278, 215)">
+                                <!-- Suspension Ring / Hook welded seamlessly to string -->
+                                <circle cx="0" cy="5" r="5" fill="none" stroke="#ca8a04" stroke-width="2.5" />
+                                <line x1="0" y1="0" x2="0" y2="5" stroke="#b45309" stroke-width="3" />
+                                
+                                <!-- Slotted Lab Mass Body -->
+                                <path d="M -15,10 L 15,10 Q 18,10 18,14 L 16,42 Q 16,46 12,46 L -12,46 Q -16,46 -16,42 L -18,14 Q -18,10 -15,10 Z" 
+                                      fill="url(#weightGrad)" stroke="#1e293b" stroke-width="1.5" filter="drop-shadow(0 4px 6px rgba(0,0,0,0.25))" />
+                                
+                                <!-- Brass Inset Label Stripe -->
+                                <rect x="-11" y="22" width="22" height="12" rx="2" fill="url(#brassGrad)" stroke="#713f12" stroke-width="0.8" />
+                                <text x="0" y="31" fill="#451a03" font-size="8.5" font-weight="900" text-anchor="middle" font-family="'Cairo', sans-serif">ثقل</text>
+
+                                <!-- Reference Alignment Line from Mass Base pointing toward the Metric Ruler -->
+                                <line x1="16" y1="46" x2="70" y2="46" stroke="#ef4444" stroke-width="1.8" stroke-dasharray="3,2" opacity="0.9" />
+                            </g>
+                        </svg>
+
+                        <!-- Interactive Rotating Pulley Wheel Assembly centered exactly at (190, 195) with radius matching SVG string (r = 88px -> diameter = 176px) -->
+                        <div id="pulley-wheel-wrap" class="absolute pointer-events-auto z-10" style="left: 102px; top: 107px; width: 176px; height: 176px;">
+                            <div id="pulley-wheel" class="w-full h-full rounded-full pulley-paper-disc border-[3px] border-blue-600 flex items-center justify-center cursor-grab active:cursor-grabbing transition-transform duration-75 select-none shadow-md">
+                                
+                                <!-- Radius Markings / Notebook Blue Spokes -->
+                                <div class="absolute w-full h-0.5 bg-blue-400/50"></div>
+                                <div class="absolute h-full w-0.5 bg-blue-400/50"></div>
+                                
+                                <!-- Zero Angle Reference Marker (مؤشر نقطة الأصل والزاوية) يمتد حتى حافة القرص الملتف عليها الخيط -->
+                                <div class="absolute top-1/2 left-1/2 w-[88px] h-1 bg-gradient-to-r from-rose-500 to-red-600 origin-left transform -translate-y-1/2 rounded-full shadow flex items-center justify-end">
+                                    <span class="w-3.5 h-3.5 rounded-full bg-amber-400 ring-2 ring-rose-600 mr-[-7px] shadow-sm"></span>
+                                </div>
+
+                                <!-- Pulley Center Axis Bolt -->
+                                <div class="w-9 h-9 rounded-full brass-accent shadow-md border-2 border-amber-500 flex items-center justify-center z-20">
+                                    <div class="w-3 h-3 bg-slate-900 rounded-full"></div>
+                                </div>
+
+                                <!-- Inscribed Radius Label -->
+                                <span id="pulley-radius-label" class="absolute bottom-3 text-[11px] font-mono font-bold text-blue-800 bg-white/95 px-2 py-0.5 rounded border border-blue-300 shadow-xs pointer-events-none">
+                                    r = 8.0 cm
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Vertical Metric Ruler: Calibrated to match the string & weight movement -->
+                    <div id="ruler-container" class="relative w-16 h-[310px] ruler-ruled-paper rounded-xl flex flex-col justify-between py-3 px-1 text-slate-900 font-mono text-[11px] select-none shrink-0 shadow-sm z-30">
+                        <div class="flex justify-between items-center border-b border-blue-300 pb-1 font-bold text-xs text-blue-900">
+                            <span>cm</span>
+                            <i data-lucide="ruler" class="w-3.5 h-3.5 text-blue-700"></i>
+                        </div>
+                        <div class="flex items-center justify-between w-full"><span>0</span><span class="h-0.5 w-3 bg-blue-900"></span></div>
+                        <div class="flex items-center justify-between w-full"><span>10</span><span class="h-0.5 w-2 bg-blue-700"></span></div>
+                        <div class="flex items-center justify-between w-full"><span>20</span><span class="h-0.5 w-3 bg-blue-900"></span></div>
+                        <div class="flex items-center justify-between w-full"><span>30</span><span class="h-0.5 w-2 bg-blue-700"></span></div>
+                        <div class="flex items-center justify-between w-full"><span>40</span><span class="h-0.5 w-3 bg-blue-900"></span></div>
+                        <div class="flex items-center justify-between w-full font-bold text-rose-700"><span>50</span><span class="h-0.5 w-4 bg-rose-600"></span></div>
+
+                        <!-- Active Height Marker Pointer on Ruler aligned with Mass bottom -->
+                        <div id="ruler-pointer" class="absolute left-[-16px] transition-all duration-75 flex items-center" style="top: 24px;">
+                            <span class="text-rose-600 font-black text-lg filter drop-shadow">▶</span>
+                            <span id="ruler-pointer-badge" class="bg-rose-600 text-white font-mono text-[10px] px-1 py-0.2 rounded font-bold mr-1">0.0</span>
+                        </div>
+                    </div>
+
+                    <!-- Realtime Floating Overlay Badges on Ruled Paper -->
+                    <div class="absolute bottom-3 left-4 flex gap-2 flex-wrap z-30">
+                        <div class="bg-white/95 backdrop-blur border border-blue-400 px-3 py-1.5 rounded-lg shadow-sm">
+                            <span class="text-[10px] text-blue-800 block font-bold">الزاوية (θ)</span>
+                            <span id="disp-theta-rad" class="text-sm font-black text-blue-700 font-mono">0.00 rad</span>
+                            <span id="disp-theta-turns" class="text-[10px] text-slate-500 block font-semibold">(0.00 دورة)</span>
+                        </div>
+                        <div class="bg-white/95 backdrop-blur border border-emerald-500 px-3 py-1.5 rounded-lg shadow-sm">
+                            <span class="text-[10px] text-emerald-800 block font-bold">طول القوس = طول الخيط (s = l)</span>
+                            <span id="disp-length-cm" class="text-sm font-black text-emerald-700 font-mono">0.0 cm</span>
+                            <span class="text-[10px] text-slate-500 block">الإزاحة الخطية على المسطرة</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Simulation Controls & Stepper Buttons styled on Ruled Paper Deck -->
+                <div class="mt-4 flex flex-col gap-3 bg-white/90 p-3.5 rounded-xl border border-blue-200 shadow-xs">
+                    <div class="w-full">
+                        <div class="flex justify-between items-center mb-1 text-xs">
+                            <span class="font-bold text-slate-800">تدوير البكرة بسحب الخيط:</span>
+                            <span class="text-blue-700 font-mono font-bold bg-blue-50 px-2 py-0.5 rounded border border-blue-200" id="slider-val">0.00 rad</span>
+                        </div>
+                        <input id="angle-slider" type="range" min="0" max="6.28318" step="0.01" value="0" 
+                               class="w-full h-2.5 bg-blue-100 rounded-lg appearance-none cursor-pointer accent-blue-600 border border-blue-300">
+                    </div>
+
+                    <!-- Target Step Buttons (تحديد ربع، نصف، ثلاثة أرباع، دورة كاملة) -->
+                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <button onclick="rotateToAngle(Math.PI / 2)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition flex items-center gap-1">
+                                <span class="math-fraction"><span class="numerator">1</span><span class="denominator">4</span></span> دورة 
+                                (<span class="math-fraction font-mono"><span class="numerator">π</span><span class="denominator">2</span></span>)
+                            </button>
+                            <button onclick="rotateToAngle(Math.PI)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition flex items-center gap-1">
+                                <span class="math-fraction"><span class="numerator">1</span><span class="denominator">2</span></span> دورة (π)
+                            </button>
+                            <button onclick="rotateToAngle(1.5 * Math.PI)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 transition flex items-center gap-1">
+                                <span class="math-fraction"><span class="numerator">3</span><span class="denominator">4</span></span> دورة 
+                                (<span class="math-fraction font-mono"><span class="numerator">3π</span><span class="denominator">2</span></span>)
+                            </button>
+                            <button onclick="rotateToAngle(2 * Math.PI)" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-300 transition">
+                                دورة كاملة (2π)
+                            </button>
+                        </div>
+                        <button onclick="recordCurrentToTable()" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-1 transition">
+                            <i data-lucide="check" class="w-3.5 h-3.5"></i> تسجيل القراءة
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Custom Radius Control -->
+                <div class="mt-3 pt-3 border-t border-blue-200 flex items-center justify-between text-xs text-slate-700 font-semibold">
+                    <span class="flex items-center gap-1.5">
+                        <i data-lucide="sliders" class="w-3.5 h-3.5 text-blue-600"></i> التحكم في نصف القطر (r):
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <input id="radius-input" type="range" min="3" max="10" step="0.5" value="8" 
+                               class="w-28 h-2 bg-amber-100 rounded-lg appearance-none cursor-pointer accent-amber-600 border border-amber-300"
+                               oninput="updateRadius(parseFloat(this.value))">
+                        <span id="radius-val-display" class="font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 w-16 text-center">8.0 cm</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Experiment Goal and Apparatus Box -->
+            <div class="paper-sheet-3d p-5 text-slate-800">
+                <div class="flex items-center gap-2 border-b-2 border-slate-300 pb-2 mb-3">
+                    <i data-lucide="book-open" class="w-5 h-5 text-blue-700"></i>
+                    <h3 class="font-bold text-sm md:text-base text-slate-900">أولاً: بطاقة الأدوات وخطوات التجربة</h3>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-bold">
+                    <div class="bg-white/80 border border-slate-200 p-2 rounded-lg shadow-xs">
+                        <span class="text-blue-700 block mb-0.5">● بكرة / قرص دائري</span>
+                        <span class="text-[11px] text-slate-500">نصف قطر محدد</span>
+                    </div>
+                    <div class="bg-white/80 border border-slate-200 p-2 rounded-lg shadow-xs">
+                        <span class="text-rose-600 block mb-0.5">● خيط رفيع</span>
+                        <span class="text-[11px] text-slate-500">طوله 1m تقريباً</span>
+                    </div>
+                    <div class="bg-white/80 border border-slate-200 p-2 rounded-lg shadow-xs">
+                        <span class="text-amber-600 block mb-0.5">● مسطرة مترية</span>
+                        <span class="text-[11px] text-slate-500">مدرجة بالـ cm</span>
+                    </div>
+                    <div class="bg-white/80 border border-slate-200 p-2 rounded-lg shadow-xs">
+                        <span class="text-purple-700 block mb-0.5">● حامل معدني وثقل</span>
+                        <span class="text-[11px] text-slate-500">لشد الخيط بدقة</span>
+                    </div>
+                </div>
+                <div class="mt-3 text-xs bg-amber-50/90 border-r-4 border-amber-500 p-2.5 rounded text-amber-950 font-medium leading-relaxed">
+                    <strong>الهدف:</strong> إيجاد العلاقة بين الإزاحة الزاوية θ والإزاحة الخطية للخيط l (طول القوس المقابل s)، واستنتاج نصف القطر r بيانياً.
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Column: 3D Paper Notebook With Real Graph Paper (6 Cols) -->
+        <section class="lg:col-span-6 flex flex-col gap-5">
+            
+            <!-- 3D Lined Paper: Readings & Recording Table -->
+            <div class="paper-sheet-3d p-6 relative">
+                
+                <div class="flex items-center justify-between border-b-2 border-blue-900/20 pb-3 mb-4">
+                    <div>
+                        <span class="text-xs uppercase font-extrabold text-blue-800 tracking-wider">سجل المشاهدات والنتائج</span>
+                        <h2 class="text-lg md:text-xl font-black text-slate-900">جدول القياسات: دورة البكرة وطول الخيط</h2>
+                    </div>
+                    <span class="px-2.5 py-1 bg-blue-100 text-blue-900 rounded-lg font-mono text-xs font-bold" id="table-active-radius-badge">
+                        البكرة: r = 8.0 cm
+                    </span>
+                </div>
+
+                <!-- Data Table styled as ruled school notebook -->
+                <div class="overflow-x-auto rounded-lg border border-slate-300 bg-white/95 shadow-xs">
+                    <table class="w-full text-right text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-300 font-bold">
+                                <th class="p-2.5 text-center">دورة البكرة</th>
+                                <th class="p-2.5 text-center">زاوية الإزاحة θ (rad)</th>
+                                <th class="p-2.5 text-center">طول الخيط المسحوب l (cm)</th>
+                                <th class="p-2.5 text-center">
+                                    النسبة <span class="math-fraction"><span class="numerator">l</span><span class="denominator">θ</span></span> (cm/rad)
+                                </th>
+                                <th class="p-2.5 text-center">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="measurements-tbody" class="divide-y divide-slate-200 font-mono">
+                            <!-- Rows auto-populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between text-xs text-slate-600 font-medium">
+                    <span>* العلاقة النظرية والعملية: l = r × θ</span>
+                    <button onclick="fillStandardWorksheetData()" class="text-blue-700 hover:text-blue-900 underline font-bold cursor-pointer">
+                        تعبئة بيانات ورقة النشاط النموذجية
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3D Graph Paper Sheet: Interactive Chart (ورق الرسم البياني المربعات) -->
+            <div class="paper-sheet-3d p-6 relative">
+                <div class="flex items-center justify-between border-b-2 border-slate-300 pb-3 mb-3">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="line-chart" class="w-5 h-5 text-indigo-700"></i>
+                        <h3 class="font-bold text-sm md:text-base text-slate-900">التمثيل البياني للعلاقة بين (l) و (θ)</h3>
+                    </div>
+                    <span class="text-xs bg-indigo-50 border border-indigo-200 text-indigo-800 px-2 py-0.5 rounded font-mono font-bold">
+                        محور س: θ (rad) | محور ص: l (cm)
+                    </span>
+                </div>
+
+                <!-- شريط توضيحي بارز يوضح أن طول القوس يساوي طول الخيط المسحوب -->
+                <div class="mb-3 bg-amber-50 border-2 border-amber-300 rounded-xl p-2.5 flex items-center justify-between text-xs text-amber-950 font-bold shadow-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="p-1 bg-amber-200 text-amber-900 rounded-md">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                        </span>
+                        <span class="text-xs md:text-sm">العلاقة التكافئية: <span class="text-indigo-800 font-black">طول القوس (s) = طول الخيط المفرود (l)</span></span>
+                    </div>
+                    <span class="font-mono bg-white px-2.5 py-1 rounded-lg border border-amber-300 text-amber-900 font-bold">
+                        s = l = r × θ
+                    </span>
+                </div>
+
+                <!-- Graph Canvas embedded in authentic grid pattern with Axis Indicators -->
+                <div class="grid-paper-pattern rounded-xl p-3 shadow-inner relative">
+                    <!-- أسهم وتسميات محاور الإحداثيات المطبوعة على الرسم -->
+                    <div class="absolute top-2 left-4 z-10 flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded border border-blue-300 text-[10px] md:text-[11px] font-bold text-blue-900 shadow-xs pointer-events-none">
+                        <span>▲ المحور الصادي:</span>
+                        <span class="font-mono text-indigo-700">l (طول الخيط) = s (طول القوس) cm</span>
+                    </div>
+                    <div class="absolute bottom-2 right-4 z-10 flex items-center gap-1 bg-white/95 px-2 py-0.5 rounded border border-blue-300 text-[10px] md:text-[11px] font-bold text-blue-900 shadow-xs pointer-events-none">
+                        <span>المحور السيني:</span>
+                        <span class="font-mono text-indigo-700">θ (الإزاحة الزاوية) rad</span>
+                        <span>►</span>
+                    </div>
+
+                    <div class="h-64 w-full pt-4 pb-2">
+                        <canvas id="experimentChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Analysis & Slope Result (تحليل الميل الرياضي والفيزيائي) -->
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3 bg-blue-50/80 border border-blue-200 rounded-xl p-3.5">
+                    <div>
+                        <span class="text-xs text-blue-900 font-bold block mb-1">ميل الخط المستقيم (Slope K):</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-mono font-bold bg-white px-2 py-1 rounded border border-blue-200 text-blue-950 flex items-center">
+                                K = <span class="math-fraction mx-1"><span class="numerator">Δl</span><span class="denominator">Δθ</span></span> = <strong id="slope-value" class="text-blue-700 text-sm mr-1">8.00</strong> cm/rad
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="text-xs text-blue-900 font-bold block mb-1">المدلول الفيزيائي للميل:</span>
+                        <span class="text-xs text-slate-800 font-semibold block leading-tight">
+                            يمثل الميل التجريبي <strong class="text-blue-800 underline">نصف قطر البكرة (r)</strong> حيث:
+                            <span class="font-mono text-emerald-800 font-bold">r = الميل = <span id="derived-radius">8.00</span> cm</span>
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Bottom Section: Worksheets Questions & Interactive Conclusions (حلول واستنتاجات النشاط) -->
+    <section class="max-w-7xl mx-auto w-full mb-6">
+        <div class="paper-sheet-3d p-6">
+            <div class="flex items-center gap-2 border-b-2 border-slate-300 pb-2 mb-4">
+                <i data-lucide="check-circle-2" class="w-6 h-6 text-emerald-700"></i>
+                <h3 class="font-bold text-lg text-slate-900">التحليل والاستنتاج النهائي (طبقاً لورقة العمل والنشاط 2)</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <!-- Q1 -->
+                <div class="bg-white/95 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-blue-800 block mb-1">1. ما هو شكل المنحنى البياني الناتج؟</span>
+                        <p class="text-sm font-semibold text-slate-800 leading-snug">
+                            خط مستقيم يمر بنقطة الأصل (0, 0).
+                        </p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-emerald-700 font-bold">
+                        <span>نوع العلاقة:</span>
+                        <span class="bg-emerald-100 px-2 py-0.5 rounded text-emerald-900">علاقة طردية خطية مباشرة</span>
+                    </div>
+                </div>
+
+                <!-- Q2 -->
+                <div class="bg-white/95 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-blue-800 block mb-1">2. استنتاج الصيغة الرياضية الرابطة:</span>
+                        <div class="text-sm font-mono font-bold text-indigo-900 bg-indigo-50 p-2.5 rounded-lg border border-indigo-200 text-center my-1 flex flex-col gap-1 items-center justify-center">
+                            <span>s = l = r × θ</span>
+                            <span class="text-xs text-blue-800 font-bold font-sans">طول القوس s = طول الخيط l</span>
+                        </div>
+                        <p class="text-xs text-slate-600 mt-1">
+                            حيث s هو طول القوس الدائري المقابل لزاوية الدوران، وهو يطابق تماماً طول الخيط المفرود المسحوب l.
+                        </p>
+                    </div>
+                    <div class="mt-2 text-left">
+                        <span class="text-[11px] font-mono text-slate-500">الوحدات الدولية: m = m · rad</span>
+                    </div>
+                </div>
+
+                <!-- Q3 -->
+                <div class="bg-white/95 p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-bold text-blue-800 block mb-1">3. حساب نصف القطر من الميل (درجة النشاط):</span>
+                        <div class="text-xs text-slate-800 space-y-2 font-mono">
+                            <div class="bg-slate-50 p-2 rounded border border-slate-200 flex justify-between items-center">
+                                <span class="flex items-center">
+                                    r = <span class="math-fraction mx-1"><span class="numerator">s</span><span class="denominator">θ</span></span> = 
+                                    <span class="math-fraction mx-1"><span class="numerator">12.5</span><span class="denominator">1.57</span></span>
+                                </span>
+                                <strong class="text-emerald-700">≈ 8 cm</strong>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded border border-slate-200 flex justify-between items-center">
+                                <span class="flex items-center">
+                                    r = <span class="math-fraction mx-1"><span class="numerator">s</span><span class="denominator">θ</span></span> = 
+                                    <span class="math-fraction mx-1"><span class="numerator">25.0</span><span class="denominator">3.14</span></span>
+                                </span>
+                                <strong class="text-emerald-700">≈ 8 cm</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2 text-xs font-bold text-cyan-800 bg-cyan-50 p-1.5 rounded text-center border border-cyan-200">
+                        التطابق مع نصف قطر البكرة الحقيقي: 100%
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto w-full text-center text-xs text-slate-600 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-slate-300/70 mt-2 px-4">
+        <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span class="font-bold text-slate-800">إعداد وتصميم معلم الفيزياء: <strong class="text-blue-700 font-black">أ. محمد السيد عبدالله</strong></span>
+        </div>
+        <div class="text-slate-500">
+            محاكاة فيزيائية رقمية تفاعلية تحاكي أوراق النشاط المعملي المدرسي • خلفية ورق مسطر ثلاثي الأبعاد
+        </div>
+    </footer>
+
+    <!-- Interactive Simulation Logic Script -->
+    <script>
+        // State variables
+        let currentRadius = 8.0; // cm
+        let currentAngle = 0;    // rad (0 to 2*PI)
+        let chartInstance = null;
+
+        // Standard milestone steps as present in the worksheet with proper fraction representations
+        const steps = [
+            { 
+                key: 'qtr', 
+                nameHtml: '<span class="math-fraction"><span class="numerator">1</span><span class="denominator">4</span></span> دورة', 
+                thetaHtml: '<span class="math-fraction font-mono"><span class="numerator">π</span><span class="denominator">2</span></span>', 
+                thetaVal: 1.57, 
+                radApprox: Math.PI / 2, 
+                recorded: false, 
+                customL: null 
+            },
+            { 
+                key: 'half', 
+                nameHtml: '<span class="math-fraction"><span class="numerator">1</span><span class="denominator">2</span></span> دورة', 
+                thetaHtml: 'π', 
+                thetaVal: 3.14, 
+                radApprox: Math.PI, 
+                recorded: false, 
+                customL: null 
+            },
+            { 
+                key: 'threeQtr', 
+                nameHtml: '<span class="math-fraction"><span class="numerator">3</span><span class="denominator">4</span></span> دورة', 
+                thetaHtml: '<span class="math-fraction font-mono"><span class="numerator">3π</span><span class="denominator">2</span></span>', 
+                thetaVal: 4.71, 
+                radApprox: 1.5 * Math.PI, 
+                recorded: false, 
+                customL: null 
+            },
+            { 
+                key: 'full', 
+                nameHtml: 'دورة كاملة', 
+                thetaHtml: '2π', 
+                thetaVal: 6.28, 
+                radApprox: 2 * Math.PI, 
+                recorded: false, 
+                customL: null 
+            }
+        ];
+
+        // Initialize on load
+        window.onload = function() {
+            lucide.createIcons();
+            initChart();
+            renderTable();
+            updateSimulationVisuals(0);
+
+            // Connect slider input
+            const slider = document.getElementById('angle-slider');
+            slider.addEventListener('input', function(e) {
+                const angle = parseFloat(e.target.value);
+                setAngle(angle, true);
+            });
+        };
+
+        // Update pulley, seamless string and weight visuals
+        function updateSimulationVisuals(angle) {
+            currentAngle = angle;
+            const lengthCm = currentRadius * currentAngle;
+            const turns = (currentAngle / (2 * Math.PI)).toFixed(2);
+
+            // Rotate pulley wheel disc
+            const wheel = document.getElementById('pulley-wheel');
+            if (wheel) {
+                wheel.style.transform = `rotate(${angle * (180 / Math.PI)}deg)`;
+            }
+
+            // Circumference of SVG circle (2 * PI * r_svg = 2 * PI * 88 ≈ 552.92)
+            const svgCircumference = 552.92;
+            const angleRatio = currentAngle / (2 * Math.PI);
+            
+            // Wrapped string unwinds as wheel rotates
+            const wrappedArc = document.getElementById('svg-wrapped-string');
+            const unwoundHighlight = document.getElementById('svg-unwound-highlight');
+            if (wrappedArc) {
+                const offset = angleRatio * svgCircumference;
+                wrappedArc.style.strokeDashoffset = `${offset}`;
+            }
+            if (unwoundHighlight) {
+                const unwoundLength = angleRatio * svgCircumference;
+                unwoundHighlight.style.strokeDasharray = `${unwoundLength} ${svgCircumference}`;
+                unwoundHighlight.style.strokeDashoffset = `0`;
+            }
+
+            // Calibrated ruler pixel travel distance (0 to 50 cm corresponds to 135px vertical travel)
+            const maxCm = 50.0;
+            const rulerTrackPixels = 135; // Maximum travel in stage height
+            const travelPixels = (Math.min(maxCm, lengthCm) / maxCm) * rulerTrackPixels;
+
+            // Geometry coordinates of tangent attachment point
+            const tangentOriginX = 278; // cx(190) + r(88)
+            const tangentOriginY = 195; // cy(195)
+            const initialWeightY = tangentOriginY + 15; // 210
+            const currentWeightY = initialWeightY + travelPixels;
+
+            // Update Tangent String: tightly connected from pulley rim point (278, 195) to weight top
+            const tangentString = document.getElementById('svg-tangent-string');
+            if (tangentString) {
+                tangentString.setAttribute('x1', tangentOriginX);
+                tangentString.setAttribute('y1', tangentOriginY);
+                tangentString.setAttribute('x2', tangentOriginX);
+                tangentString.setAttribute('y2', currentWeightY);
+            }
+
+            // Update Weight position: attached directly to the bottom end of tangent string
+            const weightGroup = document.getElementById('svg-weight-group');
+            if (weightGroup) {
+                weightGroup.setAttribute('transform', `translate(${tangentOriginX}, ${currentWeightY})`);
+            }
+
+            // Move ruler pointer directly corresponding to linear displacement l
+            const rulerPointer = document.getElementById('ruler-pointer');
+            const rulerBadge = document.getElementById('ruler-pointer-badge');
+            if (rulerPointer) {
+                // Calibrated to align with reference laser line of mass base
+                const rulerStartOffset = 24; 
+                const rulerTravelScale = 250; // Total vertical distance from 0 to 50 on ruler
+                const rulerPos = rulerStartOffset + (Math.min(maxCm, lengthCm) / maxCm) * rulerTravelScale;
+                rulerPointer.style.top = `${rulerPos}px`;
+            }
+            if (rulerBadge) {
+                rulerBadge.innerText = `${lengthCm.toFixed(1)}`;
+            }
+
+            // Update live readouts
+            document.getElementById('disp-theta-rad').innerText = `${currentAngle.toFixed(2)} rad`;
+            document.getElementById('disp-theta-turns').innerText = `(${turns} دورة)`;
+            document.getElementById('disp-length-cm').innerText = `${lengthCm.toFixed(1)} cm`;
+            document.getElementById('slider-val').innerText = `${currentAngle.toFixed(2)} rad`;
+            document.getElementById('angle-slider').value = currentAngle;
+
+            // Highlight current step in table if close
+            highlightCloseStep(currentAngle);
+        }
+
+        function setAngle(angle, skipSliderSync = false) {
+            const clamped = Math.max(0, Math.min(2 * Math.PI, angle));
+            updateSimulationVisuals(clamped);
+            if (!skipSliderSync) {
+                document.getElementById('angle-slider').value = clamped;
+            }
+        }
+
+        function rotateToAngle(targetAngle) {
+            const startAngle = currentAngle;
+            const startTime = performance.now();
+            const duration = 400; // ms
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const eased = 0.5 - Math.cos(progress * Math.PI) / 2; // Ease in-out
+                const angle = startAngle + (targetAngle - startAngle) * eased;
+                setAngle(angle);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        function updateRadius(val) {
+            currentRadius = parseFloat(val);
+            document.getElementById('radius-val-display').innerText = `${currentRadius.toFixed(1)} cm`;
+            document.getElementById('pulley-radius-label').innerText = `r = ${currentRadius.toFixed(1)} cm`;
+            document.getElementById('apparatus-radius-badge').innerText = `r = ${currentRadius.toFixed(1)} cm`;
+            document.getElementById('table-active-radius-badge').innerText = `البكرة: r = ${currentRadius.toFixed(1)} cm`;
+
+            steps.forEach(step => {
+                if (step.recorded) {
+                    step.customL = (currentRadius * step.radApprox).toFixed(1);
+                }
+            });
+
+            updateSimulationVisuals(currentAngle);
+            renderTable();
+            updateChartData();
+        }
+
+        function setRadiusPreset(r) {
+            const btn8 = document.getElementById('preset-8cm');
+            const btn5 = document.getElementById('preset-5cm');
+            const input = document.getElementById('radius-input');
+
+            if (r === 8) {
+                btn8.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm";
+                btn5.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5 shadow-sm";
+            } else {
+                btn5.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-blue-600 bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm";
+                btn8.className = "px-3.5 py-1.5 rounded-xl text-xs font-bold border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5 shadow-sm";
+            }
+
+            input.value = r;
+            updateRadius(r);
+        }
+
+        function recordCurrentToTable() {
+            let closest = null;
+            let minDiff = Infinity;
+            steps.forEach(step => {
+                const diff = Math.abs(currentAngle - step.radApprox);
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closest = step;
+                }
+            });
+
+            if (closest && minDiff < 0.4) {
+                closest.recorded = true;
+                closest.customL = (currentRadius * closest.radApprox).toFixed(1);
+                if (Math.abs(currentRadius - 8) < 0.1) {
+                    if (closest.key === 'qtr') closest.customL = "12.5";
+                    if (closest.key === 'half') closest.customL = "25.0";
+                    if (closest.key === 'threeQtr') closest.customL = "37.5";
+                    if (closest.key === 'full') closest.customL = "50.0";
+                }
+            } else {
+                const unrecorded = steps.find(s => !s.recorded);
+                if (unrecorded) {
+                    rotateToAngle(unrecorded.radApprox);
+                    setTimeout(() => {
+                        recordCurrentToTable();
+                    }, 450);
+                    return;
+                }
+            }
+
+            renderTable();
+            updateChartData();
+        }
+
+        function fillStandardWorksheetData() {
+            setRadiusPreset(8);
+            steps[0].recorded = true; steps[0].customL = "12.5";
+            steps[1].recorded = true; steps[1].customL = "25.0";
+            steps[2].recorded = true; steps[2].customL = "37.5";
+            steps[3].recorded = true; steps[3].customL = "50.0";
+            renderTable();
+            updateChartData();
+            rotateToAngle(2 * Math.PI);
+        }
+
+        function highlightCloseStep(angle) {
+            steps.forEach(s => {
+                const row = document.getElementById(`row-${s.key}`);
+                if (!row) return;
+                const isClose = Math.abs(angle - s.radApprox) < 0.15;
+                if (isClose) {
+                    row.classList.add('bg-blue-50/80', 'font-bold');
+                } else {
+                    row.classList.remove('bg-blue-50/80', 'font-bold');
+                }
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('measurements-tbody');
+            if (!tbody) return;
+
+            tbody.innerHTML = steps.map(s => {
+                const recordedLength = s.recorded ? s.customL : '—';
+                const ratio = s.recorded ? (parseFloat(s.customL) / s.thetaVal).toFixed(2) : '—';
+                const statusBadge = s.recorded 
+                    ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full"><i data-lucide="check" class="w-3 h-3"></i> مُسجلة</span>`
+                    : `<button onclick="rotateAndRecord('${s.key}')" class="text-[11px] text-blue-600 hover:text-blue-800 underline font-semibold">قياس الآن</button>`;
+
+                return `
+                    <tr id="row-${s.key}" class="hover:bg-slate-50 transition-colors">
+                        <td class="p-2.5 font-bold text-slate-800 text-center">${s.nameHtml}</td>
+                        <td class="p-2.5 text-center text-blue-900 font-semibold flex items-center justify-center gap-1">
+                            ${s.thetaHtml} = <span class="font-bold text-slate-900">${s.thetaVal}</span>
+                        </td>
+                        <td class="p-2.5 text-center font-bold ${s.recorded ? 'text-emerald-700 bg-emerald-50/50' : 'text-slate-400'}">${recordedLength}</td>
+                        <td class="p-2.5 text-center font-bold text-indigo-700">${ratio}</td>
+                        <td class="p-2.5 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function rotateAndRecord(stepKey) {
+            const target = steps.find(s => s.key === stepKey);
+            if (target) {
+                rotateToAngle(target.radApprox);
+                setTimeout(() => {
+                    target.recorded = true;
+                    target.customL = (currentRadius * target.radApprox).toFixed(1);
+                    if (Math.abs(currentRadius - 8) < 0.1) {
+                        if (target.key === 'qtr') target.customL = "12.5";
+                        if (target.key === 'half') target.customL = "25.0";
+                        if (target.key === 'threeQtr') target.customL = "37.5";
+                        if (target.key === 'full') target.customL = "50.0";
+                    }
+                    renderTable();
+                    updateChartData();
+                }, 420);
+            }
+        }
+
+        function resetExperiment() {
+            steps.forEach(s => {
+                s.recorded = false;
+                s.customL = null;
+            });
+            setAngle(0);
+            renderTable();
+            updateChartData();
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('experimentChart').getContext('2d');
+            
+            chartInstance = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [
+                        {
+                            label: 'نقاط القياس المسجلة',
+                            data: [],
+                            backgroundColor: '#2563eb',
+                            borderColor: '#1e40af',
+                            pointRadius: 6,
+                            pointHoverRadius: 8,
+                            showLine: false,
+                            zIndex: 10
+                        },
+                        {
+                            label: 'خط الانحدار (العلاقة الخطية: s = l = r · θ)',
+                            data: [{x: 0, y: 0}, {x: 6.28, y: 50}],
+                            type: 'line',
+                            borderColor: '#2563eb',
+                            borderWidth: 2.5,
+                            fill: false,
+                            pointRadius: 0,
+                            tension: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: 300 },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { family: 'Cairo', size: 11, weight: 'bold' },
+                                color: '#1e293b'
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `(θ: ${context.parsed.x} rad,  s = l = ${context.parsed.y} cm)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            min: 0,
+                            max: 7.0,
+                            title: {
+                                display: true,
+                                text: 'المحور السيني الأفقي: الإزاحة الزاوية  θ (rad)',
+                                font: { family: 'Cairo', size: 12, weight: 'bold' },
+                                color: '#1e3a8a'
+                            },
+                            grid: { 
+                                color: 'rgba(59, 130, 246, 0.18)',
+                                drawBorder: true,
+                                borderColor: '#1e3a8a',
+                                borderWidth: 2
+                            },
+                            ticks: { font: { family: 'Cairo', weight: 'bold' }, color: '#334155' }
+                        },
+                        y: {
+                            min: 0,
+                            max: 60,
+                            title: {
+                                display: true,
+                                text: 'المحور الصادي الرأسي: طول الخيط (l) = طول القوس (s) بوحدة (cm)',
+                                font: { family: 'Cairo', size: 12, weight: 'bold' },
+                                color: '#1e3a8a'
+                            },
+                            grid: { 
+                                color: 'rgba(59, 130, 246, 0.18)',
+                                drawBorder: true,
+                                borderColor: '#1e3a8a',
+                                borderWidth: 2
+                            },
+                            ticks: { font: { family: 'Cairo', weight: 'bold' }, color: '#334155' }
+                        }
+                    }
+                }
+            });
+            updateChartData();
+        }
+
+        function updateChartData() {
+            if (!chartInstance) return;
+
+            const recordedPoints = steps
+                .filter(s => s.recorded)
+                .map(s => ({ x: s.thetaVal, y: parseFloat(s.customL) }));
+
+            chartInstance.data.datasets[0].data = recordedPoints;
+
+            let slope = currentRadius;
+            if (recordedPoints.length >= 2) {
+                const sumRatio = recordedPoints.reduce((acc, p) => acc + (p.y / p.x), 0);
+                slope = sumRatio / recordedPoints.length;
+            }
+
+            chartInstance.data.datasets[1].data = [
+                { x: 0, y: 0 },
+                { x: 6.28, y: (slope * 6.28).toFixed(1) }
+            ];
+
+            document.getElementById('slope-value').innerText = slope.toFixed(2);
+            document.getElementById('derived-radius').innerText = slope.toFixed(2);
+
+            chartInstance.update();
+        }
+    </script>
+</body>
+</html>

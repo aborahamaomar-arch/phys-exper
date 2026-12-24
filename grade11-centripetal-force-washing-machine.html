@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق القوة الجاذبة المركزية - تجفيف الغسالة</title>
+    <!-- تضمين مكتبة Tailwind CSS للتنسيق الحديث المتجاوب -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- استدعاء خط Amiri لتطابق مظهر الخط في الكتاب المدرسي الأصلي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- مكتبة الأيقونات FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Amiri', serif;
+            background-color: #cbd5e1; /* خلفية محايدة تشبه قارئ الكتب الإلكترونية */
+        }
+        
+        /* خط كتابي واضح وجميل للنصوص العلمية مطابق تماماً لطباعة الكتاب */
+        .book-text {
+            font-family: 'Amiri', serif;
+            line-height: 2.15;
+            font-size: 1.35rem;
+            color: #000000;
+            text-align: justify;
+            text-justify: inter-word;
+        }
+
+        /* تنسيق الإطار الكحلي للصورة تماماً كالأصل */
+        .diagram-container {
+            border: 3.5px solid #1a2a58;
+            background-color: #ffffff;
+        }
+
+        /* خط واجهة التحكم العصرية */
+        .ui-font {
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* تأثير الخط المنقط الفاصل بين عمود النص وعمود الصورة كما في الصورة المصدر */
+        .page-divider {
+            border-right: 1.8px dotted #64748b;
+        }
+
+        /* نمط التظليل بالقلم الفسفوري الأصفر الواقعي */
+        .highlighter-yellow {
+            background: linear-gradient(104deg, rgba(254, 240, 138, 0.96) 0.9%, rgba(250, 204, 21, 0.95) 2.4%, rgba(253, 224, 71, 0.92) 94%);
+            padding: 2px 4px;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-6 px-2 sm:px-6 flex flex-col items-center justify-center">
+
+    <!-- الحاوية الرئيسية: صفحة الكتاب الأبيض كما في الصورة المصدر تماماً -->
+    <main class="w-full max-w-5xl bg-white shadow-2xl p-6 sm:p-10 md:p-12 border border-slate-300 relative">
+        
+        <!-- تخطيط الصفحة: النص على اليمين والصورة بجانبه على اليسار ويفصل بينهما خط منقط -->
+        <div class="flex flex-col md:flex-row items-start justify-between gap-6 md:gap-8">
+            
+            <!-- العمود الأيمن: النص الفيزيائي كما في الصورة الأصلية -->
+            <article class="w-full md:w-[62%] order-1 pt-1">
+                <div class="book-text space-y-4">
+                    <p>
+                        وتؤدّي القوّة الجاذبة المركزيّة الدور الأساسي في عمليات الطرد المركزي .
+                        وهناك مثال مألوف لنا وهو الحوض المغزلي في الغسّالة الأوتوماتيكية
+                        (شكل 54) ، حيث نجد أنّ الحوض يدور بسرعة كبيرة أثناء دورته المغزلية ،
+                        و<mark class="highlighter-yellow">يبذل الجدار الداخلي للحوض قوّة جاذبة مركزيّة على الملابس المبلّلة التي تُجبر على التحرّك في مسار دائري</mark> .
+                    </p>
+                    <p>
+                        يبذل الحوض قوّة كبيرة على الملابس، لكنّ الفتحات الموجودة في
+                        الحوض تمنعه من بذل القوّة نفسها على الماء الموجود في الملابس ،
+                        و<mark class="highlighter-yellow">فيخرج الماء من خلال فتحات الحوض</mark> .
+                    </p>
+                    <p>
+                        ومن المهمّ ملاحظة أنّ القوّة تؤثّر على الملابس لا على الماء . وليست
+                        القوّة هي التي تجعل الماء يخرج، بل <mark class="highlighter-yellow">إنّه يخرج لأنّه يميل إلى التحرّك بالقصور الذاتي في مسار خطّ مستقيم (القانون الأوّل لنيوتن) ما لم تؤثّر عليه قوّة جذب مركزية</mark> أو أيّ قوّة أخرى .
+                    </p>
+                </div>
+            </article>
+
+            <!-- العمود الأيسر: الصورة التوضيحية وشكل (54) بجانب النص ويفصلها الخط المنقط -->
+            <div class="w-full md:w-[38%] order-2 page-divider md:pr-8 flex flex-col items-center justify-start pt-2">
+                
+                <!-- الصندوق بإطاره الكحلي الداكن مطابق للرسم الأصلي تماماً -->
+                <div class="diagram-container p-2 w-[270px] h-[270px] sm:w-[300px] sm:h-[300px] flex items-center justify-center relative">
+                    <!-- لوحة الرسم التفاعلي للكانفاس -->
+                    <canvas id="washingMachineCanvas" width="310" height="310" class="w-full h-full cursor-pointer" title="انقر لتوليد رذاذ إضافي"></canvas>
+                </div>
+
+                <!-- تعليق الصورة المطابق لخط ونصوص وترتيب الأصل أسفل المربع -->
+                <div class="text-center mt-3 max-w-[290px]">
+                    <div class="font-bold text-lg text-black">(شكل 54)</div>
+                    <div class="font-medium text-[1.1rem] text-gray-900 leading-snug">
+                        تتحرّك الملابس في مسار دائري ولا يحدث ذلك للماء .
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- شريط تحكم أنيق أسفل صفحة الكتاب حتى لا يشوه تنسيق الصفحة الأصلية -->
+    <div class="w-full max-w-5xl mt-4 p-3.5 bg-slate-800 text-white rounded-xl shadow-lg ui-font flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <button id="togglePlayBtn" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white rounded-lg transition-all flex items-center gap-2 font-bold text-sm shadow">
+                <i id="playIcon" class="fa-solid fa-pause"></i>
+                <span id="playText">إيقاف مؤقت</span>
+            </button>
+            <span class="text-xs sm:text-sm text-slate-300">
+                <i class="fa-solid fa-circle-info text-amber-400 ml-1"></i>
+                المحاكاة نشطة: الماء ينطلق مماسياً بالقصور الذاتي والملابس تلتصق بالداخل.
+            </span>
+        </div>
+
+        <div class="flex items-center gap-3 w-full sm:w-auto">
+            <label for="speedSlider" class="text-xs text-slate-300 whitespace-nowrap">سرعة الحوض:</label>
+            <input id="speedSlider" type="range" min="0.3" max="2.6" step="0.1" value="1" class="w-36 h-2 bg-slate-600 rounded-lg appearance-none cursor-pointer accent-indigo-400">
+            <span id="speedValue" class="text-xs font-bold text-amber-300 min-w-[50px] text-center">عادية</span>
+        </div>
+    </div>
+
+    <!-- أكواد المحاكاة الفيزيائية والحركية -->
+    <script>
+        const canvas = document.getElementById('washingMachineCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // عناصر التحكم
+        const speedSlider = document.getElementById('speedSlider');
+        const speedValue = document.getElementById('speedValue');
+        const togglePlayBtn = document.getElementById('togglePlayBtn');
+        const playIcon = document.getElementById('playIcon');
+        const playText = document.getElementById('playText');
+
+        let isRunning = true;
+        let speedMultiplier = 1.0;
+        let angle = 0; // زاوية الدوران اللحظية
+
+        // تعريف الأسطوانة المركزية كما في الرسم
+        const drum = {
+            x: 155,
+            y: 165,
+            radiusX: 78,
+            radiusY: 26,
+            height: 145,
+            // ألوان مطابقة تماماً للرسم الأصلي
+            colorBody: '#5c6b9b',        // اللون الأزرق النيلي للأسطوانة
+            colorTopInner: '#293556',    // اللون الأزرق الداكن لفتحة الحوض العلوية
+            colorAgitator: '#414d72',    // قلب الحوض الداخلي (المروحة/المغزل)
+            strokeColor: '#111827'       // خطوط الحبر الأسود
+        };
+
+        // مصفوفة قطرات الماء المتناثرة
+        const waterDroplets = [];
+        const maxDroplets = 40;
+
+        // مصفوفة الملابس المحتجزة في الداخل
+        const clothes = [
+            { angleOffset: 0.1, yRatio: 0.25, color: '#e11d48', size: 14, shape: 0 },
+            { angleOffset: 1.2, yRatio: 0.55, color: '#f59e0b', size: 16, shape: 1 },
+            { angleOffset: 2.1, yRatio: 0.35, color: '#10b981', size: 15, shape: 0 },
+            { angleOffset: 3.3, yRatio: 0.70, color: '#ffffff', size: 18, shape: 1 },
+            { angleOffset: 4.4, yRatio: 0.45, color: '#8b5cf6', size: 14, shape: 0 },
+            { angleOffset: 5.3, yRatio: 0.80, color: '#ec4899', size: 16, shape: 1 }
+        ];
+
+        // مصفوفة الثقوب التي تخرج منها المياه
+        const holes = [];
+        for (let i = 0; i < 28; i++) {
+            holes.push({
+                angle: (i / 28) * Math.PI * 2,
+                y: 25 + Math.random() * (drum.height - 45),
+                radius: 1.6
+            });
+        }
+
+        // إنشاء قطرة ماء تخرج من ثقب مماسياً
+        function createDroplet(fromAngle, fromY, side) {
+            // انطلاق مماس مع سرعة خارجية
+            const angleVal = fromAngle;
+            const x = drum.x + drum.radiusX * Math.cos(angleVal);
+            const y = drum.y - drum.height + fromY + drum.radiusY * Math.sin(angleVal);
+
+            // اتجاه السرعة التماسية مع اتساع للخارج بسبب القصور الذاتي
+            const tangentX = -Math.sin(angleVal);
+            const tangentY = Math.cos(angleVal) * 0.35;
+
+            // تحديد قوة الاندفاع
+            const force = (2.2 + Math.random() * 2.8) * speedMultiplier;
+
+            waterDroplets.push({
+                x: x,
+                y: y,
+                vx: (tangentX * 2.5 + (side === 'right' ? 1.4 : -1.4)) * (force * 0.55),
+                vy: (tangentY * 1.5 - (Math.random() * 0.6)) * (force * 0.55),
+                len: 10 + Math.random() * 14,
+                life: 1.0,
+                decay: 0.02 + Math.random() * 0.02
+            });
+        }
+
+        // تحديث حالة قطرات الماء
+        function updateDroplets() {
+            for (let i = waterDroplets.length - 1; i >= 0; i--) {
+                const d = waterDroplets[i];
+                d.x += d.vx;
+                d.y += d.vy;
+                d.life -= d.decay;
+
+                if (d.life <= 0 || d.x < 5 || d.x > 305 || d.y < 5 || d.y > 305) {
+                    waterDroplets.splice(i, 1);
+                }
+            }
+
+            // توليد قطرات ماء مستمر من الجوانب مماسياً (تماماً كما بالخطوط الرسومية بالصورة الأصلية)
+            if (waterDroplets.length < maxDroplets && Math.random() < (0.45 * speedMultiplier)) {
+                // توليد عشوائي على الجانب الأيمن والأيسر
+                const side = Math.random() > 0.5 ? 'right' : 'left';
+                const baseAng = side === 'right' ? (Math.PI * 0.1) : (Math.PI * 0.9);
+                const emissionY = 15 + Math.random() * (drum.height - 30);
+                createDroplet(baseAng + (Math.random() - 0.5) * 0.4, emissionY, side);
+            }
+        }
+
+        // رسم قطرات ومسارات الماء الخارجة
+        function drawWaterDroplets() {
+            ctx.save();
+            ctx.strokeStyle = '#1e293b'; // لون الخطوط السوداء/الكحلية كما في رسم الكتاب
+            ctx.lineWidth = 1.6;
+            ctx.lineCap = 'round';
+
+            waterDroplets.forEach(d => {
+                ctx.beginPath();
+                ctx.globalAlpha = Math.max(0.2, d.life);
+                // رسم خط مائل منحني قليلاً يحاكي مسار التدفق السريع في كتاب الرسم
+                ctx.moveTo(d.x, d.y);
+                const tailX = d.x - d.vx * 3.5;
+                const tailY = d.y - d.vy * 3.5;
+                ctx.lineTo(tailX, tailY);
+                ctx.stroke();
+
+                // رسم رذاذ ماء خفيف زاهٍ كقطرة
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, 1.8, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        // رسم حوض الغسالة المغزلي مع النسيج والخطوط
+        function drawDrum() {
+            const topY = drum.y - drum.height;
+            const bottomY = drum.y;
+
+            ctx.save();
+            ctx.strokeStyle = drum.strokeColor;
+            ctx.lineWidth = 2.4;
+            ctx.fillStyle = drum.colorBody;
+
+            // 1. جسم الحوض الأسطواني الخارجي
+            ctx.beginPath();
+            ctx.ellipse(drum.x, bottomY, drum.radiusX, drum.radiusY, 0, 0, Math.PI); // القوس السفلي
+            ctx.lineTo(drum.x - drum.radiusX, topY); // الجدار الأيسر
+            ctx.ellipse(drum.x, topY, drum.radiusX, drum.radiusY, 0, Math.PI, 0, true); // الحافة العلوية الخلفية
+            ctx.lineTo(drum.x + drum.radiusX, bottomY); // الجدار الأيمن
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // 2. خطوط التظليل المنحنية على الجدار الأسطواني لمحاكاة الحركة وشكل الكتاب
+            ctx.save();
+            ctx.strokeStyle = 'rgba(23, 30, 50, 0.45)';
+            ctx.lineWidth = 1.4;
+            const numLines = 8;
+            for (let i = 1; i <= numLines; i++) {
+                const currentY = topY + (drum.height / (numLines + 1)) * i;
+                ctx.beginPath();
+                // منحنى يتبع الدوران المنظوري
+                ctx.ellipse(drum.x, currentY, drum.radiusX * 0.98, drum.radiusY * 0.98, 0, 0.1 * Math.PI, 0.9 * Math.PI);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 3. ثقوب الحوض الدوارة (تتحرك مع الزاوية)
+            ctx.fillStyle = '#202b48';
+            holes.forEach(hole => {
+                const curAng = hole.angle + angle;
+                // إظهار الثقوب الموجودة في النصف الأمامي من الأسطوانة فقط
+                const sinVal = Math.sin(curAng);
+                if (sinVal > 0) {
+                    const holeX = drum.x + drum.radiusX * 0.92 * Math.cos(curAng);
+                    const holeY = topY + hole.y + drum.radiusY * 0.3 * sinVal;
+                    ctx.beginPath();
+                    ctx.ellipse(holeX, holeY, 2.2 * sinVal, 1.4, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            });
+
+            // 4. الحافة العلوية والفتحة الداخلية
+            ctx.fillStyle = '#39466e';
+            ctx.beginPath();
+            ctx.ellipse(drum.x, topY, drum.radiusX, drum.radiusY, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // الفتحة العميقة بالداخل (أزرق غامق)
+            ctx.fillStyle = drum.colorTopInner;
+            ctx.beginPath();
+            ctx.ellipse(drum.x, topY + 2, drum.radiusX * 0.72, drum.radiusY * 0.72, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 5. رسم الملابس في قاع وجدران الحوض وهي تدور وتلتصق بالجوانب
+            drawClothes(topY);
+
+            // 6. الجزء المغزلي في مركز الفتحة العلوية (المخروط المركزي)
+            ctx.fillStyle = drum.colorAgitator;
+            ctx.beginPath();
+            // قاعدة المخروط
+            ctx.ellipse(drum.x, topY + 7, drum.radiusX * 0.28, drum.radiusY * 0.36, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // قمة المخروط
+            ctx.fillStyle = '#5c6b9b';
+            ctx.beginPath();
+            ctx.ellipse(drum.x, topY - 3, drum.radiusX * 0.16, drum.radiusY * 0.22, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // رسم قطع الملابس الملتصقة بمحيط الحوض وتدور معه
+        function drawClothes(topY) {
+            ctx.save();
+            clothes.forEach((cloth) => {
+                const curAng = cloth.angleOffset + angle;
+                // تحسب الموقع في مسار بيضاوي داخل الحوض
+                const posX = drum.x + (drum.radiusX * 0.52) * Math.cos(curAng);
+                const posY = topY + 6 + (drum.radiusY * 0.48) * Math.sin(curAng);
+
+                ctx.fillStyle = cloth.color;
+                ctx.strokeStyle = '#111827';
+                ctx.lineWidth = 1.2;
+
+                ctx.save();
+                ctx.translate(posX, posY);
+                ctx.rotate(curAng);
+
+                ctx.beginPath();
+                if (cloth.shape === 0) {
+                    // شكل قطعة قماش غير منتظمة/قميص
+                    ctx.roundRect(-cloth.size / 2, -cloth.size / 3, cloth.size, cloth.size * 0.7, 4);
+                } else {
+                    // شكل مطوي متداخل
+                    ctx.ellipse(0, 0, cloth.size * 0.6, cloth.size * 0.35, Math.PI / 4, 0, Math.PI * 2);
+                }
+                ctx.fill();
+                ctx.stroke();
+
+                // تأثير طيات القماش
+                ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath();
+                ctx.moveTo(-cloth.size * 0.3, 0);
+                ctx.lineTo(cloth.size * 0.3, 0);
+                ctx.stroke();
+
+                ctx.restore();
+            });
+            ctx.restore();
+        }
+
+        // رسم الخطوط الكلاسيكية لتيار اندفاع الماء بالخارج كما في الصورة (الخطوط المحيطة الثابتة بنبض حركة)
+        function drawStaticGuideEffects() {
+            ctx.save();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 1.8;
+            ctx.lineCap = 'round';
+
+            // خطوط جانبية مائلة تعطي حركة الكتاب الكلاسيكية
+            const t = Date.now() * 0.006 * speedMultiplier;
+            const waveLeft = Math.sin(t) * 3;
+            const waveRight = Math.cos(t) * 3;
+
+            // خطوط منبثقة من اليسار
+            for (let i = 0; i < 6; i++) {
+                const startY = 85 + i * 22;
+                ctx.beginPath();
+                ctx.moveTo(70, startY);
+                ctx.quadraticCurveTo(55 + waveLeft, startY - 8, 38, startY - 14);
+                ctx.stroke();
+            }
+
+            // خطوط منبثقة من اليمين
+            for (let i = 0; i < 6; i++) {
+                const startY = 90 + i * 22;
+                ctx.beginPath();
+                ctx.moveTo(240, startY);
+                ctx.quadraticCurveTo(255 - waveRight, startY - 6, 275, startY - 12);
+                ctx.stroke();
+            }
+
+            ctx.restore();
+        }
+
+        // الحلقة الرئيسية للرسوم المتحركة
+        function animate() {
+            // مسح الشاشة بلون أبيض نقي
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            if (isRunning) {
+                angle += 0.075 * speedMultiplier;
+                updateDroplets();
+            }
+
+            // رسم خطوط تدفق الماء بالخارج (تأثير الرسم اليدوي للكتاب)
+            drawStaticGuideEffects();
+
+            // رسم قطرات الماء المنطلقة
+            drawWaterDroplets();
+
+            // رسم الحوض المغزلي بالملابس والثقوب
+            drawDrum();
+
+            requestAnimationFrame(animate);
+        }
+
+        // الاستماع لأحداث شريط السرعة
+        speedSlider.addEventListener('input', (e) => {
+            speedMultiplier = parseFloat(e.target.value);
+            if (speedMultiplier <= 0.4) {
+                speedValue.textContent = 'بطيئة';
+            } else if (speedMultiplier <= 1.2) {
+                speedValue.textContent = 'عادية';
+            } else if (speedMultiplier <= 1.9) {
+                speedValue.textContent = 'سريعة';
+            } else {
+                speedValue.textContent = 'أقصى طرد مركزي';
+            }
+        });
+
+        // تشغيل وإيقاف المحاكاة
+        togglePlayBtn.addEventListener('click', () => {
+            isRunning = !isRunning;
+            if (isRunning) {
+                playIcon.className = 'fa-solid fa-pause';
+                playText.textContent = 'إيقاف مؤقت';
+            } else {
+                playIcon.className = 'fa-solid fa-play';
+                playText.textContent = 'تشغيل المحاكاة';
+            }
+        });
+
+        // التفاعل بالنقر على الكانفاس لتسريع مؤقت أو إطلاق رذاذ إضافي
+        canvas.addEventListener('click', (e) => {
+            for (let i = 0; i < 8; i++) {
+                createDroplet(Math.random() * Math.PI * 2, Math.random() * drum.height, Math.random() > 0.5 ? 'right' : 'left');
+            }
+        });
+
+        // بدء الرسوم المتحركة بعد تحميل الصفحة بالكامل
+        window.onload = function () {
+            animate();
+        };
+    </script>
+</body>
+</html>

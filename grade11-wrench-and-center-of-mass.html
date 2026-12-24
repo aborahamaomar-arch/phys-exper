@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محاكاة حركة المفتاح الإنجليزي ومركز الكتلة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap');
+        * {
+            font-family: 'Tajawal', sans-serif;
+            user-select: none;
+        }
+        canvas {
+            touch-action: none;
+        }
+        .custom-slider {
+            accent-color: #ef4444;
+        }
+
+        /* Lined Notebook Paper Pattern */
+        .lined-notebook {
+            background-color: #fcfbf7;
+            background-image: 
+                linear-gradient(90deg, transparent 48px, #f43f5e 48px, #f43f5e 50px, transparent 50px),
+                repeating-linear-gradient(transparent, transparent 27px, #93c5fd 27px, #93c5fd 28px);
+            background-size: 100% 100%, 100% 28px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col items-center justify-between p-2 sm:p-4 overflow-x-hidden">
+
+    <!-- Header Section -->
+    <header class="w-full max-w-5xl bg-slate-900/95 backdrop-blur border border-slate-800 rounded-2xl p-4 mb-3 shadow-lg flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-right">
+        <div>
+            <div class="inline-flex items-center gap-2 bg-red-500/10 text-red-400 px-3 py-1 rounded-full text-xs font-bold mb-1 border border-red-500/20">
+                <i class="fa-solid fa-atom"></i> فيزياء الصف الحادي عشر / الحركة الدورانية
+            </div>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-white">حركة مركز الكتلة للمفتاح الإنجليزي المقذوف</h1>
+            <p class="text-xs sm:text-sm text-slate-400">لاحظ كيف يرسم مركز الكتلة (النقطة الصفراء) مساراً منتظماً لقطع مكافئ بينما يدور المفتاح حوله</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap justify-center">
+            <!-- Shorts Generator Button -->
+            <button id="openShortsModalBtn" class="px-3.5 py-2 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white text-xs sm:text-sm font-bold rounded-xl border border-rose-400/30 transition flex items-center gap-2 shadow-lg hover:shadow-rose-500/25">
+                <i class="fa-brands fa-youtube text-white text-base"></i> فيديو شورت MP4 📱
+            </button>
+            <!-- Background Music Toggle -->
+            <button id="toggleMusicBtn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-music text-purple-400" id="musicIcon"></i> <span id="musicText">تشغيل الموسيقى</span>
+            </button>
+            <button id="toggleStrobeBtn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-camera-retro text-amber-400"></i> لقطات متتالية (Strobe)
+            </button>
+            <button id="resetBtn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-semibold rounded-xl border border-slate-700 transition flex items-center gap-1.5 shadow">
+                <i class="fa-solid fa-rotate-right text-blue-400"></i> إعادة إطلاق
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Canvas Area with Notebook Style Wrapper -->
+    <main class="w-full max-w-5xl flex-1 flex flex-col items-center justify-center relative">
+        <div class="relative w-full h-[54vh] sm:h-[60vh] lined-notebook rounded-2xl border-4 border-slate-800 shadow-2xl overflow-hidden flex items-center justify-center">
+            
+            <canvas id="simCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Floating Overlay Status -->
+            <div class="absolute top-3 left-3 bg-slate-900/90 backdrop-blur border border-slate-700/70 rounded-xl px-3 py-2 text-xs flex flex-col gap-1 shadow-md pointer-events-none text-left font-mono text-slate-100" dir="ltr">
+                <div class="flex items-center gap-2 text-emerald-400">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>t = <span id="timeDisplay">0.00</span> s</span>
+                </div>
+                <div class="text-slate-300">θ = <span id="rotDisplay">0</span>°</div>
+                <div class="text-slate-300">ω = <span id="omegaDisplay">0</span> rad/s</div>
+            </div>
+
+            <!-- Trajectory Legend -->
+            <div class="absolute top-3 right-3 bg-slate-900/90 backdrop-blur border border-slate-700/70 rounded-xl px-3 py-2 text-xs flex flex-col gap-1.5 shadow-md">
+                <div class="flex items-center gap-2">
+                    <span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block shadow border border-black/30"></span>
+                    <span class="text-amber-300 font-bold">مركز الكتلة (CM) - قطع مكافئ</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
+                    <span class="text-slate-200">طرف المقبض (حركة متموجة)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-cyan-400 inline-block"></span>
+                    <span class="text-slate-200">رأس المفتاح</span>
+                </div>
+            </div>
+
+            <!-- Pause / Play Floating Button -->
+            <button id="playPauseBtn" class="absolute bottom-4 right-4 bg-red-600 hover:bg-red-500 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-95 text-lg">
+                <i class="fa-solid fa-pause" id="playIcon"></i>
+            </button>
+
+            <!-- Slow Motion Indicator -->
+            <div id="slowBadge" class="absolute bottom-4 left-4 bg-amber-500/20 text-amber-300 border border-amber-500/30 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 hidden backdrop-blur">
+                <i class="fa-solid fa-gauge-simple"></i> حركة بطيئة (0.3x)
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal for Shorts Video Preview & Recording -->
+    <div id="shortsModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 hidden">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-4 flex flex-col items-center gap-3 shadow-2xl relative">
+            <button id="closeShortsModalBtn" class="absolute top-3 left-3 w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mt-1">
+                <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                    <i class="fa-brands fa-youtube"></i> فيديو شورت عمودي (9:16)
+                </div>
+                <h3 class="text-lg font-bold text-white mt-1">إنشاء وتحميل فيديو MP4 مع موسيقى</h3>
+                <p class="text-xs text-slate-400">فيديو تعليمي مخصص للمشاركة كـ Reels / Shorts</p>
+            </div>
+
+            <!-- Shorts Canvas Preview Window (9:16 Ratio) -->
+            <div class="relative w-[240px] h-[426px] rounded-2xl overflow-hidden border-2 border-slate-700 shadow-inner bg-slate-950 flex items-center justify-center">
+                <canvas id="shortsCanvas" width="540" height="960" class="w-full h-full object-contain"></canvas>
+                <!-- Recording Spinner Overlay -->
+                <div id="recordingOverlay" class="absolute inset-0 bg-black/75 flex flex-col items-center justify-center gap-3 text-center p-3 hidden">
+                    <div class="w-10 h-10 border-4 border-rose-500 border-t-transparent rounded-full animate-spin"></div>
+                    <div class="text-xs text-rose-300 font-bold">جاري التسجيل وإنتاج MP4...</div>
+                    <div class="text-[10px] text-slate-400" id="recProgress">0%</div>
+                </div>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="w-full flex flex-col gap-2">
+                <button id="recordShortBtn" class="w-full py-2.5 px-4 bg-rose-600 hover:bg-rose-500 active:scale-98 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition">
+                    <i class="fa-solid fa-circle-dot text-white animate-pulse"></i> بدء تسجيل وتحميل الفيديو (MP4)
+                </button>
+                <div id="downloadContainer" class="hidden">
+                    <a id="downloadLink" class="w-full py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg transition" download="wrench_center_of_mass_short.mp4">
+                        <i class="fa-solid fa-download"></i> اضغط هنا لتحميل الفيديو مباشرة
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls Panel -->
+    <footer class="w-full max-w-5xl bg-slate-900/90 border border-slate-800 rounded-2xl p-4 mt-3 shadow-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            
+            <!-- Launch Velocity -->
+            <div class="flex flex-col gap-1.5 bg-slate-800/40 p-2.5 rounded-xl border border-slate-700/40">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-300 font-bold"><i class="fa-solid fa-bolt text-amber-400 ml-1"></i>سرعة الإطلاق (V₀):</span>
+                    <span class="text-red-400 font-mono font-bold" id="velVal">22 m/s</span>
+                </div>
+                <input type="range" id="velSlider" min="12" max="30" step="0.5" value="22" class="custom-slider w-full cursor-pointer">
+            </div>
+
+            <!-- Launch Angle -->
+            <div class="flex flex-col gap-1.5 bg-slate-800/40 p-2.5 rounded-xl border border-slate-700/40">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-300 font-bold"><i class="fa-solid fa-arrows-split-up-and-left text-blue-400 ml-1"></i>زاوية الإطلاق (θ):</span>
+                    <span class="text-blue-400 font-mono font-bold" id="angleVal">62°</span>
+                </div>
+                <input type="range" id="angleSlider" min="20" max="80" step="1" value="62" class="custom-slider w-full cursor-pointer">
+            </div>
+
+            <!-- Spin Rate -->
+            <div class="flex flex-col gap-1.5 bg-slate-800/40 p-2.5 rounded-xl border border-slate-700/40">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-300 font-bold"><i class="fa-solid fa-arrows-spin text-emerald-400 ml-1"></i>سرعة الدوران (Spin):</span>
+                    <span class="text-emerald-400 font-mono font-bold" id="spinVal">8 rad/s</span>
+                </div>
+                <input type="range" id="spinSlider" min="-18" max="18" step="0.5" value="8" class="custom-slider w-full cursor-pointer">
+            </div>
+
+            <!-- Center of Mass Position on Wrench -->
+            <div class="flex flex-col gap-1.5 bg-slate-800/40 p-2.5 rounded-xl border border-slate-700/40">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-300 font-bold"><i class="fa-solid fa-crosshairs text-red-400 ml-1"></i>موقع مركز الكتلة:</span>
+                    <span class="text-yellow-400 font-mono font-bold" id="cmVal">أقرب للرأس (40%)</span>
+                </div>
+                <input type="range" id="cmSlider" min="0.25" max="0.75" step="0.05" value="0.40" class="custom-slider w-full cursor-pointer">
+            </div>
+        </div>
+
+        <!-- Extra Display Toggles -->
+        <div class="mt-3 pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-4 flex-wrap">
+                <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+                    <input type="checkbox" id="chkTrailCM" checked class="rounded border-slate-700 text-red-500 focus:ring-0">
+                    مسار مركز الكتلة
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+                    <input type="checkbox" id="chkTrailParts" checked class="rounded border-slate-700 text-red-500 focus:ring-0">
+                    مسارات الأطراف (المقبض والرأس)
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+                    <input type="checkbox" id="chkStrobeGhosts" checked class="rounded border-slate-700 text-red-500 focus:ring-0">
+                    إبقاء لقطات شبحية كالكتاب
+                </label>
+                <label class="flex items-center gap-2 cursor-pointer text-slate-300">
+                    <input type="checkbox" id="chkSlowMo" class="rounded border-slate-700 text-red-500 focus:ring-0">
+                    تبطيء الحركة (Slow-Motion)
+                </label>
+            </div>
+
+            <div class="text-slate-400 flex items-center gap-2">
+                <span>💡 نصيحة: انقر واسحب داخل الشاشة لتوجيه زاوية وقوة الرمية يدوياً!</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Interactive JS Logic -->
+    <script>
+        // Canvas & Context Setup
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Simulation parameters
+        const g = 9.81; // Gravity (m/s^2)
+        let v0 = 22;    // Initial velocity
+        let angleDeg = 62; // Initial angle
+        let omega = 8;  // Angular velocity (rad/s)
+        let cmRatio = 0.40; // 0 is head, 1 is tip of red handle. Center of mass position.
+        
+        let wrenchLength = 110; // visual pixel length of wrench
+
+        // State variables
+        let isRunning = true;
+        let isSlowMo = false;
+        let showStrobeGhosts = true;
+        let showTrailCM = true;
+        let showTrailParts = true;
+
+        let simTime = 0;
+        let totalFlightTime = 0;
+        let maxRange = 0;
+        let scale = 1; // Pixels per meter
+
+        // Trajectory points history
+        let cmHistory = [];
+        let handleHistory = [];
+        let headHistory = [];
+        let strobeSnapshots = []; // Multiple snapshots like the textbook photo
+
+        // Origin in canvas coordinates
+        let originX = 70;
+        let originY = 0; // will be set dynamically in resize
+
+        // Dragging launch control
+        let isAiming = false;
+
+        // ==========================================
+        // Web Audio Synthesizer (Music & FX)
+        // ==========================================
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let isMusicPlaying = false;
+        let musicTimer = null;
+        let musicStep = 0;
+
+        function getAudioContext() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        // Soft science ambient chord progression with bass & arpeggio
+        const chords = [
+            { root: 220, chord: [220, 261.63, 329.63, 392.00] }, // Am7
+            { root: 174.61, chord: [174.61, 220, 261.63, 329.63] }, // Fmaj7
+            { root: 261.63, chord: [261.63, 329.63, 392.00, 493.88] }, // Cmaj7
+            { root: 196.00, chord: [196.00, 246.94, 293.66, 392.00] }  // G
+        ];
+
+        function playMusicNote(freq, type = 'sine', duration = 0.35, gainVal = 0.05) {
+            try {
+                const ctxA = getAudioContext();
+                const osc = ctxA.createOscillator();
+                const gain = ctxA.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctxA.currentTime);
+                gain.gain.setValueAtTime(gainVal, ctxA.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctxA.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctxA.destination);
+                osc.start();
+                osc.stop(ctxA.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function stepMusicLoop() {
+            if (!isMusicPlaying) return;
+            const currentChord = chords[Math.floor(musicStep / 8) % chords.length];
+            const noteIndex = musicStep % 4;
+            const arpHigher = currentChord.chord[noteIndex] * (musicStep % 2 === 0 ? 1 : 1.5);
+            
+            // Play gentle arpeggio note
+            playMusicNote(arpHigher, 'triangle', 0.28, 0.04);
+
+            // Play deep bass on measure start
+            if (musicStep % 8 === 0) {
+                playMusicNote(currentChord.root / 2, 'sine', 1.2, 0.08);
+            }
+
+            musicStep = (musicStep + 1) % 32;
+        }
+
+        function toggleBackgroundMusic() {
+            isMusicPlaying = !isMusicPlaying;
+            const musicIcon = document.getElementById('musicIcon');
+            const musicText = document.getElementById('musicText');
+            if (isMusicPlaying) {
+                getAudioContext();
+                musicTimer = setInterval(stepMusicLoop, 220);
+                musicIcon.className = "fa-solid fa-volume-high text-emerald-400";
+                musicText.innerText = "إيقاف الموسيقى";
+            } else {
+                clearInterval(musicTimer);
+                musicTimer = null;
+                musicIcon.className = "fa-solid fa-music text-purple-400";
+                musicText.innerText = "تشغيل الموسيقى";
+            }
+        }
+
+        function playWhoosh() {
+            try {
+                const ctxA = getAudioContext();
+                const osc = ctxA.createOscillator();
+                const gain = ctxA.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(280, ctxA.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, ctxA.currentTime + 0.25);
+                gain.gain.setValueAtTime(0.12, ctxA.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, ctxA.currentTime + 0.25);
+                osc.connect(gain);
+                gain.connect(ctxA.destination);
+                osc.start();
+                osc.stop(ctxA.currentTime + 0.25);
+            } catch (e) {}
+        }
+
+        // Resize Canvas dynamically
+        function resizeCanvas() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width;
+            canvas.height = rect.height;
+            originY = canvas.height - 45;
+            computeTrajectoryScale();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // Precompute flight parameters & scale
+        function computeTrajectoryScale() {
+            const rad = (angleDeg * Math.PI) / 180;
+            const vx = v0 * Math.cos(rad);
+            const vy = v0 * Math.sin(rad);
+
+            totalFlightTime = (2 * vy) / g;
+            maxRange = vx * totalFlightTime;
+            const maxHeight = (vy * vy) / (2 * g);
+
+            // Fit comfortably in canvas
+            const paddingX = 140;
+            const paddingY = 80;
+            const availW = canvas.width - paddingX;
+            const availH = canvas.height - paddingY;
+
+            const scaleX = availW / Math.max(maxRange, 10);
+            const scaleY = availH / Math.max(maxHeight, 5);
+            scale = Math.min(scaleX, scaleY);
+
+            precomputeStrobeSnapshots();
+        }
+
+        // Precompute strobe positions (just like in the textbook Figure 81)
+        function precomputeStrobeSnapshots() {
+            strobeSnapshots = [];
+            const rad = (angleDeg * Math.PI) / 180;
+            const vx = v0 * Math.cos(rad);
+            const vy = v0 * Math.sin(rad);
+
+            const steps = 18; // 18 captured flash photos
+            for (let i = 0; i <= steps; i++) {
+                const t = (i / steps) * totalFlightTime;
+                const x = vx * t;
+                const y = vy * t - 0.5 * g * t * t;
+                const angle = omega * t;
+
+                strobeSnapshots.push({
+                    t,
+                    x_m: x,
+                    y_m: y,
+                    angle: angle,
+                    alpha: 0.28 + (i / steps) * 0.22
+                });
+            }
+        }
+
+        // Reset and launch wrench
+        function launch() {
+            simTime = 0;
+            cmHistory = [];
+            handleHistory = [];
+            headHistory = [];
+            computeTrajectoryScale();
+            playWhoosh();
+        }
+
+        // Physics update per frame
+        let lastFrameTime = performance.now();
+        function update(now) {
+            const dtRaw = (now - lastFrameTime) / 1000;
+            lastFrameTime = now;
+
+            const dt = Math.min(dtRaw, 0.05) * (isSlowMo ? 0.35 : 1.0);
+
+            if (isRunning) {
+                simTime += dt;
+
+                if (simTime > totalFlightTime) {
+                    simTime = 0;
+                    cmHistory = [];
+                    handleHistory = [];
+                    headHistory = [];
+                }
+
+                const rad = (angleDeg * Math.PI) / 180;
+                const vx = v0 * Math.cos(rad);
+                const vy = v0 * Math.sin(rad);
+
+                const cmX_m = vx * simTime;
+                const cmY_m = Math.max(0, vy * simTime - 0.5 * g * simTime * simTime);
+                const currentAngle = omega * simTime;
+
+                const cmCanvasX = originX + cmX_m * scale;
+                const cmCanvasY = originY - cmY_m * scale;
+
+                cmHistory.push({ x: cmCanvasX, y: cmCanvasY });
+
+                const headDist = cmRatio * wrenchLength;
+                const handleDist = (1 - cmRatio) * wrenchLength;
+
+                const headX = cmCanvasX - headDist * Math.cos(currentAngle);
+                const headY = cmCanvasY - headDist * Math.sin(currentAngle);
+                headHistory.push({ x: headX, y: headY });
+
+                const handleX = cmCanvasX + handleDist * Math.cos(currentAngle);
+                const handleY = cmCanvasY + handleDist * Math.sin(currentAngle);
+                handleHistory.push({ x: handleX, y: handleY });
+
+                if (cmHistory.length > 500) {
+                    cmHistory.shift();
+                    headHistory.shift();
+                    handleHistory.shift();
+                }
+
+                document.getElementById('timeDisplay').innerText = simTime.toFixed(2);
+                document.getElementById('rotDisplay').innerText = Math.round(((currentAngle * 180 / Math.PI) % 360 + 360) % 360);
+                document.getElementById('omegaDisplay').innerText = omega.toFixed(1);
+            }
+
+            render();
+            requestAnimationFrame(update);
+        }
+
+        // Render complete frame (Canvas is transparent over lined-paper CSS background)
+        function render() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Subtle Grid & Coordinate Floor
+            drawEnvironment();
+
+            // Draw Book-Style Strobe Ghosts if enabled
+            if (showStrobeGhosts) {
+                for (let i = 0; i < strobeSnapshots.length; i++) {
+                    const snap = strobeSnapshots[i];
+                    const snapX = originX + snap.x_m * scale;
+                    const snapY = originY - snap.y_m * scale;
+                    drawRealisticWrench(ctx, snapX, snapY, snap.angle, snap.alpha, false);
+                }
+            }
+
+            // Draw Trajectories
+            if (showTrailParts) {
+                drawPath(ctx, handleHistory, 'rgba(220, 38, 38, 0.6)', 2, false);
+                drawPath(ctx, headHistory, 'rgba(8, 145, 178, 0.6)', 2, false);
+            }
+
+            if (showTrailCM) {
+                drawParabolaIdeal(ctx, originX, originY, scale);
+                drawPath(ctx, cmHistory, '#d97706', 4, true);
+            }
+
+            // Current State Kinematics
+            const rad = (angleDeg * Math.PI) / 180;
+            const vx = v0 * Math.cos(rad);
+            const vy = v0 * Math.sin(rad);
+            const curX_m = vx * simTime;
+            const curY_m = Math.max(0, vy * simTime - 0.5 * g * simTime * simTime);
+            const curAngle = omega * simTime;
+
+            const curCanvasX = originX + curX_m * scale;
+            const curCanvasY = originY - curY_m * scale;
+
+            // Draw Current Primary Wrench
+            drawRealisticWrench(ctx, curCanvasX, curCanvasY, curAngle, 1.0, true);
+
+            // Interactive Aiming line when dragging
+            if (isAiming) {
+                drawAimGuide();
+            }
+        }
+
+        // Draw environmental grid & floor over lined paper
+        function drawEnvironment() {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(100, 116, 139, 0.25)';
+            ctx.lineWidth = 1;
+
+            const intervalMeters = 5;
+            const intervalPx = intervalMeters * scale;
+            for (let x = originX; x < canvas.width; x += intervalPx) {
+                ctx.beginPath();
+                ctx.moveTo(x, 20);
+                ctx.lineTo(x, originY);
+                ctx.stroke();
+
+                const dist = Math.round((x - originX) / scale);
+                if (dist > 0 && dist % 10 === 0) {
+                    ctx.fillStyle = '#475569';
+                    ctx.font = 'bold 11px monospace';
+                    ctx.fillText(dist + 'm', x - 10, originY + 20);
+                }
+            }
+
+            // Floor / Ground line
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, originY);
+            ctx.lineTo(canvas.width, originY);
+            ctx.stroke();
+
+            // Ground hash pattern
+            ctx.strokeStyle = 'rgba(51, 65, 85, 0.3)';
+            ctx.lineWidth = 1.5;
+            for (let x = 0; x < canvas.width; x += 18) {
+                ctx.beginPath();
+                ctx.moveTo(x, originY);
+                ctx.lineTo(x - 12, originY + 12);
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawParabolaIdeal(targetCtx, ox, oy, sc) {
+            targetCtx.save();
+            targetCtx.setLineDash([5, 5]);
+            targetCtx.strokeStyle = 'rgba(217, 119, 6, 0.45)';
+            targetCtx.lineWidth = 2;
+            targetCtx.beginPath();
+
+            const rad = (angleDeg * Math.PI) / 180;
+            const vx = v0 * Math.cos(rad);
+            const vy = v0 * Math.sin(rad);
+
+            const steps = 60;
+            for (let i = 0; i <= steps; i++) {
+                const t = (i / steps) * totalFlightTime;
+                const x = vx * t;
+                const y = vy * t - 0.5 * g * t * t;
+                const px = ox + x * sc;
+                const py = oy - y * sc;
+                if (i === 0) targetCtx.moveTo(px, py);
+                else targetCtx.lineTo(px, py);
+            }
+            targetCtx.stroke();
+            targetCtx.restore();
+        }
+
+        function drawPath(targetCtx, points, color, width, glow) {
+            if (points.length < 2) return;
+            targetCtx.save();
+            targetCtx.beginPath();
+            targetCtx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                targetCtx.lineTo(points[i].x, points[i].y);
+            }
+            targetCtx.strokeStyle = color;
+            targetCtx.lineWidth = width;
+            targetCtx.lineCap = 'round';
+            targetCtx.lineJoin = 'round';
+            if (glow) {
+                targetCtx.shadowColor = '#f59e0b';
+                targetCtx.shadowBlur = 6;
+            }
+            targetCtx.stroke();
+            targetCtx.restore();
+        }
+
+        // Draw the Realistic Wrench (matches the textbook red-handled photo)
+        function drawRealisticWrench(targetCtx, x, y, angle, opacity, isCurrentActive) {
+            targetCtx.save();
+            targetCtx.translate(x, y);
+            targetCtx.rotate(angle);
+            targetCtx.globalAlpha = opacity;
+
+            const headOffset = -cmRatio * wrenchLength;
+            const handleOffset = (1 - cmRatio) * wrenchLength;
+            const handleWidth = 14;
+            const headWidth = 26;
+
+            // 1. Silver Chrome Neck & Core
+            targetCtx.fillStyle = '#e2e8f0';
+            targetCtx.strokeStyle = '#64748b';
+            targetCtx.lineWidth = 1.5;
+
+            targetCtx.beginPath();
+            targetCtx.roundRect(headOffset + 18, -handleWidth / 2 + 1, handleOffset - 25, handleWidth - 2, 4);
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // 2. Red Ergonomic Handle
+            const gripStart = headOffset + 38;
+            const gripLength = handleOffset - gripStart;
+            
+            targetCtx.fillStyle = isCurrentActive ? '#dc2626' : '#b91c1c';
+            targetCtx.beginPath();
+            targetCtx.roundRect(gripStart, -handleWidth / 2 - 2, gripLength, handleWidth + 4, 6);
+            targetCtx.fill();
+
+            // Rubber Grip Highlight
+            targetCtx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+            targetCtx.beginPath();
+            targetCtx.roundRect(gripStart + 2, -handleWidth / 2, gripLength - 4, (handleWidth + 4) / 3, 3);
+            targetCtx.fill();
+
+            // Hole at handle tip
+            targetCtx.fillStyle = '#0f172a';
+            targetCtx.beginPath();
+            targetCtx.arc(handleOffset - 7, 0, 3.2, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            // 3. Metallic Head
+            targetCtx.save();
+            targetCtx.translate(headOffset + 12, 0);
+
+            targetCtx.fillStyle = isCurrentActive ? '#f8fafc' : '#cbd5e1';
+            targetCtx.strokeStyle = '#475569';
+            targetCtx.lineWidth = 1.3;
+
+            targetCtx.beginPath();
+            targetCtx.moveTo(12, -headWidth / 2);
+            targetCtx.lineTo(-14, -headWidth / 2 + 3);
+            targetCtx.lineTo(-20, -headWidth / 2 + 10);
+            targetCtx.lineTo(-8, -4);
+            targetCtx.lineTo(-8, 6);
+            targetCtx.lineTo(-18, 12);
+            targetCtx.lineTo(-12, headWidth / 2);
+            targetCtx.lineTo(10, headWidth / 2 - 3);
+            targetCtx.closePath();
+            targetCtx.fill();
+            targetCtx.stroke();
+
+            // Thumb screw
+            targetCtx.fillStyle = '#1e293b';
+            targetCtx.fillRect(-2, -5, 7, 10);
+            targetCtx.fillStyle = '#94a3b8';
+            for (let gY = -4; gY <= 4; gY += 2.5) {
+                targetCtx.fillRect(-1.5, gY, 6, 1);
+            }
+            targetCtx.restore();
+
+            // 4. Center of Mass & Tips Markers
+            if (isCurrentActive) {
+                targetCtx.shadowColor = '#d97706';
+                targetCtx.shadowBlur = 8;
+                targetCtx.fillStyle = '#fbbf24';
+                targetCtx.beginPath();
+                targetCtx.arc(0, 0, 5.5, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                targetCtx.strokeStyle = '#000000';
+                targetCtx.lineWidth = 1.8;
+                targetCtx.stroke();
+
+                targetCtx.strokeStyle = '#000000';
+                targetCtx.lineWidth = 1.2;
+                targetCtx.beginPath();
+                targetCtx.moveTo(-7, 0); targetCtx.lineTo(7, 0);
+                targetCtx.moveTo(0, -7); targetCtx.lineTo(0, 7);
+                targetCtx.stroke();
+
+                // Red dot on handle
+                targetCtx.fillStyle = '#dc2626';
+                targetCtx.beginPath();
+                targetCtx.arc(handleOffset, 0, 4, 0, Math.PI * 2);
+                targetCtx.fill();
+
+                // Cyan dot on head
+                targetCtx.fillStyle = '#0891b2';
+                targetCtx.beginPath();
+                targetCtx.arc(headOffset, 0, 4, 0, Math.PI * 2);
+                targetCtx.fill();
+            } else {
+                targetCtx.fillStyle = 'rgba(217, 119, 6, 0.85)';
+                targetCtx.beginPath();
+                targetCtx.arc(0, 0, 3, 0, Math.PI * 2);
+                targetCtx.fill();
+            }
+
+            targetCtx.restore();
+        }
+
+        function drawAimGuide() {
+            const rad = (angleDeg * Math.PI) / 180;
+            const length = v0 * 4;
+            const targetX = originX + Math.cos(rad) * length;
+            const targetY = originY - Math.sin(rad) * length;
+
+            ctx.save();
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2.5;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.moveTo(originX, originY);
+            ctx.lineTo(targetX, targetY);
+            ctx.stroke();
+
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, 6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // ==========================================
+        // Separate Vertical Shorts (9:16) MP4 Generator
+        // ==========================================
+        const shortsModal = document.getElementById('shortsModal');
+        const shortsCanvas = document.getElementById('shortsCanvas');
+        const shortsCtx = shortsCanvas.getContext('2d');
+        const openShortsModalBtn = document.getElementById('openShortsModalBtn');
+        const closeShortsModalBtn = document.getElementById('closeShortsModalBtn');
+        const recordShortBtn = document.getElementById('recordShortBtn');
+        const recordingOverlay = document.getElementById('recordingOverlay');
+        const recProgress = document.getElementById('recProgress');
+        const downloadContainer = document.getElementById('downloadContainer');
+        const downloadLink = document.getElementById('downloadLink');
+
+        let isShortsModalOpen = false;
+
+        openShortsModalBtn.addEventListener('click', () => {
+            shortsModal.classList.remove('hidden');
+            isShortsModalOpen = true;
+            renderShortsFrame(simTime, []);
+        });
+
+        closeShortsModalBtn.addEventListener('click', () => {
+            shortsModal.classList.add('hidden');
+            isShortsModalOpen = false;
+        });
+
+        // Draw dedicated lined paper background on the 9:16 vertical shorts canvas
+        function renderLinedNotebookOnCanvas(tCtx, w, h) {
+            // Paper base
+            tCtx.fillStyle = '#fcfbf7';
+            tCtx.fillRect(0, 0, w, h);
+
+            // Red vertical margin line
+            tCtx.strokeStyle = '#f43f5e';
+            tCtx.lineWidth = 2.5;
+            tCtx.beginPath();
+            tCtx.moveTo(60, 0);
+            tCtx.lineTo(60, h);
+            tCtx.stroke();
+
+            // Blue horizontal ruled lines
+            tCtx.strokeStyle = '#93c5fd';
+            tCtx.lineWidth = 1.2;
+            const lineSpacing = 36;
+            for (let y = lineSpacing; y < h; y += lineSpacing) {
+                tCtx.beginPath();
+                tCtx.moveTo(0, y);
+                tCtx.lineTo(w, y);
+                tCtx.stroke();
+            }
+        }
+
+        // Render one complete frame of the vertical short
+        function renderShortsFrame(timeCurrent, shortTrailCM) {
+            const w = shortsCanvas.width;
+            const h = shortsCanvas.height;
+
+            // Draw Lined Notebook Paper on Shorts
+            renderLinedNotebookOnCanvas(shortsCtx, w, h);
+
+            // Shorts Physics Layout Coordinates
+            const sOriginX = 75;
+            const sOriginY = h - 230;
+
+            const rad = (angleDeg * Math.PI) / 180;
+            const vx = v0 * Math.cos(rad);
+            const vy = v0 * Math.sin(rad);
+            const flTime = (2 * vy) / g;
+            const range = vx * flTime;
+            const maxH = (vy * vy) / (2 * g);
+
+            const sScaleX = (w - 140) / Math.max(range, 10);
+            const sScaleY = 380 / Math.max(maxH, 5);
+            const sScale = Math.min(sScaleX, sScaleY);
+
+            // Floor Line
+            shortsCtx.strokeStyle = '#334155';
+            shortsCtx.lineWidth = 4;
+            shortsCtx.beginPath();
+            shortsCtx.moveTo(20, sOriginY);
+            shortsCtx.lineTo(w - 20, sOriginY);
+            shortsCtx.stroke();
+
+            // Educational Header inside Shorts
+            shortsCtx.fillStyle = '#0f172a';
+            shortsCtx.font = 'bold 34px Tajawal, sans-serif';
+            shortsCtx.textAlign = 'center';
+            shortsCtx.fillText('حركة مركز الكتلة (شكل 81)', w / 2, 85);
+
+            shortsCtx.fillStyle = '#be123c';
+            shortsCtx.font = 'bold 22px Tajawal, sans-serif';
+            shortsCtx.fillText('المفتاح يدور، ومركز ثقله يرسم قطعاً مكافئاً!', w / 2, 125);
+
+            // Strobe Ghosts
+            const steps = 14;
+            for (let i = 0; i <= steps; i++) {
+                const tStrobe = (i / steps) * flTime;
+                const sx = sOriginX + (vx * tStrobe) * sScale;
+                const sy = sOriginY - (vy * tStrobe - 0.5 * g * tStrobe * tStrobe) * sScale;
+                drawRealisticWrench(shortsCtx, sx, sy, omega * tStrobe, 0.28, false);
+            }
+
+            // Draw Theoretical Parabola
+            shortsCtx.save();
+            shortsCtx.setLineDash([6, 6]);
+            shortsCtx.strokeStyle = 'rgba(217, 119, 6, 0.5)';
+            shortsCtx.lineWidth = 2.5;
+            shortsCtx.beginPath();
+            for (let i = 0; i <= 40; i++) {
+                const tStep = (i / 40) * flTime;
+                const px = sOriginX + (vx * tStep) * sScale;
+                const py = sOriginY - (vy * tStep - 0.5 * g * tStep * tStep) * sScale;
+                if (i === 0) shortsCtx.moveTo(px, py);
+                else shortsCtx.lineTo(px, py);
+            }
+            shortsCtx.stroke();
+            shortsCtx.restore();
+
+            // Draw Trail of CM
+            drawPath(shortsCtx, shortTrailCM, '#d97706', 4, true);
+
+            // Current Active Wrench
+            const curX_m = vx * timeCurrent;
+            const curY_m = Math.max(0, vy * timeCurrent - 0.5 * g * timeCurrent * timeCurrent);
+            const curAngle = omega * timeCurrent;
+            const curCanvasX = sOriginX + curX_m * sScale;
+            const curCanvasY = sOriginY - curY_m * sScale;
+
+            drawRealisticWrench(shortsCtx, curCanvasX, curCanvasY, curAngle, 1.0, true);
+
+            // Shorts Bottom Info Card
+            shortsCtx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+            shortsCtx.beginPath();
+            shortsCtx.roundRect(40, h - 175, w - 80, 130, 18);
+            shortsCtx.fill();
+
+            shortsCtx.fillStyle = '#fbbf24';
+            shortsCtx.font = 'bold 20px Tajawal, sans-serif';
+            shortsCtx.textAlign = 'right';
+            shortsCtx.fillText('• مركز الكتلة (CM): حركة انتقالية بسيطة منتظمة', w - 65, h - 130);
+
+            shortsCtx.fillStyle = '#f87171';
+            shortsCtx.fillText('• أطراف المفتاح: حركة مركبة (دورانية + انتقالية)', w - 65, h - 90);
+
+            shortsCtx.fillStyle = '#38bdf8';
+            shortsCtx.font = '16px monospace';
+            shortsCtx.textAlign = 'center';
+            shortsCtx.fillText(`V0 = ${v0} m/s | θ = ${angleDeg}° | ω = ${omega} rad/s`, w / 2, h - 55);
+        }
+
+        // Record Short with Audio Track and Export as MP4
+        recordShortBtn.addEventListener('click', async () => {
+            recordShortBtn.disabled = true;
+            recordingOverlay.classList.remove('hidden');
+            downloadContainer.classList.add('hidden');
+
+            const actx = getAudioContext();
+            const dest = actx.createMediaStreamDestination();
+
+            // Hook synthesizers to recording destination stream
+            function playRecordingNote(freq, type, duration, gainVal) {
+                try {
+                    const osc = actx.createOscillator();
+                    const gain = actx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, actx.currentTime);
+                    gain.gain.setValueAtTime(gainVal, actx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(dest);
+                    gain.connect(actx.destination);
+                    osc.start();
+                    osc.stop(actx.currentTime + duration);
+                } catch(e) {}
+            }
+
+            // Canvas video stream (30 FPS)
+            const videoStream = shortsCanvas.captureStream(30);
+            
+            // Combine Audio & Video streams
+            const combinedStream = new MediaStream([
+                ...videoStream.getVideoTracks(),
+                ...dest.stream.getAudioTracks()
+            ]);
+
+            // Choose best MP4 or WebM supported codec
+            let mimeType = 'video/mp4';
+            if (!MediaRecorder.isTypeSupported('video/mp4')) {
+                if (MediaRecorder.isTypeSupported('video/mp4;codecs=avc1')) {
+                    mimeType = 'video/mp4;codecs=avc1';
+                } else if (MediaRecorder.isTypeSupported('video/webm;codecs=h264')) {
+                    mimeType = 'video/webm;codecs=h264';
+                } else {
+                    mimeType = 'video/webm';
+                }
+            }
+
+            const recorder = new MediaRecorder(combinedStream, { mimeType });
+            const recordedChunks = [];
+
+            recorder.ondataavailable = (e) => {
+                if (e.data.size > 0) recordedChunks.push(e.data);
+            };
+
+            recorder.onstop = () => {
+                const blob = new Blob(recordedChunks, { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                downloadLink.href = url;
+                downloadLink.download = `wrench_center_of_mass_short.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+                downloadContainer.classList.remove('hidden');
+                recordingOverlay.classList.add('hidden');
+                recordShortBtn.disabled = false;
+            };
+
+            recorder.start();
+
+            // Run an isolated 5-second animation specifically for the Short
+            const durationSec = 4.8;
+            const startTime = performance.now();
+            let shortTrail = [];
+            let noteTicker = 0;
+
+            function animateShort() {
+                const elapsed = (performance.now() - startTime) / 1000;
+                const progress = Math.min(elapsed / durationSec, 1);
+
+                recProgress.innerText = Math.round(progress * 100) + '%';
+
+                // Play synthesized music during video render
+                if (Math.floor(elapsed * 4) !== noteTicker) {
+                    noteTicker = Math.floor(elapsed * 4);
+                    const chord = chords[noteTicker % chords.length];
+                    playRecordingNote(chord.chord[noteTicker % 4] * 1.5, 'triangle', 0.22, 0.08);
+                    if (noteTicker % 4 === 0) {
+                        playRecordingNote(chord.root / 2, 'sine', 0.8, 0.12);
+                    }
+                }
+
+                const sT = (elapsed % totalFlightTime);
+                const rad = (angleDeg * Math.PI) / 180;
+                const vx = v0 * Math.cos(rad);
+                const vy = v0 * Math.sin(rad);
+                const curX_m = vx * sT;
+                const curY_m = Math.max(0, vy * sT - 0.5 * g * sT * sT);
+
+                const sOriginX = 75;
+                const sOriginY = shortsCanvas.height - 230;
+                const sScale = Math.min((shortsCanvas.width - 140) / Math.max(maxRange, 10), 380 / Math.max((vy * vy) / (2 * g), 5));
+
+                const px = sOriginX + curX_m * sScale;
+                const py = sOriginY - curY_m * sScale;
+                shortTrail.push({ x: px, y: py });
+                if (shortTrail.length > 120) shortTrail.shift();
+
+                renderShortsFrame(sT, shortTrail);
+
+                if (elapsed < durationSec) {
+                    requestAnimationFrame(animateShort);
+                } else {
+                    recorder.stop();
+                }
+            }
+
+            requestAnimationFrame(animateShort);
+        });
+
+        // UI Event Listeners
+        document.getElementById('toggleMusicBtn').addEventListener('click', toggleBackgroundMusic);
+
+        const velSlider = document.getElementById('velSlider');
+        const velVal = document.getElementById('velVal');
+        velSlider.addEventListener('input', (e) => {
+            v0 = parseFloat(e.target.value);
+            velVal.innerText = `${v0.toFixed(1)} m/s`;
+            launch();
+        });
+
+        const angleSlider = document.getElementById('angleSlider');
+        const angleVal = document.getElementById('angleVal');
+        angleSlider.addEventListener('input', (e) => {
+            angleDeg = parseFloat(e.target.value);
+            angleVal.innerText = `${angleDeg}°`;
+            launch();
+        });
+
+        const spinSlider = document.getElementById('spinSlider');
+        const spinVal = document.getElementById('spinVal');
+        spinSlider.addEventListener('input', (e) => {
+            omega = parseFloat(e.target.value);
+            spinVal.innerText = `${omega.toFixed(1)} rad/s`;
+            precomputeStrobeSnapshots();
+        });
+
+        const cmSlider = document.getElementById('cmSlider');
+        const cmVal = document.getElementById('cmVal');
+        cmSlider.addEventListener('input', (e) => {
+            cmRatio = parseFloat(e.target.value);
+            const percent = Math.round(cmRatio * 100);
+            if (percent < 45) {
+                cmVal.innerText = `أقرب للرأس (${percent}%)`;
+            } else if (percent > 55) {
+                cmVal.innerText = `أقرب للمقبض (${percent}%)`;
+            } else {
+                cmVal.innerText = `في المنتصف (${percent}%)`;
+            }
+            precomputeStrobeSnapshots();
+        });
+
+        // Controls
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        playPauseBtn.addEventListener('click', () => {
+            isRunning = !isRunning;
+            playIcon.className = isRunning ? "fa-solid fa-pause" : "fa-solid fa-play";
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', launch);
+
+        const chkStrobe = document.getElementById('chkStrobeGhosts');
+        chkStrobe.addEventListener('change', (e) => showStrobeGhosts = e.target.checked);
+        document.getElementById('toggleStrobeBtn').addEventListener('click', () => {
+            showStrobeGhosts = !showStrobeGhosts;
+            chkStrobe.checked = showStrobeGhosts;
+        });
+
+        document.getElementById('chkTrailCM').addEventListener('change', (e) => showTrailCM = e.target.checked);
+        document.getElementById('chkTrailParts').addEventListener('change', (e) => showTrailParts = e.target.checked);
+        
+        const chkSlowMo = document.getElementById('chkSlowMo');
+        const slowBadge = document.getElementById('slowBadge');
+        chkSlowMo.addEventListener('change', (e) => {
+            isSlowMo = e.target.checked;
+            slowBadge.classList.toggle('hidden', !isSlowMo);
+        });
+
+        // Mouse & Touch Dragging on Canvas to Aim directly
+        function handlePointerStart(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            const dist = Math.hypot(x - originX, y - originY);
+            if (dist < 120) {
+                isAiming = true;
+            }
+        }
+
+        function handlePointerMove(clientX, clientY) {
+            if (!isAiming) return;
+            const rect = canvas.getBoundingClientRect();
+            const x = clientX - rect.left;
+            const y = clientY - rect.top;
+
+            const dx = x - originX;
+            const dy = originY - y;
+
+            if (dx > 5 && dy > 5) {
+                let angle = Math.atan2(dy, dx) * (180 / Math.PI);
+                angle = Math.max(15, Math.min(85, angle));
+                angleDeg = Math.round(angle);
+                angleSlider.value = angleDeg;
+                angleVal.innerText = `${angleDeg}°`;
+
+                let mag = Math.hypot(dx, dy) / 4.5;
+                v0 = Math.max(12, Math.min(30, parseFloat(mag.toFixed(1))));
+                velSlider.value = v0;
+                velVal.innerText = `${v0.toFixed(1)} m/s`;
+
+                computeTrajectoryScale();
+            }
+        }
+
+        function handlePointerEnd() {
+            if (isAiming) {
+                isAiming = false;
+                launch();
+            }
+        }
+
+        canvas.addEventListener('mousedown', (e) => handlePointerStart(e.clientX, e.clientY));
+        window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+        window.addEventListener('mouseup', handlePointerEnd);
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                handlePointerStart(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchmove', (e) => {
+            if (isAiming && e.touches.length > 0) {
+                e.preventDefault();
+                handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        window.addEventListener('touchend', handlePointerEnd);
+
+        // Window Onload initialization
+        window.onload = function () {
+            resizeCanvas();
+            launch();
+            requestAnimationFrame(update);
+        };
+    </script>
+</body>
+</html>
