@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شورت فيزياء 11: السرعة الزاوية (60 ثانية مع تحميل MP4)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cairo & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0b0f19;
+            color: #f1f5f9;
+        }
+
+        .math-font {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* محاكاة إطار الهاتف للفيديو القصير (9:16) */
+        .shorts-frame {
+            aspect-ratio: 9 / 16;
+            width: 100%;
+            max-width: 380px;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 35px rgba(37, 99, 235, 0.25);
+        }
+
+        /* تأثير الورق المسطر المدرسي بتدرج لطيف في خلفية المشاهد */
+        .ruled-paper-bg {
+            background-color: #fbfbf8;
+            background-image: 
+                /* هامش أحمر/وردي رأسي جانبي */
+                linear-gradient(90deg, transparent 91%, rgba(239, 68, 68, 0.35) 91%, rgba(239, 68, 68, 0.35) 91.6%, transparent 91.6%),
+                /* أسطر أفقية زرقاء مسطرة متكررة */
+                repeating-linear-gradient(
+                    transparent,
+                    transparent 29px,
+                    #dbeafe 29px,
+                    #dbeafe 30px
+                );
+            background-size: 100% 100%, 100% 30px;
+        }
+
+        /* شريط تقدم المشاهد في الأعلى */
+        .scene-progress-bar {
+            transition: width 0.08s linear;
+        }
+
+        /* نبض مؤشر التسجيل التلقائي */
+        @keyframes pulse-record {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.9); }
+        }
+        .recording-dot {
+            animation: pulse-record 1.2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+
+    <!-- Top Bar -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur-md px-4 py-3 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-500 via-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-rose-500/20">
+                    <i class="fa-solid fa-film text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-black text-white">استوديو Shorts (دقيقة كاملة 60s) • ورق مسطر وموسيقى</h1>
+                    <p class="text-xs text-slate-400">بدون كلام صوتي • نغمات موسيقية مدمجة • إمكانية تصدير وتحميل MP4</p>
+                </div>
+            </div>
+
+            <!-- Quick Duration Badge -->
+            <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                    <i class="fa-regular fa-clock"></i>
+                    60 ثانية (1:00)
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="max-w-6xl mx-auto w-full p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center justify-center">
+
+        <!-- Shorts Phone Container (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col items-center justify-center">
+            
+            <div class="shorts-frame rounded-[36px] overflow-hidden border-4 border-slate-700 relative flex flex-col justify-between ruled-paper-bg select-none shadow-2xl">
+                
+                <!-- Main Canvas (Draws the entire vertical video: ruled lines, math graphics, animated titles) -->
+                <canvas id="shortsCanvas" class="w-full h-full block absolute inset-0 z-0"></canvas>
+
+                <!-- Top Overlay: Status & Segments Indicators -->
+                <div class="relative z-10 p-3 pt-3.5 flex flex-col gap-2 bg-gradient-to-b from-black/50 via-black/20 to-transparent">
+                    
+                    <!-- 6 Segments for 60 Seconds (10 seconds each) -->
+                    <div class="grid grid-cols-6 gap-1 w-full" id="segmentsBar">
+                        <div class="h-1 bg-white/30 rounded-full overflow-hidden"><div id="seg-0" class="h-full bg-white scene-progress-bar w-0"></div></div>
+                        <div class="h-1 bg-white/30 rounded-full overflow-hidden"><div id="seg-1" class="h-full bg-white scene-progress-bar w-0"></div></div>
+                        <div class="h-1 bg-white/30 rounded-full overflow-hidden"><div id="seg-2" class="h-full bg-white scene-progress-bar w-0"></div></div>
+                        <div class="h-1 bg-white/30 rounded-full overflow-hidden"><div id="seg-3" class="h-full bg-white scene-progress-bar w-0"></div></div>
+                        <div class="h-1 bg-white/30 rounded-full overflow-hidden"><div id="seg-4" class="h-full bg-white scene-progress-bar w-0"></div></div>
+                        <div class="h-1 bg-white/30 rounded-full overflow-hidden"><div id="seg-5" class="h-full bg-white scene-progress-bar w-0"></div></div>
+                    </div>
+
+                    <!-- Header info -->
+                    <div class="flex items-center justify-between text-white text-xs pt-1">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-[10px] font-black shadow">
+                                <i class="fa-solid fa-atom"></i>
+                            </span>
+                            <span class="font-extrabold tracking-wide drop-shadow text-white text-[11px]">فيزياء 11 • الحركة الدورانية</span>
+                        </div>
+
+                        <!-- Audio status indicator -->
+                        <div class="flex items-center gap-1.5 bg-black/40 backdrop-blur-md px-2 py-0.5 rounded-full border border-white/20 text-[10px] font-bold text-emerald-300">
+                            <i id="musicIcon" class="fa-solid fa-music"></i>
+                            <span id="musicStatusText">موسيقى هادئة 🎵</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Side Floating Buttons (Shorts UX Style) -->
+                <div class="absolute right-3 bottom-24 flex flex-col items-center gap-3.5 z-20">
+                    <!-- Like -->
+                    <button class="flex flex-col items-center gap-0.5 text-white filter drop-shadow">
+                        <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center border border-white/20 hover:scale-110 transition">
+                            <i class="fa-solid fa-heart text-sm text-rose-500"></i>
+                        </div>
+                        <span class="text-[9px] font-black font-mono">18.2K</span>
+                    </button>
+                    <!-- Comments -->
+                    <button class="flex flex-col items-center gap-0.5 text-white filter drop-shadow">
+                        <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center border border-white/20 hover:scale-110 transition">
+                            <i class="fa-solid fa-comment-dots text-sm"></i>
+                        </div>
+                        <span class="text-[9px] font-black font-mono">490</span>
+                    </button>
+                    <!-- Share -->
+                    <button id="copyShareShortBtn" class="flex flex-col items-center gap-0.5 text-white filter drop-shadow">
+                        <div class="w-9 h-9 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center border border-white/20 hover:scale-110 transition">
+                            <i class="fa-solid fa-share text-sm text-emerald-400"></i>
+                        </div>
+                        <span class="text-[9px] font-black">مشاركة</span>
+                    </button>
+                </div>
+
+                <!-- Bottom Player Controls -->
+                <div class="relative z-10 p-3 pb-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <!-- Play/Pause -->
+                        <button id="playPauseBtn" class="w-10 h-10 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 text-white flex items-center justify-center shadow-lg transition">
+                            <i id="playIcon" class="fa-solid fa-play text-sm"></i>
+                        </button>
+                        <!-- Reset -->
+                        <button id="restartBtn" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center border border-white/20 transition">
+                            <i class="fa-solid fa-rotate-left text-xs"></i>
+                        </button>
+                    </div>
+
+                    <!-- Progress and Music Mute Toggle -->
+                    <div class="flex items-center gap-2">
+                        <button id="toggleMusicBtn" class="px-2.5 py-1 rounded-lg bg-black/40 hover:bg-black/60 border border-white/20 text-[11px] font-bold text-white transition flex items-center gap-1.5">
+                            <i id="muteIcon" class="fa-solid fa-volume-high text-emerald-400"></i>
+                            <span>الموسيقى</span>
+                        </button>
+                        <span id="timeCounter" class="font-mono text-xs font-black text-amber-300 bg-black/50 px-2.5 py-1 rounded-lg border border-white/20">
+                            00:00 / 01:00
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side: Export, Storyboard Timeline & Customization (5 cols) -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+            
+            <!-- Direct Video Export (MP4 / WebM) Card -->
+            <div class="bg-gradient-to-br from-slate-900 to-indigo-950/60 border border-indigo-500/30 rounded-3xl p-5 shadow-2xl relative overflow-hidden">
+                <div class="flex items-center justify-between pb-3 border-b border-indigo-500/20">
+                    <div class="flex items-center gap-2 text-white font-bold text-sm">
+                        <i class="fa-solid fa-video text-rose-500 text-base"></i>
+                        <span>تصدير وتحميل الفيديو (MP4 / WebM)</span>
+                    </div>
+                    <span class="text-[10px] font-black bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded-full border border-indigo-400/30">
+                        HD 1080x1920
+                    </span>
+                </div>
+
+                <p class="text-xs text-slate-300 mt-3 leading-relaxed">
+                    يقوم الاستوديو بتسجيل لوحة الرسم مباشرة مع الموسيقى الخلفية المدمجة في ملف فيديو متكامل عالي الدقة جاهز للنشر على YouTube Shorts أو Instagram Reels أو TikTok.
+                </p>
+
+                <!-- Recording progress status bar -->
+                <div id="recordProgressContainer" class="hidden mt-3 space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="text-amber-300 font-bold flex items-center gap-1.5">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 recording-dot"></span>
+                            جاري التسجيل والتصدير التلقائي...
+                        </span>
+                        <span id="recTimeText" class="font-mono text-white font-bold">0s / 60s</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+                        <div id="recProgressBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 w-0 transition-all duration-100"></div>
+                    </div>
+                </div>
+
+                <!-- Export Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                    <button id="startRecordBtn" class="flex-1 py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-95 transition text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-rose-600/30">
+                        <i class="fa-solid fa-download"></i>
+                        <span>تسجيل وتحميل الفيديو (60s)</span>
+                    </button>
+                    <button id="downloadCoverBtn" class="py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 transition text-slate-200 font-bold text-xs flex items-center justify-center gap-1.5 border border-slate-700">
+                        <i class="fa-regular fa-image text-amber-400"></i>
+                        <span>حفظ غلاف</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 60-Second Storyboard Scenes (6 Scenes x 10 Seconds) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-3">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800">
+                    <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-blue-400"></i>
+                        خطة المشاهد (6 مشاهد • دقيقة واحدة)
+                    </h3>
+                    <span class="text-[11px] text-slate-400 font-mono">10 ثوانٍ لكل مشهد</span>
+                </div>
+
+                <div class="space-y-2 max-h-[290px] overflow-y-auto pr-1 text-xs" id="scenesListUI">
+                    
+                    <!-- Scene 1 -->
+                    <div class="scene-item-card p-2.5 rounded-xl bg-slate-800/40 border border-blue-500/30 cursor-pointer hover:bg-slate-800 transition flex items-center justify-between" onclick="seekToScene(0)">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-blue-600 text-white font-black flex items-center justify-center text-[10px]">1</span>
+                            <div>
+                                <p class="font-bold text-slate-200">المقدمة والتساؤل (0s - 10s)</p>
+                                <p class="text-[10px] text-slate-400">كيف نقيس سرعة دوران الأجسام في مسار دائري؟</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono text-blue-400 font-bold">0:00</span>
+                    </div>
+
+                    <!-- Scene 2 -->
+                    <div class="scene-item-card p-2.5 rounded-xl bg-slate-800/20 border border-slate-800 cursor-pointer hover:bg-slate-800 transition flex items-center justify-between" onclick="seekToScene(1)">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-emerald-600 text-white font-black flex items-center justify-center text-[10px]">2</span>
+                            <div>
+                                <p class="font-bold text-slate-200">الإزاحة الزاوية Δθ (10s - 20s)</p>
+                                <p class="text-[10px] text-slate-400">الزاوية الممسوحة بالراديان: Δθ = θf - θi</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono text-emerald-400 font-bold">0:10</span>
+                    </div>
+
+                    <!-- Scene 3 -->
+                    <div class="scene-item-card p-2.5 rounded-xl bg-slate-800/20 border border-slate-800 cursor-pointer hover:bg-slate-800 transition flex items-center justify-between" onclick="seekToScene(2)">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-amber-600 text-white font-black flex items-center justify-center text-[10px]">3</span>
+                            <div>
+                                <p class="font-bold text-slate-200">قانون السرعة الزاوية (20s - 30s)</p>
+                                <p class="text-[10px] text-slate-400">المعدل الزمني للإزاحة الزاوية: ω = Δθ / Δt</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono text-amber-400 font-bold">0:20</span>
+                    </div>
+
+                    <!-- Scene 4 -->
+                    <div class="scene-item-card p-2.5 rounded-xl bg-slate-800/20 border border-slate-800 cursor-pointer hover:bg-slate-800 transition flex items-center justify-between" onclick="seekToScene(3)">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-purple-600 text-white font-black flex items-center justify-center text-[10px]">4</span>
+                            <div>
+                                <p class="font-bold text-slate-200">الربط بالسرعة المماسية (30s - 40s)</p>
+                                <p class="text-[10px] text-slate-400">علاقة السرعة الخطية: v = r · ω وطول القوس s</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono text-purple-400 font-bold">0:30</span>
+                    </div>
+
+                    <!-- Scene 5 -->
+                    <div class="scene-item-card p-2.5 rounded-xl bg-slate-800/20 border border-slate-800 cursor-pointer hover:bg-slate-800 transition flex items-center justify-between" onclick="seekToScene(4)">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-indigo-600 text-white font-black flex items-center justify-center text-[10px]">5</span>
+                            <div>
+                                <p class="font-bold text-slate-200">مثال العداء من كتاب فيزياء 11 (40s - 50s)</p>
+                                <p class="text-[10px] text-slate-400">حركة العداء من الشرق إلى الشمال: θ = π/2 rad</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono text-indigo-400 font-bold">0:40</span>
+                    </div>
+
+                    <!-- Scene 6 -->
+                    <div class="scene-item-card p-2.5 rounded-xl bg-slate-800/20 border border-slate-800 cursor-pointer hover:bg-slate-800 transition flex items-center justify-between" onclick="seekToScene(5)">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-5 h-5 rounded-md bg-rose-600 text-white font-black flex items-center justify-center text-[10px]">6</span>
+                            <div>
+                                <p class="font-bold text-slate-200">خلاصة وسؤال تفاعلي (50s - 60s)</p>
+                                <p class="text-[10px] text-slate-400">تحدي المتابعين: احسب سرعة دوران الأرض أو عقرب الثواني!</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-mono text-rose-400 font-bold">0:50</span>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Music & Style Info Box -->
+            <div class="p-4 bg-slate-900 border border-slate-800 rounded-2xl flex items-center justify-between text-xs text-slate-400">
+                <span class="flex items-center gap-2">
+                    <i class="fa-solid fa-guitar text-amber-400"></i>
+                    <span>الموسيقى: <strong>Lofi Ambient Synth (مولدة ذاتياً بدون حقوق ملكية)</strong></span>
+                </span>
+                <span class="text-[11px] bg-slate-800 px-2.5 py-1 rounded-lg text-slate-300 font-mono">100% Royalty Free</span>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 border border-slate-700 text-white px-5 py-2.5 rounded-2xl shadow-2xl z-50 text-xs font-bold flex items-center gap-2 transition-all duration-300 opacity-0 pointer-events-none">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMsg">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Total duration: 60 Seconds
+        const TOTAL_DURATION = 60.0;
+        const SCENE_DURATION = 10.0; // 6 scenes x 10s
+
+        // 6 Carefully scripted scenes for 60 seconds
+        const scenes = [
+            {
+                id: 0,
+                sceneNum: "المشهد 1 / 6",
+                title: "الحركة الدائرية المنتظمة 🔄",
+                highlight: "كيف نقيس دوران الأجسام؟",
+                detail: "في المسار الدائري لا نكتفي بالمسافة الخطية، بل نقيس الزاوية التي يمسحها نصف القطر!",
+                thetaStart: 0,
+                thetaEnd: 45,
+                accentColor: "#2563eb",
+                showFormula: false,
+                vectorMode: 'none'
+            },
+            {
+                id: 1,
+                sceneNum: "المشهد 2 / 6",
+                title: "الإزاحة الزاوية (Δθ)",
+                highlight: "Δθ = θf - θi",
+                detail: "هي الزاوية المقطوعة من الموضع الابتدائي إلى النهائي، وتقاس بالراديان (rad).",
+                thetaStart: 0,
+                thetaEnd: 90,
+                accentColor: "#059669",
+                showFormula: false,
+                vectorMode: 'radius'
+            },
+            {
+                id: 2,
+                sceneNum: "المشهد 3 / 6",
+                title: "قانون السرعة الزاوية (ω)",
+                highlight: "ω = Δθ / Δt",
+                detail: "المعدل الزمني للتغير في الإزاحة الزاوية • وحدة القياس: rad / s (راديان/ثانية)",
+                thetaStart: 0,
+                thetaEnd: 180,
+                accentColor: "#d97706",
+                showFormula: true,
+                vectorMode: 'radius'
+            },
+            {
+                id: 3,
+                sceneNum: "المشهد 4 / 6",
+                title: "السرعة المماسية (v)",
+                highlight: "v = r · ω   |   s = r · Δθ",
+                detail: "كل نقطة تدور بزاوية ω ولكن سرعتها المماسية الخطية تزداد كلما زاد نصف القطر r!",
+                thetaStart: 0,
+                thetaEnd: 270,
+                accentColor: "#9333ea",
+                showFormula: false,
+                vectorMode: 'tangent'
+            },
+            {
+                id: 4,
+                sceneNum: "المشهد 5 / 6",
+                title: "مثال العدّاء (فيزياء 11) 🏃‍♂️",
+                highlight: "من الشرق (0) إلى الشمال (π/2)",
+                detail: "قطع العداء زاوية 90° (1.57 rad). طول القوس: s = r · θ = 200 × (π/2) ≈ 314m",
+                thetaStart: 0,
+                thetaEnd: 90,
+                accentColor: "#4f46e5",
+                showFormula: false,
+                vectorMode: 'tangent'
+            },
+            {
+                id: 5,
+                sceneNum: "المشهد 6 / 6",
+                title: "تحدي الفيزياء في التعليقات! 💬",
+                highlight: "عقرب الثواني يُتم دورة كاملة (2π) في 60s",
+                detail: "كم تبلغ سرعته الزاوية ω؟ احسبها بالراديان/ثانية واكتب إجابتك في التعليقات!",
+                thetaStart: 0,
+                thetaEnd: 360,
+                accentColor: "#e11d48",
+                showFormula: false,
+                vectorMode: 'tangent'
+            }
+        ];
+
+        // Canvas & Player State
+        const canvas = document.getElementById('shortsCanvas');
+        const ctx = canvas.getContext('2d');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const playIcon = document.getElementById('playIcon');
+        const restartBtn = document.getElementById('restartBtn');
+        const toggleMusicBtn = document.getElementById('toggleMusicBtn');
+        const muteIcon = document.getElementById('muteIcon');
+        const timeCounter = document.getElementById('timeCounter');
+        const startRecordBtn = document.getElementById('startRecordBtn');
+        const downloadCoverBtn = document.getElementById('downloadCoverBtn');
+        const copyShareShortBtn = document.getElementById('copyShareShortBtn');
+        const recordProgressContainer = document.getElementById('recordProgressContainer');
+        const recProgressBar = document.getElementById('recProgressBar');
+        const recTimeText = document.getElementById('recTimeText');
+        const toast = document.getElementById('toast');
+        const toastMsg = document.getElementById('toastMsg');
+        const toastIcon = document.getElementById('toastIcon');
+
+        let isPlaying = false;
+        let currentTime = 0; // 0 to 60s
+        let lastFrameTime = 0;
+        let activeSceneIndex = 0;
+        let isMusicEnabled = true;
+
+        // Web Audio API Procedural Lo-Fi Ambient Synthesizer (No external links, 100% royalty-free)
+        let audioCtx = null;
+        let masterGain = null;
+        let musicTimer = null;
+        let mediaStreamDestination = null;
+
+        function initAudio() {
+            if (audioCtx) return;
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+
+            // Connect to speakers
+            masterGain.connect(audioCtx.destination);
+
+            // Also create a stream destination for video recording
+            mediaStreamDestination = audioCtx.createMediaStreamDestination();
+            masterGain.connect(mediaStreamDestination);
+        }
+
+        // Calming pentatonic chords progression (C Major 9 / Am7 / Fmaj7 / Gsus4)
+        const chordProgressions = [
+            [261.63, 329.63, 392.00, 493.88], // Cmaj7
+            [220.00, 261.63, 329.63, 392.00], // Am7
+            [174.61, 220.00, 261.63, 329.63], // Fmaj7
+            [196.00, 246.94, 293.66, 392.00]  // G7
+        ];
+
+        function playChordNote(freq, startTime, duration) {
+            if (!audioCtx || !isMusicEnabled) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const noteGain = audioCtx.createGain();
+                const filter = audioCtx.createBiquadFilter();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, startTime);
+
+                // Low-pass filter for cozy lo-fi warm texture
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(800, startTime);
+
+                noteGain.gain.setValueAtTime(0.001, startTime);
+                noteGain.gain.exponentialRampToValueAtTime(0.12, startTime + 0.15);
+                noteGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+                osc.connect(filter);
+                filter.connect(noteGain);
+                noteGain.connect(masterGain);
+
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            } catch (e) {
+                // Ignore audio context errors on suspended state
+            }
+        }
+
+        let musicStep = 0;
+        function triggerMusicStep() {
+            if (!isPlaying || !isMusicEnabled || !audioCtx) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const now = audioCtx.currentTime;
+            const currentChord = chordProgressions[Math.floor(musicStep / 4) % chordProgressions.length];
+            const noteFreq = currentChord[musicStep % currentChord.length];
+
+            // Bass note on root beat
+            if (musicStep % 4 === 0) {
+                playChordNote(currentChord[0] / 2, now, 1.8);
+            }
+
+            // Melodic arpeggio note
+            playChordNote(noteFreq, now, 1.2);
+
+            musicStep = (musicStep + 1) % 16;
+        }
+
+        function startMusicEngine() {
+            initAudio();
+            if (musicTimer) clearInterval(musicTimer);
+            musicTimer = setInterval(triggerMusicStep, 600); // 100 BPM calm arpeggio
+        }
+
+        function stopMusicEngine() {
+            if (musicTimer) {
+                clearInterval(musicTimer);
+                musicTimer = null;
+            }
+        }
+
+        // Setup high-resolution canvas matching 9:16 aspect ratio (1080x1920 logical internally)
+        function resizeCanvas() {
+            const rect = canvas.getBoundingClientRect();
+            // Higher internal resolution for crisp video export
+            canvas.width = 1080;
+            canvas.height = 1920;
+            renderFrame();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // Toast feedback
+        function showToast(msg, isSuccess = true) {
+            toastMsg.textContent = msg;
+            toastIcon.className = isSuccess ? 'fa-solid fa-circle-check text-emerald-400' : 'fa-solid fa-circle-info text-blue-400';
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+                toast.classList.remove('opacity-100');
+            }, 2600);
+        }
+
+        // Draw Notebook Ruled Paper Background on Canvas
+        function drawRuledPaperBackground(w, h) {
+            // Creamy notebook paper color
+            ctx.fillStyle = '#faf8f5';
+            ctx.fillRect(0, 0, w, h);
+
+            // Horizontal faint blue lines every 50px (scaled for 1080x1920)
+            const lineSpacing = 52;
+            ctx.save();
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#dbeafe';
+
+            for (let y = lineSpacing; y < h; y += lineSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // Vertical margin line (Red/Rose) on the right side for Arabic notebook
+            const marginX = w - 100;
+            ctx.strokeStyle = 'rgba(239, 68, 68, 0.4)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(marginX, 0);
+            ctx.lineTo(marginX, h);
+            ctx.stroke();
+
+            // Subtle paper border shadow
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(0, 0, w, h);
+            ctx.restore();
+        }
+
+        // Main Drawing Routine (Fully rendered to 1080x1920 Canvas for ultra-crisp video recording)
+        function renderFrame() {
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // 1. Draw Ruled Background
+            drawRuledPaperBackground(w, h);
+
+            const sceneIdx = Math.min(Math.floor(currentTime / SCENE_DURATION), scenes.length - 1);
+            const currentScene = scenes[sceneIdx];
+            const sceneTime = currentTime - (sceneIdx * SCENE_DURATION);
+            const sceneProgress = Math.min(Math.max(sceneTime / SCENE_DURATION, 0), 1);
+
+            // Smooth ease for rotating angles
+            const easedProgress = Math.sin((sceneProgress * Math.PI) / 2);
+
+            // 2. Header Box in Shorts (Paper Sticky Note Style)
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
+            ctx.shadowBlur = 20;
+            ctx.shadowOffsetY = 8;
+            roundRect(ctx, 80, 180, w - 160, 220, 32);
+            ctx.fill();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+
+            // Header Content
+            ctx.save();
+            ctx.textAlign = 'center';
+
+            // Scene Badge
+            ctx.fillStyle = currentScene.accentColor;
+            ctx.font = 'bold 32px Cairo, sans-serif';
+            ctx.fillText(currentScene.sceneNum, w / 2, 235);
+
+            // Main Title
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 52px Cairo, sans-serif';
+            ctx.fillText(currentScene.title, w / 2, 310);
+
+            // Highlight subtext
+            ctx.fillStyle = currentScene.accentColor;
+            ctx.font = 'bold 34px "JetBrains Mono", Cairo, monospace';
+            ctx.fillText(currentScene.highlight, w / 2, 365);
+            ctx.restore();
+
+            // 3. Central Circular Motion Simulator Area
+            const circleCenter = { x: w / 2, y: 780 };
+            const radius = 330;
+
+            // Faint graph concentric grid
+            ctx.save();
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(circleCenter.x, circleCenter.y, radius * 0.5, 0, Math.PI * 2);
+            ctx.arc(circleCenter.x, circleCenter.y, radius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Reference Axes
+            ctx.setLineDash([8, 8]);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.moveTo(circleCenter.x - radius - 50, circleCenter.y);
+            ctx.lineTo(circleCenter.x + radius + 50, circleCenter.y);
+            ctx.moveTo(circleCenter.x, circleCenter.y - radius - 50);
+            ctx.lineTo(circleCenter.x, circleCenter.y + radius + 50);
+            ctx.stroke();
+            ctx.restore();
+
+            // Reference 0° (East / الشرق)
+            ctx.save();
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 28px Cairo';
+            ctx.fillText('0° (المرجع)', circleCenter.x + radius + 20, circleCenter.y + 10);
+            ctx.fillText('90° (شمال)', circleCenter.x - 50, circleCenter.y - radius - 20);
+            ctx.restore();
+
+            // Angles
+            const startRad = (currentScene.thetaStart * Math.PI) / 180;
+            const targetRad = (currentScene.thetaEnd * Math.PI) / 180;
+            const currentAngleRad = startRad + (targetRad - startRad) * easedProgress;
+
+            // Swept Area Sector (Δθ)
+            if (currentAngleRad > 0.02) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(circleCenter.x, circleCenter.y);
+                ctx.arc(circleCenter.x, circleCenter.y, radius, -startRad, -currentAngleRad, true);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+                ctx.fill();
+
+                // Highlighted Arc (s = r · Δθ)
+                ctx.beginPath();
+                ctx.arc(circleCenter.x, circleCenter.y, radius, -startRad, -currentAngleRad, true);
+                ctx.strokeStyle = currentScene.accentColor;
+                ctx.lineWidth = 14;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Fixed Initial Radius Line (Emerald)
+            ctx.save();
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.moveTo(circleCenter.x, circleCenter.y);
+            ctx.lineTo(circleCenter.x + radius * Math.cos(-startRad), circleCenter.y + radius * Math.sin(-startRad));
+            ctx.stroke();
+            ctx.restore();
+
+            // Rotating Radius Line (Dynamic)
+            const bodyX = circleCenter.x + radius * Math.cos(-currentAngleRad);
+            const bodyY = circleCenter.y + radius * Math.sin(-currentAngleRad);
+
+            ctx.save();
+            ctx.strokeStyle = currentScene.accentColor;
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(circleCenter.x, circleCenter.y);
+            ctx.lineTo(bodyX, bodyY);
+            ctx.stroke();
+
+            // Pivot Center Point
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(circleCenter.x, circleCenter.y, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Tangential Linear Velocity Vector (v)
+            if (currentScene.vectorMode === 'tangent' || isPlaying) {
+                const tangentAngle = -currentAngleRad - Math.PI / 2;
+                const arrowLen = 120;
+                const vx = bodyX + arrowLen * Math.cos(tangentAngle);
+                const vy = bodyY + arrowLen * Math.sin(tangentAngle);
+
+                ctx.save();
+                ctx.strokeStyle = '#7c3aed';
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.moveTo(bodyX, bodyY);
+                ctx.lineTo(vx, vy);
+                ctx.stroke();
+
+                // Arrowhead
+                const headLen = 22;
+                const a1 = tangentAngle + Math.PI * 0.85;
+                const a2 = tangentAngle - Math.PI * 0.85;
+                ctx.fillStyle = '#7c3aed';
+                ctx.beginPath();
+                ctx.moveTo(vx, vy);
+                ctx.lineTo(vx + headLen * Math.cos(a1), vy + headLen * Math.sin(a1));
+                ctx.lineTo(vx + headLen * Math.cos(a2), vy + headLen * Math.sin(a2));
+                ctx.fill();
+
+                ctx.font = 'bold 32px Cairo';
+                ctx.fillText('v (مماسي)', vx + 15, vy);
+                ctx.restore();
+            }
+
+            // Moving Runner/Particle Body
+            ctx.save();
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.25)';
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = '#2563eb';
+            ctx.beginPath();
+            ctx.arc(bodyX, bodyY, 26, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            // Runner emoji/icon inside
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🏃', bodyX, bodyY);
+            ctx.restore();
+
+            // Angular Velocity Arrow Indicator (ω) at center
+            ctx.save();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(circleCenter.x, circleCenter.y, 90, -startRad, -currentAngleRad, true);
+            ctx.stroke();
+
+            ctx.fillStyle = '#d97706';
+            ctx.font = 'bold 44px "JetBrains Mono"';
+            ctx.textAlign = 'center';
+            ctx.fillText('ω', circleCenter.x, circleCenter.y - 105);
+            ctx.restore();
+
+            // 4. Formula Card Overlay (During scene 3 or when relevant)
+            if (currentScene.showFormula) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 25;
+                roundRect(ctx, 140, 1150, w - 280, 190, 28);
+                ctx.fill();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.font = 'bold 28px Cairo';
+                ctx.textAlign = 'center';
+                ctx.fillText('القانون الفيزيائي الأساسي', w / 2, 1200);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 56px "JetBrains Mono", monospace';
+                ctx.fillText('ω = Δθ / Δt', w / 2, 1270);
+
+                ctx.fillStyle = '#a7f3d0';
+                ctx.font = 'bold 26px Cairo';
+                ctx.fillText('وحدة القياس الدولية: rad/s (راديان/ثانية)', w / 2, 1315);
+                ctx.restore();
+            }
+
+            // 5. Bottom Viral Subtitle / Caption Card
+            const captionBoxY = currentScene.showFormula ? 1380 : 1240;
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
+            ctx.shadowBlur = 25;
+            roundRect(ctx, 70, captionBoxY, w - 140, 280, 32);
+            ctx.fill();
+            ctx.strokeStyle = currentScene.accentColor;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+
+            // Caption Text
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 36px Cairo';
+            wrapText(ctx, currentScene.detail, w / 2, captionBoxY + 80, w - 220, 56);
+
+            // Formula or conversion reminder on paper
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 26px "JetBrains Mono", Cairo';
+            ctx.fillText('2π rad = 360°   •   π rad = 180°   •   π/2 rad = 90°', w / 2, captionBoxY + 235);
+            ctx.restore();
+
+            // 6. Watermark Footer inside canvas
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 26px Cairo';
+            ctx.fillText('فيزياء الصف الحادي عشر • إعداد استوديو المحاكاة التفاعلية', w / 2, 1850);
+            ctx.restore();
+        }
+
+        // Canvas helper: Rounded Rectangle
+        function roundRect(context, x, y, width, height, radius) {
+            context.beginPath();
+            context.moveTo(x + radius, y);
+            context.lineTo(x + width - radius, y);
+            context.quadraticCurveTo(x + width, y, x + width, y + radius);
+            context.lineTo(x + width, y + height - radius);
+            context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+            context.lineTo(x + radius, y + height);
+            context.quadraticCurveTo(x, y + height, x, y + height - radius);
+            context.lineTo(x, y + radius);
+            context.quadraticCurveTo(x, y, x + radius, y);
+            context.closePath();
+        }
+
+        // Canvas helper: Text Wrapping
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+            let curY = y;
+
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + ' ';
+                const metrics = context.measureText(testLine);
+                const testWidth = metrics.width;
+                if (testWidth > maxWidth && n > 0) {
+                    context.fillText(line, x, curY);
+                    line = words[n] + ' ';
+                    curY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            context.fillText(line, x, curY);
+        }
+
+        // Update segmented UI progress bars
+        function updateUIProgress() {
+            scenes.forEach((sc, i) => {
+                const seg = document.getElementById(`seg-${i}`);
+                if (!seg) return;
+                const start = i * SCENE_DURATION;
+                const end = start + SCENE_DURATION;
+
+                if (currentTime >= end) {
+                    seg.style.width = '100%';
+                } else if (currentTime < start) {
+                    seg.style.width = '0%';
+                } else {
+                    const pct = ((currentTime - start) / SCENE_DURATION) * 100;
+                    seg.style.width = `${pct}%`;
+                }
+            });
+
+            // Update Time display
+            const mins = Math.floor(currentTime / 60);
+            const secs = Math.floor(currentTime % 60);
+            timeCounter.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')} / 01:00`;
+
+            // Active list item highlighting
+            const currentSceneIndex = Math.min(Math.floor(currentTime / SCENE_DURATION), scenes.length - 1);
+            const items = document.querySelectorAll('.scene-item-card');
+            items.forEach((item, idx) => {
+                if (idx === currentSceneIndex) {
+                    item.classList.add('bg-slate-800', 'border-blue-500');
+                    item.classList.remove('bg-slate-800/20', 'border-slate-800');
+                } else {
+                    item.classList.remove('bg-slate-800', 'border-blue-500');
+                    item.classList.add('bg-slate-800/20', 'border-slate-800');
+                }
+            });
+        }
+
+        // Main Animation & Video Loop
+        function mainLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = (timestamp - lastFrameTime) / 1000;
+            lastFrameTime = timestamp;
+
+            if (isPlaying) {
+                currentTime += dt;
+
+                if (currentTime >= TOTAL_DURATION) {
+                    currentTime = TOTAL_DURATION;
+                    isPlaying = false;
+                    playIcon.className = 'fa-solid fa-rotate-right';
+                    stopMusicEngine();
+                    if (mediaRecorder && mediaRecorder.state === 'recording') {
+                        mediaRecorder.stop();
+                    }
+                }
+
+                updateUIProgress();
+                renderFrame();
+            }
+
+            requestAnimationFrame(mainLoop);
+        }
+
+        // Play / Pause Toggle
+        playPauseBtn.addEventListener('click', () => {
+            if (currentTime >= TOTAL_DURATION) {
+                currentTime = 0;
+            }
+
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                playIcon.className = 'fa-solid fa-pause';
+                lastFrameTime = performance.now();
+                if (isMusicEnabled) startMusicEngine();
+            } else {
+                playIcon.className = 'fa-solid fa-play';
+                stopMusicEngine();
+            }
+        });
+
+        // Restart button
+        restartBtn.addEventListener('click', () => {
+            currentTime = 0;
+            isPlaying = false;
+            playIcon.className = 'fa-solid fa-play';
+            stopMusicEngine();
+            updateUIProgress();
+            renderFrame();
+        });
+
+        // Jump to scene
+        window.seekToScene = function(idx) {
+            currentTime = idx * SCENE_DURATION;
+            updateUIProgress();
+            renderFrame();
+        };
+
+        // Music Toggle (No voices, ambient peaceful notes)
+        toggleMusicBtn.addEventListener('click', () => {
+            isMusicEnabled = !isMusicEnabled;
+            if (isMusicEnabled) {
+                muteIcon.className = 'fa-solid fa-volume-high text-emerald-400';
+                showToast('تم تفعيل الموسيقى الهادئة 🎵');
+                if (isPlaying) startMusicEngine();
+            } else {
+                muteIcon.className = 'fa-solid fa-volume-xmark text-slate-500';
+                stopMusicEngine();
+                showToast('تم كتم الموسيقى 🔇');
+            }
+        });
+
+        // Share Link Button
+        copyShareShortBtn.addEventListener('click', () => {
+            const url = window.location.href;
+            const input = document.createElement('input');
+            input.value = url;
+            document.body.appendChild(input);
+            input.select();
+            document.execCommand('copy');
+            document.body.removeChild(input);
+            showToast('تم نسخ رابط الشورت للمشاركة!');
+        });
+
+        // Cover Thumbnail Download
+        downloadCoverBtn.addEventListener('click', () => {
+            try {
+                const dataUrl = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `shorts-cover-angular-velocity.png`;
+                link.href = dataUrl;
+                link.click();
+                showToast('تم حفظ صورة غلاف الشورت (1080x1920)');
+            } catch (err) {
+                showToast('تعذر حفظ الغلاف', false);
+            }
+        });
+
+        // ==========================================
+        // MP4 / WebM VIDEO RECORDER ENGINE
+        // ==========================================
+        let mediaRecorder = null;
+        let recordedChunks = [];
+
+        startRecordBtn.addEventListener('click', () => {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                showToast('جاري التسجيل بالفعل!', false);
+                return;
+            }
+
+            initAudio();
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            // Capture 30fps canvas stream
+            const canvasStream = canvas.captureStream(30);
+
+            // Combine audio stream with canvas stream
+            let combinedStream = canvasStream;
+            if (mediaStreamDestination && mediaStreamDestination.stream) {
+                const audioTracks = mediaStreamDestination.stream.getAudioTracks();
+                if (audioTracks.length > 0) {
+                    canvasStream.addTrack(audioTracks[0]);
+                }
+            }
+
+            // Check preferred MIME formats (H.264/MP4 or VP9/WebM)
+            const mimeTypes = [
+                'video/mp4;codecs=avc1,mp4a.40.2',
+                'video/mp4',
+                'video/webm;codecs=vp9,opus',
+                'video/webm;codecs=vp8,opus',
+                'video/webm'
+            ];
+
+            let selectedMime = '';
+            for (const mime of mimeTypes) {
+                if (MediaRecorder.isTypeSupported(mime)) {
+                    selectedMime = mime;
+                    break;
+                }
+            }
+
+            try {
+                recordedChunks = [];
+                const options = selectedMime ? { mimeType: selectedMime, videoBitsPerSecond: 4500000 } : {};
+                mediaRecorder = new MediaRecorder(combinedStream, options);
+
+                mediaRecorder.ondataavailable = (e) => {
+                    if (e.data && e.data.size > 0) {
+                        recordedChunks.push(e.data);
+                    }
+                };
+
+                mediaRecorder.onstop = () => {
+                    const extension = selectedMime.includes('mp4') ? 'mp4' : 'webm';
+                    const blob = new Blob(recordedChunks, { type: selectedMime || 'video/webm' });
+                    const videoUrl = URL.createObjectURL(blob);
+
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = videoUrl;
+                    downloadLink.download = `angular-velocity-shorts-60s.${extension}`;
+                    downloadLink.click();
+
+                    recordProgressContainer.classList.add('hidden');
+                    startRecordBtn.disabled = false;
+                    startRecordBtn.innerHTML = '<i class="fa-solid fa-download"></i><span>تسجيل وتحميل الفيديو (60s)</span>';
+                    showToast(`تم تنزيل الفيديو بنجاح بصيغة ${extension.toUpperCase()}!`);
+                };
+
+                // Reset video timeline to start 60s recording
+                currentTime = 0;
+                isPlaying = true;
+                playIcon.className = 'fa-solid fa-pause';
+                lastFrameTime = performance.now();
+                if (isMusicEnabled) startMusicEngine();
+
+                mediaRecorder.start(500); // chunk every 500ms
+
+                // Show UI Recording status
+                recordProgressContainer.classList.remove('hidden');
+                startRecordBtn.disabled = true;
+                startRecordBtn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i><span>جاري تصدير الفيديو...</span>';
+                showToast('بدأ تسجيل الشورت بالكامل (60 ثانية)...');
+
+                // Track recorder progress
+                const recInterval = setInterval(() => {
+                    const pct = (currentTime / TOTAL_DURATION) * 100;
+                    recProgressBar.style.width = `${pct}%`;
+                    recTimeText.textContent = `${Math.floor(currentTime)}s / 60s`;
+
+                    if (!isPlaying || currentTime >= TOTAL_DURATION) {
+                        clearInterval(recInterval);
+                    }
+                }, 200);
+
+            } catch (err) {
+                console.error(err);
+                showToast('المتصفح لا يدعم تسجيل الشاشة المباشر', false);
+            }
+        });
+
+        // Window Init
+        window.onload = function() {
+            resizeCanvas();
+            updateUIProgress();
+            renderFrame();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+<div style="position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(15,42,74,.92);color:#ffd166;text-align:center;font-family:system-ui,Tahoma,Arial,sans-serif;font-size:13px;padding:5px 8px;pointer-events:none" dir="rtl">إعداد تفاعلي: معلم الفيزياء محمد السيد عبدالله</div>
+</body>
+</html>
