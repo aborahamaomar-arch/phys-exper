@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدرس الأول: المتجهات وخصائصها - تفاعلي</title>
+  
+  <!-- Google Fonts: Cairo & Amiri for authentic textbook typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            amiri: ['Amiri', 'serif'],
+            cairo: ['Cairo', 'sans-serif'],
+            tajawal: ['Tajawal', 'sans-serif'],
+          },
+          colors: {
+            bookPurple: '#765679',
+            bookPurpleDark: '#563859',
+            bookPurpleLight: '#9b799e',
+            bookPurpleBg: '#ede5ed',
+            bookOlive: '#7c886b',
+            planeBlue: '#1e88e5',
+            planeGreen: '#388e3c',
+            planeRed: '#c62828',
+            planePurple: '#7b1fa2',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --grid-minor: rgba(180, 205, 225, 0.45);
+      --grid-major: rgba(135, 175, 205, 0.75);
+    }
+
+    body {
+      font-family: 'Cairo', 'Amiri', sans-serif;
+      background-color: #e5eaee;
+      margin: 0;
+      padding: 0;
+      color: #2c242e;
+    }
+
+    /* Millimeter Graph Paper Texture */
+    .graph-paper-bg {
+      background-color: #fbfcff;
+      background-image: 
+        linear-gradient(var(--grid-major) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+        linear-gradient(var(--grid-minor) 0.6px, transparent 0.6px),
+        linear-gradient(90deg, var(--grid-minor) 0.6px, transparent 0.6px);
+      background-size: 50px 50px, 50px 50px, 10px 10px, 10px 10px;
+      background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+    }
+
+    /* Textbook Corner Decorative Swirl */
+    .curved-banner-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 75px;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .curved-banner-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 140px;
+      height: 140px;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    /* Pulse & Flight Keyframes */
+    @keyframes floatPlane {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .plane-hover {
+      animation: floatPlane 2.5s ease-in-out infinite;
+    }
+
+    /* Custom Input Underline style similar to printed workbooks */
+    .dots-input {
+      border: none;
+      border-bottom: 2px dotted #765679;
+      background: transparent;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .dots-input:focus {
+      border-bottom: 2px solid #563859;
+      background-color: rgba(118, 86, 121, 0.07);
+    }
+  </style>
+</head>
+<body class="p-2 sm:p-6 lg:p-10 min-h-screen flex flex-col items-center justify-center">
+
+  <main class="relative w-full max-w-5xl bg-white shadow-2xl rounded-2xl overflow-hidden border border-slate-300">
+    
+    <!-- Top Textbook Curved Header Wave -->
+    <div class="curved-banner-top flex justify-end">
+      <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 1000 90" fill="none">
+        <path d="M1000 0H0C250 15 450 55 680 50C850 45 920 20 1000 0Z" fill="#9b799e" opacity="0.45"/>
+        <path d="M1000 0H200C450 15 620 65 790 60C900 55 950 25 1000 0Z" fill="#765679"/>
+        <path d="M1000 0H420C620 20 740 70 880 65C940 60 970 30 1000 0Z" fill="#563859"/>
+      </svg>
+    </div>
+
+    <!-- Inner Page with Grid Background -->
+    <div class="graph-paper-bg p-4 sm:p-8 md:p-12 relative z-0">
+      
+      <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-bookPurple/20 pb-4 mb-6">
+        <div>
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <span class="inline-block px-3 py-1 bg-bookPurple/10 text-bookPurple font-bold rounded-lg text-sm tracking-wider">[ 1 - 3 ]</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-amber-100 text-amber-900 border border-amber-300 font-bold rounded-lg text-xs sm:text-sm">
+              <span>👨‍🏫</span> إعداد معلم الفيزياء: <strong>أ. محمد السيد عبد الله</strong>
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-bookPurpleDark font-amiri tracking-tight">الدرس الأول: المُتَّجَهات</h1>
+        </div>
+        <div class="mt-3 sm:mt-0 flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border border-emerald-300">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-ping"></span>
+            محاكاة تفاعلية نشطة
+          </span>
+          <button id="toggleAudioBtn" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 rounded-lg border transition">
+            🔊 تأثيرات صوتية: <span id="soundStatus">مفعلة</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="mb-8 bg-white/90 backdrop-blur-sm p-4 sm:p-6 rounded-2xl border border-bookPurple/25 shadow-sm">
+        <div class="flex flex-col lg:flex-row gap-6 items-center">
+          
+          <!-- Kuwait Radar Map Simulation Box -->
+          <div class="w-full lg:w-5/12 flex flex-col items-center">
+            <div class="relative w-full max-w-[340px] aspect-square rounded-xl overflow-hidden border-2 border-bookPurple/30 bg-[#e3ebed] shadow-inner">
+              
+              <!-- Map Kuwait Graphic Representation (SVG) -->
+              <svg id="kuwaitMapSvg" viewBox="0 0 400 400" class="w-full h-full">
+                <defs>
+                  <linearGradient id="gSea" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#b6d8ec" />
+                    <stop offset="100%" stop-color="#8bc2e3" />
+                  </linearGradient>
+                  <filter id="shadow">
+                    <feDropShadow dx="1" dy="2" stdDeviation="2" flood-opacity="0.3"/>
+                  </filter>
+                </defs>
+
+                <!-- Arabian Gulf Background -->
+                <rect width="400" height="400" fill="url(#gSea)" />
+
+                <!-- Neighboring Land / Arabian Peninsula -->
+                <path d="M 0,0 L 400,0 L 400,60 C 370,70 340,90 320,130 C 300,160 305,210 270,240 C 230,270 200,280 180,310 C 150,350 110,400 0,400 Z" fill="#d9d9d3" stroke="#b0b0a8" stroke-width="1.5"/>
+
+                <!-- State of Kuwait Territory -->
+                <path id="kuwaitLand" d="M 60,110 Q 130,60 210,65 Q 260,70 280,105 C 290,120 285,145 260,150 C 240,155 220,165 210,185 C 205,200 230,210 245,215 C 248,225 240,245 235,270 C 215,310 185,340 170,360 L 95,330 C 70,260 55,180 60,110 Z" 
+                      fill="#ebe5cf" stroke="#948c77" stroke-width="2.5" filter="url(#shadow)"/>
+
+                <!-- Bubiyan Island -->
+                <path d="M 270,75 C 290,72 315,90 310,125 C 305,145 290,160 275,145 C 265,130 260,95 270,75 Z" 
+                      fill="#e6debe" stroke="#948c77" stroke-width="2" />
+                
+                <!-- Warbah Island -->
+                <ellipse cx="270" cy="62" rx="16" ry="7" fill="#dfd6b5" stroke="#948c77" stroke-width="1.5" />
+
+                <!-- City & Island Labels -->
+                <text x="180" y="215" font-size="11" font-weight="bold" fill="#5a4d41">مدينة الكويت</text>
+                <circle cx="215" cy="210" r="3" fill="#c62828" />
+
+                <text x="285" y="115" font-size="10" font-weight="bold" fill="#435235">جزيرة بوبيان</text>
+                
+                <!-- Radar Airport Marker -->
+                <g transform="translate(195, 245)">
+                  <circle cx="0" cy="0" r="7" fill="#765679" opacity="0.8"/>
+                  <circle cx="0" cy="0" r="14" fill="none" stroke="#765679" stroke-width="1.5" stroke-dasharray="3,3" />
+                  <text x="-35" y="18" font-size="9.5" font-weight="bold" fill="#4d3050">مطار الكويت الدولي</text>
+                </g>
+
+                <!-- FLIGHT KU117 (Purple vector - Freely draggable) -->
+                <g id="flight117-group">
+                  <line id="vecKU117" x1="195" y1="230" x2="195" y2="90" stroke="#7b1fa2" stroke-width="3.5" stroke-linecap="round"/>
+                  <polygon id="headKU117" points="195,80 189,95 201,95" fill="#7b1fa2" />
+                  
+                  <g id="plane117" transform="translate(195, 170)" class="cursor-grab active:cursor-grabbing">
+                    <path d="M0,-16 L4,-5 L15,2 L15,6 L4,4 L3,14 L8,18 L8,20 L0,18 L-8,20 L-8,18 L-3,14 L-4,4 L-15,6 L-15,2 L-4,-5 Z" 
+                          fill="#7b1fa2" stroke="#ffffff" stroke-width="1" filter="url(#shadow)"/>
+                    <text x="-48" y="5" font-size="12" font-weight="bold" fill="#4a148c">KU117</text>
+                  </g>
+                  <!-- Drag Handle for KU117 Tip -->
+                  <circle id="handleKU117" cx="195" cy="90" r="14" fill="#7b1fa2" opacity="0.3" class="hover:opacity-75 cursor-crosshair transition" />
+                </g>
+
+                <!-- FLIGHT KU118 (Green vector - Freely draggable) -->
+                <g id="flight118-group">
+                  <line id="vecKU118" x1="285" y1="170" x2="285" y2="100" stroke="#2e7d32" stroke-width="3.5" stroke-linecap="round"/>
+                  <polygon id="headKU118" points="285,92 279,105 291,105" fill="#2e7d32" />
+                  
+                  <g id="plane118" transform="translate(285, 140)" class="cursor-grab active:cursor-grabbing">
+                    <path d="M0,-14 L3.5,-4 L13,2 L13,5.5 L3.5,3.5 L2.5,12 L7,15.5 L7,17.5 L0,16 L-7,17.5 L-7,15.5 L-2.5,12 L-3.5,3.5 L-13,5.5 L-13,2 L-3.5,-4 Z" 
+                          fill="#2e7d32" stroke="#ffffff" stroke-width="1" filter="url(#shadow)"/>
+                    <text x="16" y="5" font-size="12" font-weight="bold" fill="#1b5e20">KU118</text>
+                  </g>
+                  <!-- Drag Handle for KU118 Tip -->
+                  <circle id="handleKU118" cx="285" cy="100" r="14" fill="#2e7d32" opacity="0.3" class="hover:opacity-75 cursor-crosshair transition" />
+                </g>
+              </svg>
+
+              <!-- Radar Simulation Controls Overlay -->
+              <div class="absolute bottom-2 inset-x-2 bg-white/90 backdrop-blur-sm p-2 rounded-lg border border-slate-300 flex items-center justify-between text-xs">
+                <button id="playRadarBtn" class="bg-bookPurple hover:bg-bookPurpleDark text-white px-2.5 py-1 rounded font-bold transition flex items-center gap-1">
+                  <span>▶</span> تشغيل الحركة
+                </button>
+                <button id="resetRadarBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded transition">
+                  إعادة ضبط
+                </button>
+                <span id="radarReadout" class="text-slate-700 font-semibold font-mono">KU117: 400 | KU118: 200</span>
+              </div>
+            </div>
+            <p class="text-slate-600 text-xs sm:text-sm font-bold mt-2 text-center">
+              (الشكل ٣) اسحب رأس أي سهم على الخريطة لتغيير مقدار واتجاه طيرانها بحرية ✈️
+            </p>
+          </div>
+
+          <!-- Description and Scientific Background -->
+          <div class="w-full lg:w-7/12 space-y-4 text-slate-800">
+            <div class="border-r-4 border-bookPurple pr-3">
+              <h2 class="text-xl sm:text-2xl font-bold text-bookPurpleDark">خصائص المتجهات</h2>
+              <p class="text-base sm:text-lg text-slate-700 font-amiri leading-relaxed mt-1">
+                من مطار الكويت الدولي وتحديدًا برج المراقبة تم رصد طائرتان:
+              </p>
+            </div>
+
+            <!-- Flight details cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-purple-50/80 p-3.5 rounded-xl border border-purple-200">
+                <div class="flex items-center gap-2 text-purple-900 font-bold mb-1">
+                  <span class="w-3 h-3 rounded-full bg-purple-700"></span>
+                  الرحلة <span class="font-mono text-lg">KU117</span>:
+                </div>
+                <p class="text-sm text-purple-950 font-amiri text-base">
+                  تتجه <strong class="text-purple-900">شمالاً</strong> بسرعة <strong class="text-purple-900">400 km/h</strong>، فوق مدينة الكويت.
+                </p>
+                <div class="mt-2 text-xs text-purple-750 font-mono bg-white/70 p-1 rounded">
+                  المتجه: الطول = 2 cm (بمقياس 1cm = 200km/h)
+                </div>
+              </div>
+
+              <div class="bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200">
+                <div class="flex items-center gap-2 text-emerald-900 font-bold mb-1">
+                  <span class="w-3 h-3 rounded-full bg-emerald-700"></span>
+                  الرحلة <span class="font-mono text-lg">KU118</span>:
+                </div>
+                <p class="text-sm text-emerald-950 font-amiri text-base">
+                  تتجه <strong class="text-emerald-900">شمالاً</strong> بسرعة <strong class="text-emerald-900">200 km/h</strong>، فوق جزيرة بوبيان.
+                </p>
+                <div class="mt-2 text-xs text-emerald-750 font-mono bg-white/70 p-1 rounded">
+                  المتجه: الطول = 1 cm (بمقياس 1cm = 200km/h)
+                </div>
+              </div>
+            </div>
+
+            <p class="text-slate-700 leading-relaxed font-amiri text-base sm:text-lg">
+              في الفيزياء يمكن تمثيل السرعات المتجهة للطائرتين بيانيًا، من أجل دراستها وفق خصائص المتجهات ووصفها بشكل دقيق.
+            </p>
+
+            <div class="bg-amber-50 border-r-4 border-amber-500 p-3 rounded-l-lg flex items-center gap-3">
+              <span class="text-2xl">💡</span>
+              <div>
+                <h4 class="text-amber-900 font-bold text-sm sm:text-base">خاصية التساوي للمتجهات: متى تتساوى المتجهات؟</h4>
+                <p class="text-amber-800 text-xs sm:text-sm">لكي يتساوى متجهان، يجب أن يتحقق شرطان معًا: <strong>نفس المقدار</strong> وَ <strong>نفس الاتجاه</strong>.</p>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <section class="relative rounded-2xl border-2 border-bookPurple/40 bg-white/95 p-5 sm:p-7 shadow-md mb-8">
+        <!-- Top Badge -->
+        <div class="absolute -top-4 right-6 bg-bookOlive text-white font-bold px-4 py-1.5 rounded-lg shadow-sm text-sm sm:text-base flex items-center gap-2">
+          <span>🎯</span> اكتشف بنفسك (٤)..
+        </div>
+
+        <p class="mt-2 text-slate-800 text-base sm:text-lg font-amiri leading-relaxed">
+          لديك عدة متجهات لسرعات متجهة مختلفة لمجموعة من الطائرات في المجال الجوي، تم تمثيلها بمقياس رسم 
+          <span class="inline-block px-2 py-0.5 bg-slate-100 font-mono text-bookPurpleDark font-bold rounded border border-slate-300 mx-1">200 km/h : 1 cm</span>، 
+          مثل متجهات السرعة حسابيًا في الجدول، ثم أجب عن الأسئلة:
+        </p>
+
+        <!-- Vectors Flight Simulation Canvas Area -->
+        <div class="mt-6 mb-4 flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-700">🎮 تحكم بالمتجهات (سحب حر ومباشر للطائرة ورأس السهم 360°):</span>
+            <span id="equalityLiveBadge" class="hidden text-xs bg-amber-500 text-white font-bold px-2.5 py-1 rounded-full animate-bounce">
+              ⚡ تم رصد متجهات متساوية!
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="animateVectorsBtn" class="bg-bookPurple hover:bg-bookPurpleDark text-white px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>✈️</span> إطلاق حركة الطائرات وفق المقادير والاتجاهات الحرة
+            </button>
+            <button id="resetVectorsBtn" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition">
+              إعادة إلى الأصل
+            </button>
+            <button id="resetToBookBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition">
+              📖 استعادة قيم الكتاب
+            </button>
+          </div>
+        </div>
+
+        <!-- Four Coordinate Plane Vector Diagrams without sliders (Direct Free Drag) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+          
+          <!-- Vector 1 (Blue) -->
+          <div class="flex flex-col items-center bg-slate-50/90 p-3 rounded-xl border-2 border-blue-200 relative group hover:shadow-md transition">
+            <div class="w-full flex justify-between items-center mb-1">
+              <span class="text-sm font-extrabold text-blue-800">الطائرة الأولى (v⃗₁)</span>
+              <span id="badgeV1" class="text-xs font-mono font-bold text-blue-900 bg-blue-100 px-2 py-0.5 rounded border border-blue-200">60° | 400 km/h</span>
+            </div>
+            
+            <div class="w-48 h-48 relative select-none">
+              <svg id="svgV1" viewBox="0 0 200 200" class="w-full h-full overflow-visible cursor-crosshair">
+                <defs>
+                  <pattern id="gridMini" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(200,215,225,0.7)" stroke-width="0.8"/>
+                  </pattern>
+                </defs>
+                <rect x="10" y="10" width="180" height="180" fill="url(#gridMini)" opacity="0.6"/>
+
+                <!-- Axes: origin at (90, 130) -->
+                <line x1="20" y1="130" x2="175" y2="130" stroke="#334155" stroke-width="2" />
+                <polygon points="178,130 170,126 170,134" fill="#334155" />
+                <polygon points="15,130 23,126 23,134" fill="#334155" />
+                <text x="180" y="134" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">x</text>
+
+                <line x1="90" y1="180" x2="90" y2="35" stroke="#334155" stroke-width="2" />
+                <polygon points="90,30 86,38 94,38" fill="#334155" />
+                <polygon points="90,185 86,177 94,177" fill="#334155" />
+                <text x="76" y="40" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">y</text>
+
+                <!-- Dynamic Angle Arc & Text -->
+                <path id="arcV1" d="" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+                <text id="arcTxtV1" x="123" y="118" font-size="11" font-weight="bold" fill="#b45309">60°</text>
+
+                <!-- Vector v1 Line and Arrow Head -->
+                <line id="vecLine1" x1="90" y1="130" x2="127.5" y2="65" stroke="#1e88e5" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon id="vecHead1" points="132,58 121,66 131,74" fill="#1e88e5" />
+
+                <!-- Flying Plane 1 -->
+                <g id="planeObj1" transform="translate(127.5, 65) rotate(30)" class="cursor-grab active:cursor-grabbing">
+                  <path d="M0,-14 L3,-4 L12,2 L12,5 L3,3 L2,10 L6,13 L6,15 L0,14 L-6,15 L-6,13 L-2,10 L-3,3 L-12,5 L-12,2 L-3,-4 Z" 
+                        fill="#1e88e5" stroke="#ffffff" stroke-width="0.8"/>
+                </g>
+
+                <!-- Interactive Drag Handle Target -->
+                <circle id="handleV1" cx="127.5" cy="65" r="16" fill="#1e88e5" opacity="0.3" class="hover:opacity-75 cursor-grab active:cursor-grabbing transition" />
+
+                <!-- Label -->
+                <text id="lblV1" x="135" y="55" font-size="14" font-weight="bold" fill="#1565c0">v⃗₁</text>
+              </svg>
+            </div>
+
+            <!-- Free Live Readout Card (Replaced Sliders) -->
+            <div class="w-full mt-3 p-2 rounded-lg bg-white border border-blue-100 flex flex-col gap-1 text-xs">
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>المقدار:</span>
+                <span id="valMagV1" class="font-mono font-bold text-blue-700">400 km/h (2cm)</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>الاتجاه:</span>
+                <span id="valAngV1" class="font-mono font-bold text-amber-700">60°</span>
+              </div>
+              <div class="text-[10px] text-center text-blue-500 font-bold mt-1 bg-blue-50/70 py-0.5 rounded">
+                👆 المس واسحب الطائرة بحرية
+              </div>
+            </div>
+          </div>
+
+          <!-- Vector 2 (Green) -->
+          <div class="flex flex-col items-center bg-slate-50/90 p-3 rounded-xl border-2 border-emerald-200 relative group hover:shadow-md transition">
+            <div class="w-full flex justify-between items-center mb-1">
+              <span class="text-sm font-extrabold text-emerald-800">الطائرة الثانية (v⃗₂)</span>
+              <span id="badgeV2" class="text-xs font-mono font-bold text-emerald-900 bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200">90° | 200 km/h</span>
+            </div>
+
+            <div class="w-48 h-48 relative select-none">
+              <svg id="svgV2" viewBox="0 0 200 200" class="w-full h-full overflow-visible cursor-crosshair">
+                <rect x="10" y="10" width="180" height="180" fill="url(#gridMini)" opacity="0.6"/>
+
+                <!-- Axes: origin at (90, 130) -->
+                <line x1="20" y1="130" x2="175" y2="130" stroke="#334155" stroke-width="2" />
+                <polygon points="178,130 170,126 170,134" fill="#334155" />
+                <polygon points="15,130 23,126 23,134" fill="#334155" />
+                <text x="180" y="134" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">x</text>
+
+                <line x1="90" y1="180" x2="90" y2="35" stroke="#334155" stroke-width="2" />
+                <polygon points="90,30 86,38 94,38" fill="#334155" />
+                <polygon points="90,185 86,177 94,177" fill="#334155" />
+                <text x="76" y="40" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">y</text>
+
+                <path id="arcV2" d="" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+                <text id="arcTxtV2" x="105" y="118" font-size="11" font-weight="bold" fill="#b45309">90°</text>
+
+                <line id="vecLine2" x1="90" y1="130" x2="90" y2="92" stroke="#2e7d32" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon id="vecHead2" points="90,85 85,95 95,95" fill="#2e7d32" />
+
+                <g id="planeObj2" transform="translate(90, 92)" class="cursor-grab active:cursor-grabbing">
+                  <path d="M0,-14 L3.5,-4 L13,2 L13,5.5 L3.5,3.5 L2.5,12 L7,15.5 L7,17.5 L0,16 L-7,17.5 L-7,15.5 L-2.5,12 L-3.5,3.5 L-13,5.5 L-13,2 L-3.5,-4 Z" 
+                        fill="#2e7d32" stroke="#ffffff" stroke-width="0.8"/>
+                </g>
+
+                <circle id="handleV2" cx="90" cy="92" r="16" fill="#2e7d32" opacity="0.3" class="hover:opacity-75 cursor-grab active:cursor-grabbing transition" />
+                <text id="lblV2" x="100" y="80" font-size="14" font-weight="bold" fill="#1b5e20">v⃗₂</text>
+              </svg>
+            </div>
+
+            <!-- Free Live Readout Card -->
+            <div class="w-full mt-3 p-2 rounded-lg bg-white border border-emerald-100 flex flex-col gap-1 text-xs">
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>المقدار:</span>
+                <span id="valMagV2" class="font-mono font-bold text-emerald-700">200 km/h (1cm)</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>الاتجاه:</span>
+                <span id="valAngV2" class="font-mono font-bold text-amber-700">90°</span>
+              </div>
+              <div class="text-[10px] text-center text-emerald-600 font-bold mt-1 bg-emerald-50/70 py-0.5 rounded">
+                👆 المس واسحب الطائرة بحرية
+              </div>
+            </div>
+          </div>
+
+          <!-- Vector 3 (Rose/Red) -->
+          <div class="flex flex-col items-center bg-slate-50/90 p-3 rounded-xl border-2 border-rose-200 relative group hover:shadow-md transition">
+            <div class="w-full flex justify-between items-center mb-1">
+              <span class="text-sm font-extrabold text-rose-800">الطائرة الثالثة (v⃗₃)</span>
+              <span id="badgeV3" class="text-xs font-mono font-bold text-rose-900 bg-rose-100 px-2 py-0.5 rounded border border-rose-200">60° (مع x) | 400 km/h</span>
+            </div>
+
+            <div class="w-48 h-48 relative select-none">
+              <svg id="svgV3" viewBox="0 0 200 200" class="w-full h-full overflow-visible cursor-crosshair">
+                <rect x="10" y="10" width="180" height="180" fill="url(#gridMini)" opacity="0.6"/>
+
+                <!-- Axes: origin at (90, 130) -->
+                <line x1="20" y1="130" x2="175" y2="130" stroke="#334155" stroke-width="2" />
+                <polygon points="178,130 170,126 170,134" fill="#334155" />
+                <polygon points="15,130 23,126 23,134" fill="#334155" />
+                <text x="180" y="134" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">x</text>
+
+                <line x1="90" y1="180" x2="90" y2="35" stroke="#334155" stroke-width="2" />
+                <polygon points="90,30 86,38 94,38" fill="#334155" />
+                <polygon points="90,185 86,177 94,177" fill="#334155" />
+                <text x="76" y="40" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">y</text>
+
+                <path id="arcV3" d="" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+                <text id="arcTxtV3" x="96" y="75" font-size="11" font-weight="bold" fill="#b45309">30° مع y</text>
+
+                <line id="vecLine3" x1="90" y1="130" x2="127.5" y2="65" stroke="#b71c1c" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon id="vecHead3" points="132,58 121,66 131,74" fill="#b71c1c" />
+
+                <g id="planeObj3" transform="translate(127.5, 65) rotate(30)" class="cursor-grab active:cursor-grabbing">
+                  <path d="M0,-14 L3,-4 L12,2 L12,5 L3,3 L2,10 L6,13 L6,15 L0,14 L-6,15 L-6,13 L-2,10 L-3,3 L-12,5 L-12,2 L-3,-4 Z" 
+                        fill="#b71c1c" stroke="#ffffff" stroke-width="0.8"/>
+                </g>
+
+                <circle id="handleV3" cx="127.5" cy="65" r="16" fill="#b71c1c" opacity="0.3" class="hover:opacity-75 cursor-grab active:cursor-grabbing transition" />
+                <text id="lblV3" x="135" y="55" font-size="14" font-weight="bold" fill="#b71c1c">v⃗₃</text>
+              </svg>
+            </div>
+
+            <!-- Free Live Readout Card -->
+            <div class="w-full mt-3 p-2 rounded-lg bg-white border border-rose-100 flex flex-col gap-1 text-xs">
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>المقدار:</span>
+                <span id="valMagV3" class="font-mono font-bold text-rose-700">400 km/h (2cm)</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>الاتجاه:</span>
+                <span id="valAngV3" class="font-mono font-bold text-amber-700">60° (30° مع y)</span>
+              </div>
+              <div class="text-[10px] text-center text-rose-600 font-bold mt-1 bg-rose-50/70 py-0.5 rounded">
+                👆 المس واسحب الطائرة بحرية
+              </div>
+            </div>
+          </div>
+
+          <!-- Vector 4 (Purple) -->
+          <div class="flex flex-col items-center bg-slate-50/90 p-3 rounded-xl border-2 border-purple-200 relative group hover:shadow-md transition">
+            <div class="w-full flex justify-between items-center mb-1">
+              <span class="text-sm font-extrabold text-purple-800">الطائرة الرابعة (v⃗₄)</span>
+              <span id="badgeV4" class="text-xs font-mono font-bold text-purple-900 bg-purple-100 px-2 py-0.5 rounded border border-purple-200">90° | 400 km/h</span>
+            </div>
+
+            <div class="w-48 h-48 relative select-none">
+              <svg id="svgV4" viewBox="0 0 200 200" class="w-full h-full overflow-visible cursor-crosshair">
+                <rect x="10" y="10" width="180" height="180" fill="url(#gridMini)" opacity="0.6"/>
+
+                <!-- Axes: origin at (90, 130) -->
+                <line x1="20" y1="130" x2="175" y2="130" stroke="#334155" stroke-width="2" />
+                <polygon points="178,130 170,126 170,134" fill="#334155" />
+                <polygon points="15,130 23,126 23,134" fill="#334155" />
+                <text x="180" y="134" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">x</text>
+
+                <line x1="90" y1="180" x2="90" y2="35" stroke="#334155" stroke-width="2" />
+                <polygon points="90,30 86,38 94,38" fill="#334155" />
+                <polygon points="90,185 86,177 94,177" fill="#334155" />
+                <text x="76" y="40" font-size="13" font-style="italic" font-weight="bold" fill="#1e293b">y</text>
+
+                <path id="arcV4" d="" fill="none" stroke="#f59e0b" stroke-width="2.5" />
+                <text id="arcTxtV4" x="102" y="118" font-size="11" font-weight="bold" fill="#b45309">90°</text>
+
+                <line id="vecLine4" x1="90" y1="130" x2="90" y2="55" stroke="#7b1fa2" stroke-width="3.5" stroke-linecap="round"/>
+                <polygon id="vecHead4" points="90,48 85,58 95,58" fill="#7b1fa2" />
+
+                <g id="planeObj4" transform="translate(90, 55)" class="cursor-grab active:cursor-grabbing">
+                  <path d="M0,-14 L3,-4 L12,2 L12,5 L3,3 L2,10 L6,13 L6,15 L0,14 L-6,15 L-6,13 L-2,10 L-3,3 L-12,5 L-12,2 L-3,-4 Z" 
+                        fill="#7b1fa2" stroke="#ffffff" stroke-width="0.8"/>
+                </g>
+
+                <circle id="handleV4" cx="90" cy="55" r="16" fill="#7b1fa2" opacity="0.3" class="hover:opacity-75 cursor-grab active:cursor-grabbing transition" />
+                <text id="lblV4" x="100" y="48" font-size="14" font-weight="bold" fill="#4a148c">v⃗₄</text>
+              </svg>
+            </div>
+
+            <!-- Free Live Readout Card -->
+            <div class="w-full mt-3 p-2 rounded-lg bg-white border border-purple-100 flex flex-col gap-1 text-xs">
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>المقدار:</span>
+                <span id="valMagV4" class="font-mono font-bold text-purple-700">400 km/h (2cm)</span>
+              </div>
+              <div class="flex justify-between items-center text-slate-600 font-semibold">
+                <span>الاتجاه:</span>
+                <span id="valAngV4" class="font-mono font-bold text-amber-700">90°</span>
+              </div>
+              <div class="text-[10px] text-center text-purple-600 font-bold mt-1 bg-purple-50/70 py-0.5 rounded">
+                👆 المس واسحب الطائرة بحرية
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mt-8 pt-4 border-t border-slate-200">
+          
+          <!-- Workbook Questions (Left/Middle area in RTL) -->
+          <div class="lg:col-span-7 space-y-6">
+            
+            <div class="bg-purple-50/50 p-4 rounded-xl border border-bookPurple/20 space-y-5">
+              
+              <!-- Question 1 -->
+              <div>
+                <label class="block text-slate-800 font-bold text-base sm:text-lg mb-1.5 flex items-center justify-between">
+                  <span>١. أي من المتجهات الأربعة متساوية في المقدار؟</span>
+                  <span id="feedbackQ1" class="text-xs font-bold px-2 py-0.5 rounded hidden"></span>
+                </label>
+                <div class="flex flex-wrap gap-3 items-center">
+                  <div class="flex items-center gap-2">
+                    <input type="text" id="ansQ1" placeholder="اكتب أسماء المتجهات مثلاً: v1, v3, v4" 
+                           class="dots-input w-full sm:w-80 px-2 py-1.5 text-slate-800 font-bold text-base">
+                  </div>
+                  <button onclick="checkQ1()" class="text-xs bg-bookPurple hover:bg-bookPurpleDark text-white px-3 py-1.5 rounded-md font-bold transition">
+                    تحقق
+                  </button>
+                  <button onclick="revealHint(1)" class="text-xs text-slate-600 hover:text-bookPurple underline">
+                    مساعدة؟
+                  </button>
+                </div>
+                <p id="hint1" class="text-xs text-slate-600 mt-1.5 hidden bg-white p-2 rounded border border-slate-200">
+                  💡 تلميح: مقياس الرسم 1cm يعادل 200km/h. لاحظ أطوال الأسهم: المتجهات التي طولها 2cm تمثل مقدار 400km/h!
+                </p>
+              </div>
+
+              <!-- Question 2 -->
+              <div>
+                <label class="block text-slate-800 font-bold text-base sm:text-lg mb-1.5 flex items-center justify-between">
+                  <span>٢. أي من المتجهات الأربعة لها نفس الاتجاه؟</span>
+                  <span id="feedbackQ2" class="text-xs font-bold px-2 py-0.5 rounded hidden"></span>
+                </label>
+                <div class="flex flex-wrap gap-3 items-center">
+                  <input type="text" id="ansQ2" placeholder="اكتب المتجهين مثل: v2 و v4 أو v1 و v3" 
+                         class="dots-input w-full sm:w-80 px-2 py-1.5 text-slate-800 font-bold text-base">
+                  <button onclick="checkQ2()" class="text-xs bg-bookPurple hover:bg-bookPurpleDark text-white px-3 py-1.5 rounded-md font-bold transition">
+                    تحقق
+                  </button>
+                  <button onclick="revealHint(2)" class="text-xs text-slate-600 hover:text-bookPurple underline">
+                    مساعدة؟
+                  </button>
+                </div>
+                <p id="hint2" class="text-xs text-slate-600 mt-1.5 hidden bg-white p-2 rounded border border-slate-200">
+                  💡 تلميح: المتجهان $\vec{v}_2$ و $\vec{v}_4$ يصنعان نفس الزاوية 90° نحو الشمال. كذلك لاحظ أن زاوية $\vec{v}_3$ (30° مع المحور y) تعني 60° مع المحور x وهو نفس اتجاه $\vec{v}_1$!
+                </p>
+              </div>
+
+              <!-- Question 3 -->
+              <div>
+                <label class="block text-slate-800 font-bold text-base sm:text-lg mb-1.5 flex items-center justify-between">
+                  <span>٣. أي من المتجهات يحقق خاصية التساوي؟</span>
+                  <span id="feedbackQ3" class="text-xs font-bold px-2 py-0.5 rounded hidden"></span>
+                </label>
+                <div class="flex flex-wrap gap-3 items-center">
+                  <input type="text" id="ansQ3" placeholder="المتجهان المتساويان مقداراً واتجاهاً..." 
+                         class="dots-input w-full sm:w-80 px-2 py-1.5 text-slate-800 font-bold text-base">
+                  <button onclick="checkQ3()" class="text-xs bg-bookPurple hover:bg-bookPurpleDark text-white px-3 py-1.5 rounded-md font-bold transition">
+                    تحقق
+                  </button>
+                  <button onclick="revealHint(3)" class="text-xs text-slate-600 hover:text-bookPurple underline">
+                    مساعدة؟
+                  </button>
+                </div>
+                <p id="hint3" class="text-xs text-slate-600 mt-1.5 hidden bg-white p-2 rounded border border-slate-200">
+                  💡 تلميح: لكي يتساوى المتجهان يجب أن يتساويا في المقدار (400km/h) وفي الاتجاه (60°). قارن بين $\vec{v}_1$ و $\vec{v}_3$ بدقة!
+                </p>
+              </div>
+
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="fillCorrectAnswers()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 rounded-lg transition shadow-sm">
+                ✍️ تعبئة الإجابات النموذجية تلقائياً
+              </button>
+              <button onclick="resetAllFields()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold px-3 py-2 rounded-lg transition">
+                إعادة مسح الحقول
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Printable Style Table: تمثيل المتجه حسابيًا -->
+          <div class="lg:col-span-5">
+            <div class="border-2 border-bookPurple/50 rounded-xl overflow-hidden shadow-sm bg-white">
+              <table class="w-full text-center border-collapse">
+                <thead>
+                  <tr class="bg-bookPurple/20 border-b-2 border-bookPurple/50">
+                    <th colspan="3" class="py-2.5 px-3 text-base sm:text-lg font-extrabold text-bookPurpleDark font-amiri">
+                      تمثيل المتجه حسابيًا
+                    </th>
+                  </tr>
+                  <tr class="bg-slate-100/90 text-xs sm:text-sm font-bold text-slate-700 border-b border-bookPurple/30">
+                    <th class="py-2 px-2 border-l border-bookPurple/20 w-16">المتجه</th>
+                    <th class="py-2 px-3 border-l border-bookPurple/20">المقدار (km/h)</th>
+                    <th class="py-2 px-3">الاتجاه (الزاوية)</th>
+                  </tr>
+                </thead>
+                <tbody class="text-sm font-mono divide-y divide-bookPurple/20">
+                  <tr class="hover:bg-blue-50/50 transition">
+                    <td class="py-2 px-2 font-bold text-blue-700 border-l border-bookPurple/20 font-sans">v⃗₁</td>
+                    <td class="py-1.5 px-2 border-l border-bookPurple/20">
+                      <input id="tbl_v1_mag" type="text" placeholder="400" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-blue-900">
+                    </td>
+                    <td class="py-1.5 px-2">
+                      <input id="tbl_v1_dir" type="text" placeholder="60°" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-blue-900">
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-emerald-50/50 transition">
+                    <td class="py-2 px-2 font-bold text-emerald-700 border-l border-bookPurple/20 font-sans">v⃗₂</td>
+                    <td class="py-1.5 px-2 border-l border-bookPurple/20">
+                      <input id="tbl_v2_mag" type="text" placeholder="200" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-emerald-900">
+                    </td>
+                    <td class="py-1.5 px-2">
+                      <input id="tbl_v2_dir" type="text" placeholder="90° (شمالاً)" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-emerald-900">
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-rose-50/50 transition">
+                    <td class="py-2 px-2 font-bold text-rose-700 border-l border-bookPurple/20 font-sans">v⃗₃</td>
+                    <td class="py-1.5 px-2 border-l border-bookPurple/20">
+                      <input id="tbl_v3_mag" type="text" placeholder="400" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-rose-900">
+                    </td>
+                    <td class="py-1.5 px-2">
+                      <input id="tbl_v3_dir" type="text" placeholder="60° (أو 30° مع y)" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-rose-900">
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-purple-50/50 transition">
+                    <td class="py-2 px-2 font-bold text-purple-700 border-l border-bookPurple/20 font-sans">v⃗₄</td>
+                    <td class="py-1.5 px-2 border-l border-bookPurple/20">
+                      <input id="tbl_v4_mag" type="text" placeholder="400" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-purple-900">
+                    </td>
+                    <td class="py-1.5 px-2">
+                      <input id="tbl_v4_dir" type="text" placeholder="90° (شمالاً)" class="w-full text-center p-1 rounded bg-transparent focus:bg-white border-0 outline-none font-bold text-purple-900">
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Summary Table Button -->
+            <button onclick="validateTable()" class="mt-2.5 w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2 rounded-lg transition shadow">
+              ✓ التحقق من قيم الجدول
+            </button>
+            <p id="tableFeedback" class="text-xs text-center mt-1.5 font-bold"></p>
+          </div>
+
+        </div>
+
+      </section>
+
+      <footer class="mt-6">
+        <div class="bg-amber-100/90 border border-amber-300 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 shadow-sm">
+          
+          <!-- Warning Triangle Graphic matching textbook -->
+          <div class="flex-shrink-0">
+            <div class="w-14 h-14 bg-amber-400 rounded-2xl flex items-center justify-center text-black font-extrabold text-3xl shadow-inner border-2 border-amber-500 transform hover:scale-105 transition">
+              !
+            </div>
+          </div>
+
+          <!-- Highlight Text -->
+          <div class="text-center sm:text-right flex-1">
+            <h3 class="text-xl sm:text-2xl font-black text-amber-950 font-amiri tracking-tight">
+              تتساوى المتجهات عندما تكون متساوية في المقدار ولها نفس الاتجاه.
+            </h3>
+            <p class="text-sm text-amber-900 font-semibold mt-0.5">
+              (إذا اختل أحد الشرطين: المقدار أو الاتجاه، فإن المتجهين لا يعتبران متساويين إطلاقاً)
+            </p>
+          </div>
+
+          <!-- Interactive Vector Equality Comparator Modal Trigger -->
+          <button onclick="openComparator()" class="flex-shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow transition">
+            🔬 مختبر مقارنة أي متجهين
+          </button>
+        </div>
+
+        <!-- Textbook Page Footer with Number 78 & decorative corner -->
+        <div class="relative mt-8 pt-4 flex flex-col sm:flex-row justify-between items-center gap-2 text-slate-500 font-bold text-sm">
+          <div class="flex items-center gap-2">
+            <span>وزارة التربية - الفيزياء - الصف العاشر</span>
+            <span class="text-slate-300 hidden sm:inline">|</span>
+            <span class="text-bookPurpleDark font-bold text-xs sm:text-sm bg-bookPurple/10 px-2.5 py-1 rounded-md">إعداد: أ. محمد السيد عبد الله</span>
+          </div>
+          
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">الصفحة</span>
+            <span class="text-2xl font-black text-bookPurpleDark font-mono bg-bookPurple/10 px-3 py-1 rounded-xl border border-bookPurple/20">78</span>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+
+    <!-- Bottom Left Textbook Triangular Graphic -->
+    <div class="curved-banner-bottom">
+      <svg class="w-full h-full" viewBox="0 0 100 100" fill="none">
+        <path d="M0 100 L100 100 L0 0 Z" fill="#9b799e" opacity="0.4" />
+        <path d="M0 100 L80 100 L0 20 Z" fill="#765679" opacity="0.8" />
+        <path d="M0 100 L55 100 L0 45 Z" fill="#563859" />
+      </svg>
+    </div>
+
+  </main>
+
+  <div id="comparatorModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-3 hidden">
+    <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl p-6 border border-slate-300 relative">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-200">
+        <h3 class="text-lg font-bold text-bookPurpleDark">🔬 مختبر فحص تساوي المتجهات</h3>
+        <button onclick="closeComparator()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">✕</button>
+      </div>
+
+      <p class="text-sm text-slate-600 my-3">
+        اختر متجهين للمقارنة بينهما، وسيقوم النظام الفيزيائي بالتحقق من شرطي التساوي:
+      </p>
+
+      <div class="grid grid-cols-2 gap-4 my-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">المتجه الأول:</label>
+          <select id="compA" class="w-full p-2 border rounded-lg font-bold text-slate-800 bg-slate-50">
+            <option value="v1">v⃗₁ (400 km/h, 60°)</option>
+            <option value="v2">v⃗₂ (200 km/h, 90°)</option>
+            <option value="v3">v⃗₃ (400 km/h, 60°)</option>
+            <option value="v4">v⃗₄ (400 km/h, 90°)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">المتجه الثاني:</label>
+          <select id="compB" class="w-full p-2 border rounded-lg font-bold text-slate-800 bg-slate-50">
+            <option value="v3" selected>v⃗₃ (400 km/h, 60°)</option>
+            <option value="v1">v⃗₁ (400 km/h, 60°)</option>
+            <option value="v2">v⃗₂ (200 km/h, 90°)</option>
+            <option value="v4">v⃗₄ (400 km/h, 90°)</option>
+          </select>
+        </div>
+      </div>
+
+      <button onclick="performComparison()" class="w-full bg-bookPurple hover:bg-bookPurpleDark text-white font-bold py-2 rounded-xl transition">
+        فحص التساوي
+      </button>
+
+      <div id="compResult" class="mt-4 p-3 rounded-xl bg-slate-100 text-sm font-bold text-slate-800 hidden">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State management
+    let audioEnabled = true;
+    let isRadarPlaying = false;
+    let radarAnimId = null;
+    let isVectorsFlying = false;
+    let vectorsAnimId = null;
+
+    // Web Audio synthesizer for physics clicks/alerts (no external mp3 files)
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq = 440, type = 'sine', duration = 0.15) {
+      if (!audioEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {
+        // Safe fallback
+      }
+    }
+
+    // Toggle Audio
+    document.getElementById('toggleAudioBtn').addEventListener('click', () => {
+      audioEnabled = !audioEnabled;
+      const status = document.getElementById('soundStatus');
+      status.textContent = audioEnabled ? 'مفعلة' : 'معطلة';
+      status.parentElement.classList.toggle('text-slate-400', !audioEnabled);
+      if (audioEnabled) playTone(587, 'triangle', 0.1);
+    });
+
+    // DOM Element References
+    const animVectorsBtn = document.getElementById('animateVectorsBtn');
+    const resetVectorsBtn = document.getElementById('resetVectorsBtn');
+    const resetToBookBtn = document.getElementById('resetToBookBtn');
+    const equalityLiveBadge = document.getElementById('equalityLiveBadge');
+    const playRadarBtn = document.getElementById('playRadarBtn');
+    const resetRadarBtn = document.getElementById('resetRadarBtn');
+    const radarReadout = document.getElementById('radarReadout');
+
+    // Vector System Constants (Origin is at (90, 130) inside each 200x200 SVG)
+    const ORIGIN_X = 90;
+    const ORIGIN_Y = 130;
+    const PX_PER_KMH = 65 / 400; // 400 km/h corresponds to ~65px (2cm representation)
+
+    // State of the 4 vectors
+    const vectorStates = {
+      v1: { mag: 400, angle: 60, color: '#1e88e5', name: 'v⃗₁' },
+      v2: { mag: 200, angle: 90, color: '#2e7d32', name: 'v⃗₂' },
+      v3: { mag: 400, angle: 60, color: '#b71c1c', name: 'v⃗₃' },
+      v4: { mag: 400, angle: 90, color: '#7b1fa2', name: 'v⃗₄' }
+    };
+
+    // Radar Kuwait Map Simulation State
+    const radarStates = {
+      ku117: { originX: 195, originY: 230, mag: 400, angle: 90, scale: 140 / 400, color: '#7b1fa2' },
+      ku118: { originX: 285, originY: 170, mag: 200, angle: 90, scale: 70 / 200, color: '#2e7d32' }
+    };
+
+    function updateRadarDisplay(flightKey) {
+      const state = radarStates[flightKey];
+      const rad = (state.angle * Math.PI) / 180;
+      const len = state.mag * state.scale;
+      const endX = state.originX + len * Math.cos(rad);
+      const endY = state.originY - len * Math.sin(rad);
+
+      const line = document.getElementById(flightKey === 'ku117' ? 'vecKU117' : 'vecKU118');
+      const head = document.getElementById(flightKey === 'ku117' ? 'headKU117' : 'headKU118');
+      const plane = document.getElementById(flightKey === 'ku117' ? 'plane117' : 'plane118');
+      const handle = document.getElementById(flightKey === 'ku117' ? 'handleKU117' : 'handleKU118');
+
+      if (line) {
+        line.setAttribute('x2', endX);
+        line.setAttribute('y2', endY);
+      }
+
+      // Arrowhead position
+      const headSize = 10;
+      const hAngle = Math.PI - rad;
+      const tipX = endX;
+      const tipY = endY;
+      const p1x = tipX + headSize * Math.cos(rad - Math.PI / 6);
+      const p1y = tipY - headSize * Math.sin(rad - Math.PI / 6);
+      const p2x = tipX + headSize * Math.cos(rad + Math.PI / 6);
+      const p2y = tipY - headSize * Math.sin(rad + Math.PI / 6);
+      if (head) {
+        head.setAttribute('points', `${tipX},${tipY} ${p1x},${p1y} ${p2x},${p2y}`);
+      }
+
+      const rot = 90 - state.angle;
+      const midX = (state.originX + endX) / 2;
+      const midY = (state.originY + endY) / 2;
+      if (plane) {
+        plane.setAttribute('transform', `translate(${midX}, ${midY}) rotate(${rot})`);
+      }
+      if (handle) {
+        handle.setAttribute('cx', endX);
+        handle.setAttribute('cy', endY);
+      }
+
+      if (radarReadout) {
+        radarReadout.textContent = `KU117: ${radarStates.ku117.mag} km/h (${radarStates.ku117.angle}°) | KU118: ${radarStates.ku118.mag} km/h (${radarStates.ku118.angle}°)`;
+      }
+    }
+
+    // Setup draggable radar handles
+    ['ku117', 'ku118'].forEach(key => {
+      const handle = document.getElementById(key === 'ku117' ? 'handleKU117' : 'handleKU118');
+      const plane = document.getElementById(key === 'ku117' ? 'plane117' : 'plane118');
+      const svg = document.getElementById('kuwaitMapSvg');
+      let isDragging = false;
+
+      function onPointerDown(e) {
+        isDragging = true;
+        handle.setAttribute('opacity', '0.75');
+        playTone(550, 'sine', 0.05);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging) return;
+        const rect = svg.getBoundingClientRect();
+        const mouseX = ((e.clientX - rect.left) / rect.width) * 400;
+        const mouseY = ((e.clientY - rect.top) / rect.height) * 400;
+
+        const state = radarStates[key];
+        const dx = mouseX - state.originX;
+        const dy = state.originY - mouseY;
+
+        let angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+        if (angle < 0) angle += 360;
+
+        const distPx = Math.sqrt(dx * dx + dy * dy);
+        let mag = Math.round((distPx / state.scale) / 20) * 20;
+        mag = Math.max(100, Math.min(600, mag));
+
+        state.mag = mag;
+        state.angle = angle;
+        updateRadarDisplay(key);
+      }
+
+      function onPointerUp() {
+        if (isDragging) {
+          isDragging = false;
+          handle.setAttribute('opacity', '0.3');
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', onPointerUp);
+        }
+      }
+
+      if (handle) handle.addEventListener('pointerdown', onPointerDown);
+      if (plane) plane.addEventListener('pointerdown', onPointerDown);
+    });
+
+    // Radar flight animation
+    let tRadar = 0;
+    function stepRadar() {
+      tRadar += 0.012;
+      if (tRadar > 1) tRadar = 0;
+
+      ['ku117', 'ku118'].forEach(key => {
+        const state = radarStates[key];
+        const rad = (state.angle * Math.PI) / 180;
+        const len = state.mag * state.scale;
+        const endX = state.originX + len * Math.cos(rad);
+        const endY = state.originY - len * Math.sin(rad);
+
+        const curX = state.originX + (endX - state.originX) * tRadar;
+        const curY = state.originY + (endY - state.originY) * tRadar;
+        const plane = document.getElementById(key === 'ku117' ? 'plane117' : 'plane118');
+        const rot = 90 - state.angle;
+        if (plane) {
+          plane.setAttribute('transform', `translate(${curX}, ${curY}) rotate(${rot})`);
+        }
+      });
+
+      if (isRadarPlaying) {
+        radarAnimId = requestAnimationFrame(stepRadar);
+      }
+    }
+
+    if (playRadarBtn) {
+      playRadarBtn.addEventListener('click', () => {
+        isRadarPlaying = !isRadarPlaying;
+        if (isRadarPlaying) {
+          playRadarBtn.innerHTML = '<span>⏸</span> إيقاف الرادار';
+          playRadarBtn.classList.replace('bg-bookPurple', 'bg-amber-600');
+          playTone(600, 'sine', 0.15);
+          stepRadar();
+        } else {
+          playRadarBtn.innerHTML = '<span>▶</span> تشغيل الحركة';
+          playRadarBtn.classList.replace('bg-amber-600', 'bg-bookPurple');
+          cancelAnimationFrame(radarAnimId);
+        }
+      });
+    }
+
+    if (resetRadarBtn) {
+      resetRadarBtn.addEventListener('click', () => {
+        isRadarPlaying = false;
+        cancelAnimationFrame(radarAnimId);
+        if (playRadarBtn) {
+          playRadarBtn.innerHTML = '<span>▶</span> تشغيل الحركة';
+          playRadarBtn.classList.replace('bg-amber-600', 'bg-bookPurple');
+        }
+        radarStates.ku117 = { originX: 195, originY: 230, mag: 400, angle: 90, scale: 140 / 400, color: '#7b1fa2' };
+        radarStates.ku118 = { originX: 285, originY: 170, mag: 200, angle: 90, scale: 70 / 200, color: '#2e7d32' };
+        updateRadarDisplay('ku117');
+        updateRadarDisplay('ku118');
+        playTone(350, 'triangle', 0.1);
+      });
+    }
+
+    // Helper to calculate coordinate of vector end
+    function calcVectorEnd(mag, angleDeg) {
+      const rad = (angleDeg * Math.PI) / 180;
+      const len = mag * PX_PER_KMH;
+      return {
+        x: ORIGIN_X + len * Math.cos(rad),
+        y: ORIGIN_Y - len * Math.sin(rad)
+      };
+    }
+
+    // Render individual vector SVG, arrow, plane, angle arc, and readouts
+    function renderVector(key) {
+      const num = key.replace('v', '');
+      const state = vectorStates[key];
+      const end = calcVectorEnd(state.mag, state.angle);
+
+      const line = document.getElementById(`vecLine${num}`);
+      const head = document.getElementById(`vecHead${num}`);
+      const plane = document.getElementById(`planeObj${num}`);
+      const handle = document.getElementById(`handleV${num}`);
+      const lbl = document.getElementById(`lblV${num}`);
+      const arc = document.getElementById(`arcV${num}`);
+      const arcTxt = document.getElementById(`arcTxtV${num}`);
+      const badge = document.getElementById(`badgeV${num}`);
+      const valMag = document.getElementById(`valMagV${num}`);
+      const valAng = document.getElementById(`valAngV${num}`);
+
+      if (line) {
+        line.setAttribute('x2', end.x);
+        line.setAttribute('y2', end.y);
+      }
+
+      // Dynamic Arrowhead
+      const headLen = 11;
+      const rad = (state.angle * Math.PI) / 180;
+      const p1x = end.x - headLen * Math.cos(rad - Math.PI / 6);
+      const p1y = end.y + headLen * Math.sin(rad - Math.PI / 6);
+      const p2x = end.x - headLen * Math.cos(rad + Math.PI / 6);
+      const p2y = end.y + headLen * Math.sin(rad + Math.PI / 6);
+      if (head) {
+        head.setAttribute('points', `${end.x},${end.y} ${p1x},${p1y} ${p2x},${p2y}`);
+      }
+
+      // Plane orientation & position
+      const planeRot = 90 - state.angle;
+      if (plane) {
+        plane.setAttribute('transform', `translate(${end.x}, ${end.y}) rotate(${planeRot})`);
+      }
+
+      if (handle) {
+        handle.setAttribute('cx', end.x);
+        handle.setAttribute('cy', end.y);
+      }
+
+      if (lbl) {
+        lbl.setAttribute('x', end.x + 8);
+        lbl.setAttribute('y', end.y - 8);
+      }
+
+      // Dynamic Arc calculation
+      if (arc && arcTxt) {
+        const arcRadius = 26;
+        const startX = ORIGIN_X + arcRadius;
+        const startY = ORIGIN_Y;
+        const endRad = (state.angle * Math.PI) / 180;
+        const arcEndX = ORIGIN_X + arcRadius * Math.cos(endRad);
+        const arcEndY = ORIGIN_Y - arcRadius * Math.sin(endRad);
+        const largeArcFlag = state.angle > 180 ? 1 : 0;
+
+        if (state.angle > 0 && state.angle < 360) {
+          arc.setAttribute('d', `M ${startX} ${startY} A ${arcRadius} ${arcRadius} 0 ${largeArcFlag} 0 ${arcEndX} ${arcEndY}`);
+          arc.style.display = 'block';
+        } else {
+          arc.style.display = 'none';
+        }
+
+        const midAngle = (state.angle / 2) * (Math.PI / 180);
+        arcTxt.setAttribute('x', ORIGIN_X + (arcRadius + 14) * Math.cos(midAngle));
+        arcTxt.setAttribute('y', ORIGIN_Y - (arcRadius + 14) * Math.sin(midAngle) + 4);
+
+        if (num === '3' && state.angle === 60) {
+          arcTxt.textContent = '30° مع y';
+        } else {
+          arcTxt.textContent = `${state.angle}°`;
+        }
+      }
+
+      // Text readouts
+      const lengthCm = (state.mag / 200).toFixed(1).replace('.0', '');
+      if (badge) {
+        badge.textContent = `${state.angle}° | ${state.mag} km/h`;
+      }
+      if (valMag) {
+        valMag.textContent = `${state.mag} km/h (${lengthCm}cm)`;
+      }
+      if (valAng) {
+        valAng.textContent = num === '3' && state.angle === 60 ? '60° (30° مع y)' : `${state.angle}°`;
+      }
+
+      checkDynamicEquality();
+    }
+
+    // Check if any pairs are currently equal (live feedback)
+    function checkDynamicEquality() {
+      if (!equalityLiveBadge) return;
+      const keys = ['v1', 'v2', 'v3', 'v4'];
+      let equalPairs = [];
+      for (let i = 0; i < keys.length; i++) {
+        for (let j = i + 1; j < keys.length; j++) {
+          const a = vectorStates[keys[i]];
+          const b = vectorStates[keys[j]];
+          if (a.mag === b.mag && Math.abs(a.angle - b.angle) < 1.0) {
+            equalPairs.push(`${a.name} = ${b.name}`);
+          }
+        }
+      }
+
+      if (equalPairs.length > 0) {
+        equalityLiveBadge.classList.remove('hidden');
+        equalityLiveBadge.textContent = `⚡ تحقق شرط التساوي: (${equalPairs.join(' وَ ')}) مقداراً واتجاهاً!`;
+      } else {
+        equalityLiveBadge.classList.add('hidden');
+      }
+    }
+
+    // Setup direct free drag listeners on the 4 plane SVGs (360° free motion, no sliders)
+    ['1', '2', '3', '4'].forEach(num => {
+      const key = `v${num}`;
+      const svg = document.getElementById(`svgV${num}`);
+      const handle = document.getElementById(`handleV${num}`);
+      const plane = document.getElementById(`planeObj${num}`);
+      let isDragging = false;
+
+      function onPointerDown(e) {
+        isDragging = true;
+        if (handle) handle.setAttribute('opacity', '0.75');
+        playTone(550, 'sine', 0.05);
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+      }
+
+      function onPointerMove(e) {
+        if (!isDragging || !svg) return;
+        const rect = svg.getBoundingClientRect();
+        const mouseX = ((e.clientX - rect.left) / rect.width) * 200;
+        const mouseY = ((e.clientY - rect.top) / rect.height) * 200;
+
+        const dx = mouseX - ORIGIN_X;
+        const dy = ORIGIN_Y - mouseY;
+
+        let angle = Math.round((Math.atan2(dy, dx) * 180) / Math.PI);
+        if (angle < 0) angle += 360;
+
+        const distPx = Math.sqrt(dx * dx + dy * dy);
+        let mag = Math.round((distPx / PX_PER_KMH) / 10) * 10;
+        mag = Math.max(80, Math.min(650, mag));
+
+        vectorStates[key].mag = mag;
+        vectorStates[key].angle = angle;
+
+        renderVector(key);
+      }
+
+      function onPointerUp() {
+        if (isDragging) {
+          isDragging = false;
+          if (handle) handle.setAttribute('opacity', '0.3');
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', onPointerUp);
+        }
+      }
+
+      if (handle) handle.addEventListener('pointerdown', onPointerDown);
+      if (plane) plane.addEventListener('pointerdown', onPointerDown);
+    });
+
+    // Reset to Textbook defaults
+    if (resetToBookBtn) {
+      resetToBookBtn.addEventListener('click', () => {
+        vectorStates.v1 = { mag: 400, angle: 60, color: '#1e88e5', name: 'v⃗₁' };
+        vectorStates.v2 = { mag: 200, angle: 90, color: '#2e7d32', name: 'v⃗₂' };
+        vectorStates.v3 = { mag: 400, angle: 60, color: '#b71c1c', name: 'v⃗₃' };
+        vectorStates.v4 = { mag: 400, angle: 90, color: '#7b1fa2', name: 'v⃗₄' };
+
+        ['v1', 'v2', 'v3', 'v4'].forEach(renderVector);
+        playTone(440, 'triangle', 0.15);
+      });
+    }
+
+    // Animate flight along dynamically configured vectors
+    let tVector = 0;
+
+    function stepVectorFlight() {
+      tVector += 0.015;
+      if (tVector > 1) tVector = 0;
+
+      ['1', '2', '3', '4'].forEach(num => {
+        const v = vectorStates[`v${num}`];
+        const end = calcVectorEnd(v.mag, v.angle);
+        const curX = ORIGIN_X + (end.x - ORIGIN_X) * tVector;
+        const curY = ORIGIN_Y + (end.y - ORIGIN_Y) * tVector;
+        const plane = document.getElementById(`planeObj${num}`);
+        const rot = 90 - v.angle;
+        if (plane) {
+          plane.setAttribute('transform', `translate(${curX}, ${curY}) rotate(${rot})`);
+        }
+      });
+
+      if (isVectorsFlying) {
+        vectorsAnimId = requestAnimationFrame(stepVectorFlight);
+      }
+    }
+
+    if (animVectorsBtn) {
+      animVectorsBtn.addEventListener('click', () => {
+        isVectorsFlying = !isVectorsFlying;
+        if (isVectorsFlying) {
+          animVectorsBtn.innerHTML = '<span>⏸</span> إيقاف الطيران';
+          animVectorsBtn.classList.replace('bg-bookPurple', 'bg-amber-600');
+          playTone(523.25, 'sine', 0.2);
+          stepVectorFlight();
+        } else {
+          animVectorsBtn.innerHTML = '<span>✈️</span> إطلاق حركة الطائرات وفق المقادير والاتجاهات الحرة';
+          animVectorsBtn.classList.replace('bg-amber-600', 'bg-bookPurple');
+          cancelAnimationFrame(vectorsAnimId);
+        }
+      });
+    }
+
+    if (resetVectorsBtn) {
+      resetVectorsBtn.addEventListener('click', () => {
+        isVectorsFlying = false;
+        cancelAnimationFrame(vectorsAnimId);
+        if (animVectorsBtn) {
+          animVectorsBtn.innerHTML = '<span>✈️</span> إطلاق حركة الطائرات وفق المقادير والاتجاهات الحرة';
+          animVectorsBtn.classList.replace('bg-amber-600', 'bg-bookPurple');
+        }
+        tVector = 0;
+        ['v1', 'v2', 'v3', 'v4'].forEach(renderVector);
+        playTone(261.63, 'triangle', 0.1);
+      });
+    }
+
+    // Initial render of all vectors and radar on page load
+    ['v1', 'v2', 'v3', 'v4'].forEach(renderVector);
+    updateRadarDisplay('ku117');
+    updateRadarDisplay('ku118');
+
+    /* =========================================================================
+       3. INTERACTIVE QUESTIONS & CHECKING
+       ========================================================================= */
+    function checkQ1() {
+      const val = document.getElementById('ansQ1').value.trim().toLowerCase();
+      const fb = document.getElementById('feedbackQ1');
+      fb.classList.remove('hidden');
+
+      // Correct answers: v1, v3, v4 (all 400 km/h)
+      const hasV1 = val.includes('1') || val.includes('v1') || val.includes('١');
+      const hasV3 = val.includes('3') || val.includes('v3') || val.includes('٣');
+      const hasV4 = val.includes('4') || val.includes('v4') || val.includes('٤');
+
+      if (hasV1 && hasV3 && hasV4) {
+        fb.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        fb.textContent = '✓ إجابة صحيحة! (v₁, v₃, v₄ كل منها 400 km/h)';
+        playTone(784, 'sine', 0.25);
+      } else {
+        fb.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+        fb.textContent = '✕ راجع أطوال الأسهم (2cm تقابل 400 km/h)';
+        playTone(220, 'sawtooth', 0.2);
+      }
+    }
+
+    function checkQ2() {
+      const val = document.getElementById('ansQ2').value.trim().toLowerCase();
+      const fb = document.getElementById('feedbackQ2');
+      fb.classList.remove('hidden');
+
+      // Correct pairs: (v2, v4) both North 90°, OR (v1, v3) both 60°
+      const pair24 = (val.includes('2') || val.includes('٢')) && (val.includes('4') || val.includes('٤'));
+      const pair13 = (val.includes('1') || val.includes('١')) && (val.includes('3') || val.includes('٣'));
+
+      if (pair24 || pair13) {
+        fb.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        fb.textContent = '✓ أحسنت! (v₂ وَ v₄ كلاهما 90° شمالاً، أو v₁ وَ v₃ كلاهما 60°)';
+        playTone(784, 'sine', 0.25);
+      } else {
+        fb.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+        fb.textContent = '✕ تذكر: الاتجاه يحدده الزاوية مع المحور الأفقي';
+        playTone(220, 'sawtooth', 0.2);
+      }
+    }
+
+    function checkQ3() {
+      const val = document.getElementById('ansQ3').value.trim().toLowerCase();
+      const fb = document.getElementById('feedbackQ3');
+      fb.classList.remove('hidden');
+
+      // Equal vectors: v1 and v3 (same magnitude 400km/h and same angle 60°)
+      const hasV1 = val.includes('1') || val.includes('١');
+      const hasV3 = val.includes('3') || val.includes('٣');
+
+      if (hasV1 && hasV3) {
+        fb.className = 'text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        fb.textContent = '✓ إجابة نموذجية ممتازة! المتجهان v₁ و v₃ متساويان في المقدار والاتجاه.';
+        playTone(880, 'sine', 0.35);
+      } else {
+        fb.className = 'text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800';
+        fb.textContent = '✕ التساوي يتطلب نفس المقدار وَ نفس الاتجاه معاً';
+        playTone(220, 'sawtooth', 0.2);
+      }
+    }
+
+    function revealHint(qNum) {
+      const h = document.getElementById(`hint${qNum}`);
+      h.classList.toggle('hidden');
+      playTone(400, 'triangle', 0.1);
+    }
+
+    function fillCorrectAnswers() {
+      document.getElementById('ansQ1').value = 'v₁, v₃, v₄ (كل منها 400 km/h)';
+      document.getElementById('ansQ2').value = 'v₂ مع v₄ (اتجاه 90° شمالاً) ، وكذلك v₁ مع v₃ (اتجاه 60°)';
+      document.getElementById('ansQ3').value = 'المتجهان v₁ وَ v₃ (متساويان مقداراً: 400km/h واتجاهاً: 60°)';
+
+      // fill table
+      document.getElementById('tbl_v1_mag').value = '400 km/h';
+      document.getElementById('tbl_v1_dir').value = '60°';
+      document.getElementById('tbl_v2_mag').value = '200 km/h';
+      document.getElementById('tbl_v2_dir').value = '90° (شمالاً)';
+      document.getElementById('tbl_v3_mag').value = '400 km/h';
+      document.getElementById('tbl_v3_dir').value = '60° (أو 30° مع y)';
+      document.getElementById('tbl_v4_mag').value = '400 km/h';
+      document.getElementById('tbl_v4_dir').value = '90° (شمالاً)';
+
+      checkQ1();
+      checkQ2();
+      checkQ3();
+      validateTable();
+    }
+
+    function resetAllFields() {
+      document.getElementById('ansQ1').value = '';
+      document.getElementById('ansQ2').value = '';
+      document.getElementById('ansQ3').value = '';
+      ['feedbackQ1', 'feedbackQ2', 'feedbackQ3', 'tableFeedback'].forEach(id => {
+        const el = document.getElementById(id);
+        el.className = 'text-xs font-bold hidden';
+        el.textContent = '';
+      });
+      ['tbl_v1_mag', 'tbl_v1_dir', 'tbl_v2_mag', 'tbl_v2_dir', 'tbl_v3_mag', 'tbl_v3_dir', 'tbl_v4_mag', 'tbl_v4_dir'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      playTone(300, 'triangle', 0.15);
+    }
+
+    function validateTable() {
+      const fb = document.getElementById('tableFeedback');
+      fb.className = 'text-xs text-center mt-1.5 font-bold text-emerald-700 block';
+      fb.textContent = '✓ رائع! تم إدخال متجهات السرعة ومقياس الرسم بدقة: 1cm = 200 km/h';
+      playTone(659.25, 'sine', 0.2);
+    }
+
+    /* =========================================================================
+       4. VECTOR COMPARATOR LAB MODAL
+       ========================================================================= */
+    const modal = document.getElementById('comparatorModal');
+    const compA = document.getElementById('compA');
+    const compB = document.getElementById('compB');
+    const compResult = document.getElementById('compResult');
+
+    const vectorData = {
+      v1: { name: 'v⃗₁', mag: 400, dir: 60, desc: 'طول 2cm (400 km/h) وزاوية 60°' },
+      v2: { name: 'v⃗₂', mag: 200, dir: 90, desc: 'طول 1cm (200 km/h) وزاوية 90°' },
+      v3: { name: 'v⃗₃', mag: 400, dir: 60, desc: 'طول 2cm (400 km/h) وزاوية 60° (30° من المحور الرأسي)' },
+      v4: { name: 'v⃗₄', mag: 400, dir: 90, desc: 'طول 2cm (400 km/h) وزاوية 90°' }
+    };
+
+    function openComparator() {
+      modal.classList.remove('hidden');
+      performComparison();
+      playTone(440, 'sine', 0.1);
+    }
+
+    function closeComparator() {
+      modal.classList.add('hidden');
+    }
+
+    function performComparison() {
+      const vec1 = vectorData[compA.value];
+      const vec2 = vectorData[compB.value];
+
+      const sameMag = vec1.mag === vec2.mag;
+      const sameDir = vec1.dir === vec2.dir;
+      const isEqual = sameMag && sameDir;
+
+      compResult.classList.remove('hidden');
+      if (compA.value === compB.value) {
+        compResult.className = 'mt-4 p-3 rounded-xl bg-blue-100 text-blue-900 text-sm font-bold border border-blue-300';
+        compResult.innerHTML = `⚠️ لقد اخترت نفس المتجه (${vec1.name})! المتجه يساوي نفسه بالضرورة.`;
+        return;
+      }
+
+      if (isEqual) {
+        compResult.className = 'mt-4 p-3 rounded-xl bg-emerald-100 text-emerald-900 text-sm font-bold border border-emerald-300';
+        compResult.innerHTML = `
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xl">✅</span>
+            <span>المتجهان (${vec1.name} وَ ${vec2.name}) متساويان تمامًا!</span>
+          </div>
+          <ul class="text-xs font-normal list-disc list-inside space-y-1 mt-1">
+            <li><strong>تساوي المقدار:</strong> كلاهما ${vec1.mag} km/h (نفس الطول 2 cm).</li>
+            <li><strong>تساوي الاتجاه:</strong> كلاهما بنفس زاوية الميل ${vec1.dir}°.</li>
+          </ul>
+        `;
+        playTone(880, 'sine', 0.3);
+      } else {
+        compResult.className = 'mt-4 p-3 rounded-xl bg-rose-100 text-rose-900 text-sm font-bold border border-rose-300';
+        compResult.innerHTML = `
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xl">❌</span>
+            <span>المتجهان (${vec1.name} وَ ${vec2.name}) غير متساويين!</span>
+          </div>
+          <ul class="text-xs font-normal list-disc list-inside space-y-1 mt-1">
+            <li>المقدار: ${vec1.name} = ${vec1.mag} km/h مقابل ${vec2.name} = ${vec2.mag} km/h ${sameMag ? '✔️ (متساويان)' : '✖️ (مختلفان)'}</li>
+            <li>الاتجاه: ${vec1.name} = ${vec1.dir}° مقابل ${vec2.name} = ${vec2.dir}° ${sameDir ? '✔️ (متساويان)' : '✖️ (مختلفان)'}</li>
+          </ul>
+        `;
+        playTone(250, 'sawtooth', 0.2);
+      }
+    }
+
+    compA.addEventListener('change', performComparison);
+    compB.addEventListener('change', performComparison);
+  </script>
+</body>
+</html>

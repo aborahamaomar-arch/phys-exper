@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>الكتاب الحي التفاعلي: علم الفيزياء ومعادلات الحركة (ص ٤ - ٦٠) | فيزياء الصف العاشر - دولة الكويت</title>
+  
+  <!-- الخطوط المعتمدة للكتاب الكويتي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* لوحة الألوان الرسمية لكتاب الفيزياء الكويتي 2026/2027 */
+      --kw-purple: #4a3474;
+      --kw-purple-light: #644b93;
+      --kw-berry: #a3386c;
+      --kw-berry-light: #c04984; 
+      --kw-gold: #c88a2c;
+      --kw-box-bg: #f3f4f9;
+      --kw-box-border: #d4d8e8;
+      
+      --desk-wood: #26150b;
+      --desk-dark: #140a05;
+      --paper-cream: #fbfbfd;
+      --paper-line: #e2e4ee;
+      --paper-shadow: rgba(30, 20, 50, 0.35);
+      --ink-black: #1e1b2e;
+      --ink-faint: #56516d;
+      --margin-note: #4a3474;
+      --margin-bg: #ede9f6;
+      
+      --color-primary: #0284c7;
+      --color-secondary: #dc2626;
+      --color-accent: #15803d;
+      --color-special: #7c3aed;
+    }
+
+    [data-theme="dark"] {
+      --desk-wood: #0b0f19;
+      --desk-dark: #030712;
+      --paper-cream: #151926;
+      --paper-line: #242c42;
+      --paper-shadow: rgba(0, 0, 0, 0.7);
+      --ink-black: #f3f4f6;
+      --ink-faint: #9ca3af;
+      --kw-box-bg: #1c2235;
+      --kw-box-border: #353f5d;
+      --margin-note: #ddd6fe;
+      --margin-bg: #2e264a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: radial-gradient(circle at 50% 25%, #3c2417 0%, var(--desk-wood) 60%, var(--desk-dark) 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      color: var(--ink-black);
+      perspective: 1800px;
+      transition: background 0.4s ease;
+      padding: 10px;
+    }
+
+    body[data-theme="dark"] {
+      background: radial-gradient(circle at 50% 25%, #182033 0%, var(--desk-wood) 60%, var(--desk-dark) 100%);
+    }
+
+    /* الشريط العلوي */
+    .top-bar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 200;
+      pointer-events: none;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .top-bar-group {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .wood-btn {
+      background: linear-gradient(135deg, var(--kw-purple), #312150);
+      color: #faf5ff;
+      border: 1px solid #7c64a8;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .wood-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+      background: linear-gradient(135deg, var(--kw-purple-light), #3d2963);
+    }
+
+    /* هيكل الكتاب ثلاثي الأبعاد */
+    .book-viewport {
+      width: 100%;
+      max-width: 1180px;
+      height: 730px;
+      max-height: 86vh;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(12deg) rotateY(0deg);
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      margin: 35px 0 15px 0;
+    }
+
+    body.teacher-mode .book-viewport {
+      transform: rotateX(0deg) scale(1.08);
+    }
+
+    .book-binder {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      border-radius: 18px;
+      background: #2b1f42;
+      box-shadow: 
+        0 35px 70px -15px rgba(0, 0, 0, 0.85),
+        0 15px 30px -10px rgba(0, 0, 0, 0.7),
+        inset 0 0 40px rgba(0,0,0,0.6);
+      transform-style: preserve-3d;
+    }
+
+    .book-pages-stack {
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--paper-cream);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 
+        0 0 0 1px var(--paper-line),
+        0 6px 0 1px #d1cfdf,
+        0 10px 0 2px #b6b3c9,
+        0 15px 25px rgba(0,0,0,0.5);
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .book-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 40px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, 
+        rgba(0,0,0,0.18) 0%, 
+        rgba(0,0,0,0.02) 25%, 
+        rgba(0,0,0,0.22) 50%, 
+        rgba(0,0,0,0.02) 75%, 
+        rgba(0,0,0,0.18) 100%);
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .page-sheet {
+      position: relative;
+      height: 100%;
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: 
+        linear-gradient(to right, rgba(74, 52, 116, 0.02) 0%, transparent 8%),
+        radial-gradient(ellipse at 80% 20%, rgba(255,255,255,0.7) 0%, transparent 60%),
+        var(--paper-cream);
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    .page-sheet::-webkit-scrollbar {
+      width: 4px;
+    }
+    .page-sheet::-webkit-scrollbar-thumb {
+      background: #c3b8db;
+      border-radius: 4px;
+    }
+
+    .page-left {
+      border-right: 1px solid rgba(74, 52, 116, 0.1);
+      padding-left: 34px;
+    }
+
+    .page-right {
+      border-left: 1px solid rgba(74, 52, 116, 0.1);
+      padding-right: 34px;
+    }
+
+    .curriculum-header {
+      border-bottom: 2px solid var(--kw-purple);
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+    }
+    [data-theme="dark"] .curriculum-header {
+      border-color: #a78bfa;
+      color: #c4b5fd;
+    }
+
+    .chapter-badge {
+      background: linear-gradient(135deg, var(--kw-purple), var(--kw-purple-light));
+      color: #ffffff;
+      padding: 3px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .lesson-tag-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--kw-berry);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--kw-purple);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    [data-theme="dark"] .page-title {
+      color: #d8b4fe;
+    }
+
+    .student-body-text {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink-black);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .kw-discover-box {
+      background: var(--kw-box-bg);
+      border: 1.5px solid var(--kw-box-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      position: relative;
+    }
+    .kw-discover-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--kw-purple);
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .kw-discover-icon {
+      background: var(--kw-purple);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    .law-card {
+      background: linear-gradient(135deg, rgba(237, 233, 246, 0.9), rgba(243, 232, 255, 0.6));
+      border: 2px solid var(--kw-purple-light);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      box-shadow: 0 4px 12px rgba(74, 52, 116, 0.08);
+      position: relative;
+    }
+    [data-theme="dark"] .law-card {
+      background: rgba(74, 52, 116, 0.25);
+      border-color: #8b5cf6;
+    }
+
+    .law-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    [data-theme="dark"] .law-title {
+      color: #ddd6fe;
+    }
+
+    .law-equation {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 1.22rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--kw-purple);
+      padding: 4px 0;
+      letter-spacing: 0.5px;
+    }
+    [data-theme="dark"] .law-equation {
+      color: #f5f3ff;
+    }
+
+    .margin-sticky {
+      background: var(--margin-bg);
+      border-right: 4px solid var(--kw-berry);
+      padding: 8px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 10px 0;
+      font-size: 0.82rem;
+      color: var(--kw-purple);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .margin-sticky {
+      color: #ddd6fe;
+    }
+
+    .corner-page-number {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, transparent 50%, var(--kw-berry) 50%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 4px 6px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      border-bottom-left-radius: 12px;
+      pointer-events: none;
+    }
+    .page-right .corner-page-number {
+      left: auto;
+      right: 0;
+      background: linear-gradient(225deg, transparent 50%, var(--kw-purple) 50%);
+      justify-content: flex-end;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 12px;
+    }
+
+    .paper-flap-container {
+      margin: 10px 0;
+      background: #ffffff;
+      border: 1.5px dashed var(--kw-purple);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .paper-flap-container {
+      background: #111827;
+      border-color: #7c64a8;
+    }
+
+    .paper-flap-header {
+      background: linear-gradient(to right, #ede9f6, #f5f3ff);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    [data-theme="dark"] .paper-flap-header {
+      background: #1f293d;
+      color: #e9d5ff;
+    }
+
+    .paper-flap-body {
+      padding: 0 12px;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--ink-black);
+    }
+    .paper-flap-container.open .paper-flap-body {
+      padding: 10px 12px;
+      max-height: 170px;
+      background: rgba(237, 233, 246, 0.4);
+    }
+
+    /* صفحة المختبر والورق المنبثق */
+    .lab-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transform-style: preserve-3d;
+      perspective: 900px;
+    }
+
+    .popup-base-paper {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background: radial-gradient(circle at 50% 60%, rgba(255,255,255,0.9) 0%, rgba(240, 238, 248, 0.5) 80%);
+      border: 2px dashed rgba(74, 52, 116, 0.35);
+      border-radius: 14px;
+      box-shadow: 
+        inset 0 10px 25px rgba(74, 52, 116, 0.05),
+        0 15px 25px -10px var(--paper-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      margin-bottom: 12px;
+    }
+    [data-theme="dark"] .popup-base-paper {
+      background: radial-gradient(circle at 50% 60%, rgba(28, 34, 53, 0.95) 0%, rgba(17, 24, 39, 0.9) 80%);
+      border-color: rgba(167, 139, 250, 0.4);
+    }
+
+    .popup-shadow-ground {
+      position: absolute;
+      bottom: 15px;
+      width: 75%;
+      height: 30px;
+      background: radial-gradient(ellipse at center, rgba(30, 20, 50, 0.35) 0%, transparent 75%);
+      filter: blur(4px);
+      transform: rotateX(65deg) translateZ(-10px);
+      transition: all 0.4s ease;
+      pointer-events: none;
+    }
+
+    canvas.lab-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+    }
+
+    .lab-controls-panel {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--paper-line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 4px 12px rgba(74, 52, 116, 0.05);
+      backdrop-filter: blur(4px);
+    }
+    [data-theme="dark"] .lab-controls-panel {
+      background: rgba(21, 25, 38, 0.85);
+      border-color: #353f5d;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .control-row label {
+      color: var(--kw-purple);
+      min-width: 95px;
+    }
+    [data-theme="dark"] .control-row label {
+      color: #ddd6fe;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--kw-berry);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .meters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .meter-box {
+      background: var(--paper-cream);
+      border: 1px solid var(--kw-box-border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .meter-box:hover {
+      transform: translateY(-2px);
+    }
+
+    .meter-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--ink-faint);
+      margin-bottom: 2px;
+    }
+
+    .meter-val {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+    }
+
+    .action-btns-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: var(--kw-purple);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(74, 52, 116, 0.3);
+      transition: all 0.2s;
+    }
+    .action-btn:hover {
+      background: var(--kw-purple-light);
+      transform: translateY(-1px);
+    }
+    .action-btn.secondary {
+      background: #56516d;
+    }
+    .action-btn.fire {
+      background: var(--kw-berry);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(38, 21, 11, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 8px 18px;
+      border-radius: 9999px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 150;
+      border: 1px solid rgba(254, 243, 199, 0.2);
+    }
+
+    .page-indicator-text {
+      color: #ede9f6;
+      font-size: 0.82rem;
+      font-weight: 800;
+      min-width: 170px;
+      text-align: center;
+    }
+
+    .book-tabs-edge {
+      position: absolute;
+      top: 40px;
+      right: -32px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 80;
+    }
+
+    .book-tab {
+      width: 32px;
+      height: 48px;
+      background: var(--kw-purple);
+      color: #fff;
+      writing-mode: vertical-rl;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+      box-shadow: 3px 2px 6px rgba(0,0,0,0.3);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .book-tab:hover, .book-tab.active {
+      transform: translateX(6px);
+      background: var(--kw-berry);
+    }
+
+    body.teacher-mode .page-left {
+      display: none;
+    }
+    body.teacher-mode .book-pages-stack {
+      grid-template-columns: 1fr;
+    }
+    body.teacher-mode .page-right {
+      padding: 24px 40px;
+    }
+    body.teacher-mode .popup-base-paper {
+      height: 440px;
+    }
+
+    .custom-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+    .custom-modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .custom-modal {
+      background: var(--paper-cream);
+      border: 3px solid var(--kw-purple);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 440px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .custom-modal-backdrop.show .custom-modal {
+      transform: scale(1);
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 5px;
+        perspective: none;
+      }
+      .book-viewport {
+        transform: none !important;
+        height: auto;
+        max-height: none;
+        margin: 50px 0 65px 0;
+      }
+      .book-pages-stack {
+        grid-template-columns: 1fr;
+        position: relative;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: auto;
+      }
+      .book-crease {
+        display: none;
+      }
+      .page-sheet {
+        height: auto;
+        padding: 16px;
+      }
+      .page-left {
+        border-right: none;
+        border-bottom: 2px dashed var(--paper-line);
+        padding-left: 16px;
+      }
+      .page-right {
+        border-left: none;
+        padding-right: 16px;
+      }
+      .popup-base-paper {
+        height: 250px;
+      }
+      .meters-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .book-tabs-edge {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شريط الأدوات العلوي -->
+  <header class="top-bar">
+    <div class="top-bar-group">
+      <button class="wood-btn" id="teacherModeBtn" title="تكبير المختبر للعرض على الشاشة الذكية">
+        <span>👨‍🏫 وضع المعلم</span>
+      </button>
+      <button class="wood-btn" id="toggleSoundBtn" title="صوت تقليب الورق والمؤثرات">
+        <span id="soundIcon">🔊 الصوت: يعمل</span>
+      </button>
+    </div>
+    <div class="top-bar-group">
+      <button class="wood-btn" id="themeToggleBtn" title="التبديل بين الوضع الليلي والنهاري">
+        <span id="themeIcon">🌙 وضع المطالعة</span>
+      </button>
+      <button class="wood-btn" id="helpBtn" title="عن الكتاب المنهجي">
+        <span>ℹ️ دليل المنهج الكويتي</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- مسرح المنظور ثلاثي الأبعاد للكتاب -->
+  <main class="book-viewport" id="bookViewport">
+    
+    <!-- حواف التبويب الجانبية الفصول من ص 4 إلى ص 60 -->
+    <nav class="book-tabs-edge" aria-label="أبواب الدرس">
+      <div class="book-tab active" data-chapter="0">ص ١٦</div>
+      <div class="book-tab" data-chapter="1">ص ٢٨</div>
+      <div class="book-tab" data-chapter="2">ص ٤٠</div>
+      <div class="book-tab" data-chapter="3">ص ٤٤</div>
+      <div class="book-tab" data-chapter="4">ص ٤٨</div>
+    </nav>
+
+    <div class="book-binder">
+      <div class="book-pages-stack">
+        <div class="book-crease"></div>
+
+        <!-- الصفحة اليمنى: الشرح الصفي والمفاهيم المنهجية -->
+        <article class="page-sheet page-left" id="textPageContent">
+          <!-- حقن المحتوى ديناميكياً -->
+        </article>
+
+        <!-- الصفحة اليسرى المقابلة: المختبر الورقي المنبثق -->
+        <section class="page-sheet page-right" id="labPageContent">
+          <div class="curriculum-header">
+            <span>مُخْتَبَرُ فِيزْيَاءِ الكُوَيْتِ التَّفَاعُلِي (Physics 3D Lab)</span>
+            <span class="chapter-badge" id="labBadge">تجربة تفاعلية حية</span>
+          </div>
+
+          <div class="lab-stage">
+            <div class="popup-base-paper" id="popupContainer">
+              <div class="popup-shadow-ground" id="popupShadow"></div>
+              <canvas class="lab-canvas" id="physicsCanvas"></canvas>
+            </div>
+
+            <!-- لوحة التحكم -->
+            <div class="lab-controls-panel" id="controlsPanel">
+              <!-- حقن المنزلقات والأزرار -->
+            </div>
+
+            <!-- شبكة العدادات والحسابات اللحظية -->
+            <div class="meters-grid" id="metersContainer">
+              <!-- عرض الحسابات من القوانين -->
+            </div>
+          </div>
+          <div class="corner-page-number" id="rightPageNum">١٧</div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- شريط التحكم السفلي -->
+  <footer class="bottom-nav">
+    <button class="wood-btn" id="prevPageBtn" title="الصفحة السابقة">
+      <span>الصفحة السابقة ◀</span>
+    </button>
+    <div class="page-indicator-text" id="pageIndicatorText">
+      الفصل ١ من ٥ (ص ٤ - ٢٧)
+    </div>
+    <button class="wood-btn" id="nextPageBtn" title="الصفحة التالية">
+      <span>▶ الصفحة التالية</span>
+    </button>
+  </footer>
+
+  <!-- نافذة التنبيهات التربوية -->
+  <div class="custom-modal-backdrop" id="customModalBackdrop">
+    <div class="custom-modal">
+      <h3 id="modalTitle" style="font-family:'Amiri',serif; font-size:1.4rem; color:var(--kw-purple); margin-bottom:10px;">إضاءة فيزيائية</h3>
+      <p id="modalBody" style="font-size:0.92rem; line-height:1.6; margin-bottom:18px; color:var(--ink-black);"></p>
+      <button class="wood-btn" id="modalCloseBtn" style="margin:0 auto; padding:8px 24px;">حسناً، فهمتُ ذلك</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * توليد الصوت التناظري الخالص
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+      playPageFlip() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const bufferSize = this.ctx.sampleRate * 0.12;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 850;
+          filter.Q.value = 1.2;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.35, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start();
+        } catch(e) {}
+      }
+      playAction() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(520, this.ctx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.17);
+        } catch(e) {}
+      }
+      playBrake() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(400, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + 0.25);
+          gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.26);
+        } catch(e) {}
+      }
+      playSuccess() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.12, this.ctx.currentTime + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.08 + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(this.ctx.currentTime + idx * 0.08);
+            osc.stop(this.ctx.currentTime + idx * 0.08 + 0.25);
+          });
+        } catch(e) {}
+      }
+    }
+
+    const sound = new SoundFX();
+
+    /**
+     * بنك بيانات فصول الكتاب الحي الموسع (ص 4 إلى ص 60)
+     */
+    const chaptersData = [
+      {
+        id: 0,
+        badge: "من وطني وعلم الفيزياء | ص ١٦ - ٢٧",
+        pagesText: "الفصل ١ من ٥ (ص ٤ - ٢٧)",
+        pageLeftNum: "١٦",
+        pageRightNum: "٢٣",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>من وطني: كويت سات-١ | الفصل الأول: علم الفيزياء</span>
+            <span class="chapter-badge">طموح يعانق السماء</span>
+          </div>
+          <div class="lesson-tag-box">من وطني... ص ١٦</div>
+          <h2 class="page-title">كويت سات-١: الفيزياء لغة الكون</h2>
+          <p class="student-body-text">
+            نجحت دولة الكويت في حجز مقعد لها بين النجوم مطلع عام ٢٠٢٣م بإطلاق «كويت سات-١»، أول قمر اصطناعي كويتي، بسواعد شباب جامعة الكويت ودعم مؤسسة الكويت للتقدم العلمي (ص ١٦).
+          </p>
+          <div class="law-card">
+            <div class="law-title">🌌 مجالا علم الفيزياء الرئيسيان (ص ٢٣):</div>
+            <div style="font-size:0.85rem; line-height:1.6; color:var(--kw-purple);">
+              <strong>١. الفيزياء الكلاسيكية:</strong> تدرس الأجسام الماكروسكوبية (الكبيرة) بسرعات أقل بكثير من سرعة الضوء (ميكانيكا، كهرومغناطيسية، حرارة).<br>
+              <strong>٢. الفيزياء الحديثة:</strong> تدرس العالم الميكروسكوبي (الذرة والكم) أو الأجسام التي تقترب سرعتها من سرعة الضوء (النسبية لأينشتاين وميكانيكا الكم لماكس بلانك).
+            </div>
+          </div>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">🛰️</span>
+              <span>اكتشف بنفسك (٣) ص ٢٣ - مركز أبحاث الفضاء الكويتي:</span>
+            </div>
+            <p style="font-size:0.82rem; line-height:1.55; color:var(--ink-black);">
+              كمهندس في مركز الكويت لأبحاث الفضاء: هبوط مسبار على القمر يخضع لـ <strong>الفيزياء الكلاسيكية</strong>، بينما دراسة الثقب الأسود M87 وتصميم المعالجات الذكية تخضع لـ <strong>الفيزياء الحديثة</strong>!
+            </p>
+          </div>
+          <div class="paper-flap-container" id="flap0">
+            <div class="paper-flap-header" onclick="toggleFlap('flap0')">
+              <span>فكر ص ٢٦: كيف تنتقل الإشارات العصبية بدماغك؟</span>
+              <span>👇 ارفع اللسان</span>
+            </div>
+            <div class="paper-flap-body">
+              <strong>الفيزياء الحيوية (Biophysics) ص ٢٦:</strong> تنتقل الإشارات العصبية بسرعة فائقة تصل لعشرات الأمتار في الثانية بنبضات كهربائية، ويضخ قلبك الدم بضغط ميكانيكي هيدروليكي؛ فالفيزياء تحكم كل نبضة وفكرة!
+            </div>
+          </div>
+          <div class="corner-page-number">١٦</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>ارتفاع مدار القمر:</label>
+              <input type="range" id="ch0_orbit" min="400" max="1000" step="50" value="550">
+              <span id="ch0_orbit_txt" style="min-width:55px; font-weight:800; color:var(--color-primary);"><bdi dir="ltr">550 km</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>سرعة المدار المحسوبة:</label>
+              <input type="range" id="ch0_speed" min="6.5" max="8.5" step="0.1" value="7.6" disabled>
+              <span id="ch0_speed_txt" style="min-width:55px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">7.6 km/s</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch0_launchSat">🛰️ تفعيل مدار كويت سات-١</button>
+              <button class="action-btn secondary" id="ch0_quizProj">🔬 اختبار ص ٢٣ (المشاريع)</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box"><div class="meter-label">القمر الاصطناعي</div><div class="meter-val" style="color:var(--kw-purple);">كويت سات-١</div></div>
+            <div class="meter-box"><div class="meter-label">الارتفاع المداري</div><div class="meter-val" id="m0_alt">550 km</div></div>
+            <div class="meter-box" style="border:1.5px solid var(--color-primary);"><div class="meter-label">زمن الدورة المدارية</div><div class="meter-val" id="m0_period" style="color:var(--color-primary);">95.6 min</div></div>
+            <div class="meter-box"><div class="meter-label">المجال الفيزيائي</div><div class="meter-val" style="font-size:0.85rem;">كلاسيكي (ميكانيكا)</div></div>
+          `;
+        }
+      },
+      {
+        id: 1,
+        badge: "الكميات والقياس والأبعاد | ص ٢٨ - ٣٥",
+        pagesText: "الفصل ٢ من ٥ (ص ٢٨ - ٣٥)",
+        pageLeftNum: "٢٨",
+        pageRightNum: "٣٠",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الفصل الأول | الدرس [2-1]: الكميات الفيزيائية ووحدات القياس</span>
+            <span class="chapter-badge">ص ٢٨ - ٣٥</span>
+          </div>
+          <div class="lesson-tag-box">لغة الفيزياء الموحدة</div>
+          <h2 class="page-title">النظام الدولي (SI) وكارثة مسبار المريخ</h2>
+          <p class="student-body-text">
+            <strong>الكمية الفيزيائية (ص ٢٩):</strong> صفة قابلة للقياس يُعبر عنها برقم ووحدة قياس.
+            والكميات نوعان: <strong>أساسية</strong> (مستقلة بذاتها كالطول <bdi dir="ltr">L</bdi>، والكتلة <bdi dir="ltr">M</bdi>، والزمن <bdi dir="ltr">T</bdi>)، و<strong>مشتقة</strong> تُعرف بدلالتها كالسرعة والتسارع والقوة.
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 معادلات الأبعاد الأساسية (ص ٣٢):</div>
+            <div class="law-equation">السرعة = <bdi dir="ltr">[L / T]</bdi> &nbsp; | &nbsp; التسارع = <bdi dir="ltr">[L / T²]</bdi> &nbsp; | &nbsp; القوة = <bdi dir="ltr">[M L / T²]</bdi></div>
+          </div>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">💥</span>
+              <span>كارثة مسبار مارس كلايمت عام ١٩٩٩م (ص ٣٠):</span>
+            </div>
+            <p style="font-size:0.82rem; line-height:1.55; color:var(--ink-black);">
+              انفجر مسبار ناسا واختفى تماماً عند وصوله المريخ! السبب؟ مهندسو الشركة المصنعة استخدموا وحدات الميل والقدم الإنجليزية بينما مهندسو ناسا اعتمدوا النظام الدولي (المتر والكيلوغرام)، مما أدى لخطأ كارثي في تقدير الحسابات!
+            </p>
+          </div>
+          <div class="paper-flap-container" id="flap1">
+            <div class="paper-flap-header" onclick="toggleFlap('flap1')">
+              <span>فكر ص ٢٩: كميات فيزيائية عديمة الوحدة؟</span>
+              <span>👇 ارفع اللسان</span>
+            </div>
+            <div class="paper-flap-body">
+              <strong>قاعدة الكتاب ص ٢٩:</strong> هي قيم عددية تصف نسبة بين كميتين من النوع نفسه تلغي وحداتهما بعضهما البعض كمعامل الانكسار والنسب المثلثية (<bdi dir="ltr">sin, cos</bdi>) وكفاءة الآلات!
+            </div>
+          </div>
+          <div class="corner-page-number">٢٨</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>وحدة قياس قوة الدفع:</label>
+              <select id="ch1_unit_sel" style="padding:4px 8px; border-radius:6px; font-weight:700; border:1px solid var(--kw-purple);">
+                <option value="si">النظام الدولي (SI - Newtons)</option>
+                <option value="imperial">النظام الإنجليزي الخاطئ (Pounds-Force)</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label>المسافة المتبقية للمريخ:</label>
+              <input type="range" id="ch1_dist" min="50" max="300" value="150">
+              <span id="ch1_dist_txt" style="min-width:55px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">150 km</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch1_burnThruster">🚀 تشغيل محركات كبح المسبار</button>
+              <button class="action-btn secondary" id="ch1_dimTable">📐 جدول الأبعاد ص ٣٢</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box"><div class="meter-label">نظام القياس</div><div class="meter-val" id="m1_sys_txt" style="font-size:0.85rem; color:var(--color-primary);">النظام الدولي SI</div></div>
+            <div class="meter-box"><div class="meter-label">قوة الكبح</div><div class="meter-val" id="m1_force">450 N</div></div>
+            <div class="meter-box" style="border:1.5px solid var(--color-accent);"><div class="meter-label">نتيجة المهمة</div><div class="meter-val" id="m1_status" style="color:var(--color-accent);">مدار آمن ✔️</div></div>
+            <div class="meter-box"><div class="meter-label">معادلة الأبعاد للقوة</div><div class="meter-val" style="font-size:0.85rem;">[M L T⁻²]</div></div>
+          `;
+        }
+      },
+      {
+        id: 2,
+        badge: "المسافة والإزاحة | ص 36 - 41",
+        pagesText: "الفصل 3 من 5 (ص 36 - 41)",
+        pageLeftNum: "36",
+        pageRightNum: "40",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الفصل الثاني: الحركة في بعد واحد | الدرس [1-2]</span>
+            <span class="chapter-badge">ص 36 - 41</span>
+          </div>
+          <div class="lesson-tag-box">الكميات المتجهة والعددية</div>
+          <h2 class="page-title">المسافة (d) والإزاحة (Δx⃗): مسار سيارات الكويت</h2>
+          <p class="student-body-text">
+            <strong>الحركة (ص 37):</strong> تغير موضع الجسم بالنسبة إلى جسم مرجعي.
+            <strong>المسافة (<bdi dir="ltr">d</bdi>):</strong> طول المسار الكلي المقطوع وهي كمية عددية.
+            <strong>الإزاحة (<bdi dir="ltr">Δx⃗</bdi>):</strong> أقصر بعد مستقيم بين نقطتي البداية والنهاية وهي كمية متجهة (ص 39).
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 السرعة العددية والسرعة المتجهة (ص 40):</div>
+            <div class="law-equation"><bdi dir="ltr">v = d / t</bdi> &nbsp; | &nbsp; <bdi dir="ltr">v⃗ = Δx⃗ / t</bdi></div>
+            <div style="font-size:0.8rem; text-align:center; color:var(--kw-purple); margin-top:2px;">
+              يتساوى مقدار السرعتين فقط إذا كانت الحركة في خط مستقيم وفي اتجاه واحد!
+            </div>
+          </div>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">🗺️</span>
+              <span>خريطة الكويت ص 39 ومثال (٢) ص 40:</span>
+            </div>
+            <p style="font-size:0.82rem; line-height:1.55; color:var(--ink-black);">
+              سيارة تسير: <bdi dir="ltr">3 km</bdi> شرقاً، ثم <bdi dir="ltr">2 km</bdi> جنوباً، ثم <bdi dir="ltr">3 km</bdi> غرباً في زمن ساعتين:
+              المسافة <bdi dir="ltr">d = 8 km</bdi> (السرعة العددية <bdi dir="ltr">4 km/h</bdi>).
+              الإزاحة <bdi dir="ltr">Δx = 2 km</bdi> جنوباً (السرعة المتجهة <bdi dir="ltr">1 km/h</bdi> جنوباً)!
+            </p>
+          </div>
+          <div class="corner-page-number">36</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>المسار الأفقي الأول:</label>
+              <input type="range" id="ch2_dx" min="1" max="4" value="3">
+              <span id="ch2_dx_txt" style="min-width:45px; font-weight:800; color:var(--color-primary);"><bdi dir="ltr">3 km</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>المسار الرأسي جنوباً:</label>
+              <input type="range" id="ch2_dy" min="1" max="4" value="2">
+              <span id="ch2_dy_txt" style="min-width:45px; font-weight:800; color:var(--color-secondary);"><bdi dir="ltr">2 km</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch2_driveCar">🚗 انطلاق السيارة على المسار كاملاً</button>
+              <button class="action-btn secondary" id="ch2_circleEx">🔄 مثال نصف الدائرة ص 39</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box"><div class="meter-label">المسافة الكلية (d)</div><div class="meter-val" id="m2_d">8.0 km</div></div>
+            <div class="meter-box" style="border:1.5px solid var(--color-accent);"><div class="meter-label">الإزاحة (Δx)</div><div class="meter-val" id="m2_dx" style="color:var(--color-accent);">2.0 km جنوباً</div></div>
+            <div class="meter-box"><div class="meter-label">السرعة العددية</div><div class="meter-val" id="m2_vs">4.0 km/h</div></div>
+            <div class="meter-box"><div class="meter-label">السرعة المتجهة</div><div class="meter-val" id="m2_vv" style="color:var(--color-primary);">1.0 km/h</div></div>
+          `;
+        }
+      },
+      {
+        id: 3,
+        badge: "التسارع ومضمار الهواء | ص ٤٢ - ٤٦",
+        pagesText: "الفصل ٤ من ٥ (ص ٤٢ - ٤٦)",
+        pageLeftNum: "٤٢",
+        pageRightNum: "٤٤",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الفصل الثاني: الحركة في بعد واحد | مفهوم التسارع وتطبيقاته</span>
+            <span class="chapter-badge">ص ٤٢ - ٤٦</span>
+          </div>
+          <div class="lesson-tag-box">التسارع a⃗</div>
+          <h2 class="page-title">المعدل الزمني لتغير السرعة والوسائد الهوائية</h2>
+          <p class="student-body-text">
+            <strong>التسارع (ص ٤٢):</strong> هو المعدل الزمني للتغير في متجه السرعة:
+            <bdi dir="ltr">a⃗ = (v - v₀) / Δt</bdi>، وتكون قيمته موجبة إذا تزايدت السرعة، وسالبة إذا تناقصت (كبح الفرامل)، وصفراً عند ثبات السرعة.
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 نشاط عملي (١) ص ٤٤: قياس تسارع عربة المضمار الهوائي:</div>
+            <div class="law-equation"><bdi dir="ltr">a = (v₂ - v₁) / Δt</bdi></div>
+            <div style="font-size:0.8rem; text-align:center; color:var(--kw-purple);">
+              المضمار الهوائي يلغي قوى الاحتكاك تماماً، فتقيس البوابتان الضوئيتان السرعة بدقة فائقة!
+            </div>
+          </div>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">🛡️</span>
+              <span>إضاءة فيزيائية ص ٤٦ - هل السرعة العالية خطرة؟</span>
+            </div>
+            <p style="font-size:0.82rem; line-height:1.55; color:var(--ink-black);">
+              ليست السرعة هي ما يؤذي الإنسان في الحوادث بل <strong>التسارع المفاجئ الهائل</strong>! لذلك صُممت الوسائد الهوائية لزيادة زمن التصادم، مما يقلل التسارع ويحمي الركاب من قوة الصدمة القاتلة.
+            </p>
+          </div>
+          <div class="corner-page-number">٤٢</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>كتلة الثقل المعلق (القوة F):</label>
+              <input type="range" id="ch3_mass" min="10" max="60" value="30">
+              <span id="ch3_mass_txt" style="min-width:45px; font-weight:800; color:var(--color-secondary);"><bdi dir="ltr">30 g</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>نظام الأمان:</label>
+              <select id="ch3_airbag_sel" style="padding:4px 8px; border-radius:6px; font-weight:700; border:1px solid var(--kw-purple);">
+                <option value="with">وجود وسادة هوائية (زمن كبح طويل)</option>
+                <option value="without">بدون وسادة هوائية (صدمة لحظية عنيفة)</option>
+              </select>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch3_releaseCart">🛞 إطلاق عربة المضمار الهوائي</button>
+              <button class="action-btn secondary" id="ch3_brakeTest">🛑 اختبار التصادم والوسادة ص ٤٦</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box"><div class="meter-label">سرعة البوابة ١</div><div class="meter-val" id="m3_v1">0.0 m/s</div></div>
+            <div class="meter-box"><div class="meter-label">سرعة البوابة ٢</div><div class="meter-val" id="m3_v2">--</div></div>
+            <div class="meter-box" style="border:1.5px solid var(--color-secondary);"><div class="meter-label">تسارع العربة (a)</div><div class="meter-val" id="m3_accel" style="color:var(--color-secondary);">--</div></div>
+            <div class="meter-box"><div class="meter-label">زمن التوقف في الصدمة</div><div class="meter-val" id="m3_impact_t">--</div></div>
+          `;
+        }
+      },
+      {
+        id: 4,
+        badge: "معادلات الحركة الثلاث | ص ٤٧ - ٦٠",
+        pagesText: "الفصل ٥ من ٥ (ص ٤٧ - ٦٠)",
+        pageLeftNum: "٤٧",
+        pageRightNum: "٤٨",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الفصل الثاني | الدرس [2-2]: معادلات الحركة المتسارعة بانتظام</span>
+            <span class="chapter-badge">ص ٤٧ - ٦٠</span>
+          </div>
+          <div class="lesson-tag-box">قوانين الحركة الكلاسيكية</div>
+          <h2 class="page-title">المعادلات الثلاث وتحقيق حوادث شارع الخليج والجهراء</h2>
+          <p class="student-body-text">
+            لو كنت شرطي مرور في الإدارة العامة للمرور، ووصلت إلى موقع حادث تصادم على <strong>شارع الخليج العربي</strong> (ص ٤٨) ووجدت آثار إطارات بطول <bdi dir="ltr">50 m</bdi>، كيف تكشف سرعة السائق؟
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 المعادلات الثلاث للحركة المتسارعة بانتظام (ص ٥٠):</div>
+            <div class="law-equation">١. <bdi dir="ltr">v = v₀ + a · t</bdi></div>
+            <div class="law-equation">٢. <bdi dir="ltr">Δx = v₀ · t + ½ a · t²</bdi></div>
+            <div class="law-equation">٣. <bdi dir="ltr">v² = v₀² + 2 a · Δx</bdi></div>
+          </div>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">🚨</span>
+              <span>تحقيق طريق الجهراء ص ٥٧:</span>
+            </div>
+            <p style="font-size:0.82rem; line-height:1.55; color:var(--ink-black);">
+              تتناسب مسافة التوقف طردياً مع <strong>مربع السرعة (<bdi dir="ltr">v²</bdi>)</strong>؛ فإذا ضاعف السائق سرعته من <bdi dir="ltr">80 km/h</bdi> إلى <bdi dir="ltr">160 km/h</bdi>، تضاعفت مسافة توقفه إلى <strong>٤ أضعاف تماماً (<bdi dir="ltr">4 Δx</bdi>)</strong>!
+            </p>
+          </div>
+          <div class="corner-page-number">٤٧</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>سرعة السيارة الابتدائية:</label>
+              <input type="range" id="ch4_v0" min="10" max="45" value="25">
+              <span id="ch4_v0_txt" style="min-width:55px; font-weight:800; color:var(--color-primary);"><bdi dir="ltr">25 m/s</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>تسارع كبح الفرامل:</label>
+              <input type="range" id="ch4_a" min="-8" max="-2" step="0.5" value="-5">
+              <span id="ch4_a_txt" style="min-width:45px; font-weight:800; color:var(--color-secondary);"><bdi dir="ltr">-5 m/s²</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch4_brakeSim">🛑 محاكاة الكبح وآثار الإطارات ص ٤٨</button>
+              <button class="action-btn secondary" id="ch4_jahraRace">🚨 مقارنة سيارتي الجهراء (v مقابل 2v)</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box"><div class="meter-label">v₀ الابتدائية</div><div class="meter-val" id="m4_v0">25.0 m/s</div></div>
+            <div class="meter-box" style="border:1.5px solid var(--color-secondary);"><div class="meter-label">مسافة التوقف Δx</div><div class="meter-val" id="m4_stop_d" style="color:var(--color-secondary);">62.5 m</div></div>
+            <div class="meter-box"><div class="meter-label">زمن التوقف الكلي</div><div class="meter-val" id="m4_stop_t">5.0 s</div></div>
+            <div class="meter-box"><div class="meter-label">المعادلة المطبقة</div><div class="meter-val" style="font-size:0.85rem;">v² = v₀² + 2aΔx</div></div>
+          `;
+        }
+      }
+    ];
+
+    let currentChapterIndex = 0;
+
+    // عناصر الواجهة
+    const textPageContent = document.getElementById('textPageContent');
+    const pageIndicatorText = document.getElementById('pageIndicatorText');
+    const rightPageNum = document.getElementById('rightPageNum');
+    const labBadge = document.getElementById('labBadge');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const controlsPanel = document.getElementById('controlsPanel');
+    const metersContainer = document.getElementById('metersContainer');
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+    const teacherModeBtn = document.getElementById('teacherModeBtn');
+    const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const customModalBackdrop = document.getElementById('customModalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const helpBtn = document.getElementById('helpBtn');
+
+    // كائن المحاكاة والتحريك
+    let animId = null;
+    let simState = {
+      satAngle: 0,
+      satActive: true,
+      cars: [],
+      cartX: 50,
+      cartActive: false,
+      cartStartTime: 0
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio || rect.width;
+      canvas.height = rect.height * window.devicePixelRatio || rect.height;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      drawCurrentLab();
+    });
+
+    function showModal(title, message) {
+      modalTitle.innerText = title;
+      modalBody.innerHTML = message;
+      customModalBackdrop.classList.add('show');
+    }
+    modalCloseBtn.addEventListener('click', () => {
+      customModalBackdrop.classList.remove('show');
+    });
+
+    window.toggleFlap = function(id) {
+      sound.playPageFlip();
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    };
+
+    function startSimulationLoop() {
+      if (!animId) animLoop();
+    }
+
+    function animLoop() {
+      const now = performance.now();
+      let hasActive = false;
+
+      // دوران قمر كويت سات-١ في الفصل الأول
+      if (currentChapterIndex === 0) {
+        simState.satAngle += 0.025;
+        hasActive = true;
+      }
+
+      // تحريك السيارات
+      simState.cars.forEach(car => {
+        if (!car.done) {
+          const t = (now - car.startTime) / 1000;
+          if (t >= car.totalTime) {
+            car.done = true;
+            sound.playSuccess();
+          } else {
+            hasActive = true;
+          }
+        }
+      });
+
+      // تحريك عربة المضمار الهوائي في الفصل الرابع
+      if (simState.cartActive) {
+        const elapsed = (now - simState.cartStartTime) / 1000;
+        if (elapsed < simState.cartTotalTime) {
+          hasActive = true;
+        } else {
+          simState.cartActive = false;
+          sound.playBrake();
+        }
+      }
+
+      drawCurrentLab();
+
+      if (hasActive) {
+        animId = requestAnimationFrame(animLoop);
+      } else {
+        animId = null;
+      }
+    }
+
+    function loadChapter(idx) {
+      if (idx < 0 || idx >= chaptersData.length) return;
+      currentChapterIndex = idx;
+      const ch = chaptersData[idx];
+
+      sound.playPageFlip();
+
+      textPageContent.innerHTML = ch.theoryHtml;
+      pageIndicatorText.innerText = ch.pagesText;
+      if (rightPageNum) rightPageNum.innerText = ch.pageRightNum;
+      if (labBadge) labBadge.innerText = ch.badge;
+
+      document.querySelectorAll('.book-tab').forEach((tab, i) => {
+        tab.classList.toggle('active', i === idx);
+      });
+
+      ch.setupLab(canvas, controlsPanel, metersContainer);
+      resizeCanvas();
+      initChapterInteractions(idx);
+
+      simState.cars = [];
+      simState.cartActive = false;
+
+      drawCurrentLab();
+      if (idx === 0) startSimulationLoop();
+    }
+
+    function initChapterInteractions(idx) {
+      if (idx === 0) {
+        const orb = document.getElementById('ch0_orbit');
+        const orbTxt = document.getElementById('ch0_orbit_txt');
+        const launchBtn = document.getElementById('ch0_launchSat');
+        const quizBtn = document.getElementById('ch0_quizProj');
+
+        const updateMeters = () => {
+          const alt = parseFloat(orb.value);
+          orbTxt.innerHTML = `<bdi dir="ltr">${alt} km</bdi>`;
+          const period = 86 + (alt / 1000) * 17.5;
+          document.getElementById('m0_alt').innerHTML = `<bdi dir="ltr">${alt} km</bdi>`;
+          document.getElementById('m0_period').innerHTML = `<bdi dir="ltr">${period.toFixed(1)} min</bdi>`;
+          drawCurrentLab();
+        };
+
+        orb.addEventListener('input', updateMeters);
+        updateMeters();
+
+        launchBtn.addEventListener('click', () => {
+          sound.playAction();
+          startSimulationLoop();
+        });
+
+        quizBtn.addEventListener('click', () => {
+          sound.playPageFlip();
+          showModal("اكتشف بنفسك (٣) ص ٢٣ - مركز أبحاث الفضاء الكويتي", `
+            <strong>تصنيف المشاريع الفيزيائية بالمنهج:</strong><br>
+            • هبوط مسبار فضائي على القمر: <strong>فيزياء كلاسيكية</strong> (كتلة كبيرة، سرعة عادية).<br>
+            • دراسة الثقب الأسود M87: <strong>فيزياء حديثة - النسبية</strong> (كتلة هائلة، سرعة فائقة).<br>
+            • تصميم معالج ذكي للأجهزة: <strong>فيزياء حديثة - ميكانيكا الكم</strong> (كتلة ذرية دقيقة).
+          `);
+        });
+      }
+
+      if (idx === 1) {
+        const unitSel = document.getElementById('ch1_unit_sel');
+        const distRange = document.getElementById('ch1_dist');
+        const distTxt = document.getElementById('ch1_dist_txt');
+        const burnBtn = document.getElementById('ch1_burnThruster');
+        const dimBtn = document.getElementById('ch1_dimTable');
+
+        const updateMeters = () => {
+          const d = parseFloat(distRange.value);
+          distTxt.innerHTML = `<bdi dir="ltr">${d} km</bdi>`;
+          const isSi = unitSel.value === 'si';
+
+          document.getElementById('m1_sys_txt').innerHTML = isSi ? 'النظام الدولي SI (N)' : '<span style="color:#dc2626;">نظام إنجليزي خاطئ!</span>';
+          document.getElementById('m1_force').innerHTML = isSi ? '450 N' : '101 lbf (خطأ!)';
+          document.getElementById('m1_status').innerHTML = isSi ? '<span style="color:#15803d;">مدار آمن ومستقر ✔️</span>' : '<span style="color:#dc2626;">احتراق وانفجار في الغلاف ❌</span>';
+          drawCurrentLab();
+        };
+
+        unitSel.addEventListener('change', updateMeters);
+        distRange.addEventListener('input', updateMeters);
+        updateMeters();
+
+        burnBtn.addEventListener('click', () => {
+          if (unitSel.value === 'si') {
+            sound.playSuccess();
+            showModal("نجاح المهمة المدارية! 🛰️", `بفضل اعتماد النظام الدولي للوحدات (المتر والنيوتن)، دخل المسبار مداره المخطط حول المريخ بدقة متناهية كما يوصي كتاب الفيزياء (ص ٣٠)!`);
+          } else {
+            sound.playBrake();
+            showModal("كارثة انفجار المسبار كما حدث عام ١٩٩٩م! 💥", `بسبب استخدام نظام باوند-قوة إنجليزي بدلاً من النيوتن الدولي، كانت قوة الكبح أقل من المطلوب، فاصطدم المسبار بالغلاف الجوي للمريخ وتحول إلى حطام (ص ٣٠)!`);
+          }
+        });
+
+        dimBtn.addEventListener('click', () => {
+          sound.playPageFlip();
+          showModal("معادلات الأبعاد للكميات المشتقة (ص ٣٢ - ٣٣)", `
+            • الطول: <bdi dir="ltr">[L]</bdi> | الكتلة: <bdi dir="ltr">[M]</bdi> | الزمن: <bdi dir="ltr">[T]</bdi><br>
+            • السرعة: <bdi dir="ltr">v = Distance/Time ⟹ [L / T] ⟹ m/s</bdi><br>
+            • التسارع: <bdi dir="ltr">a = Δv/Δt ⟹ [L / T²] ⟹ m/s²</bdi><br>
+            • القوة (نيوتن الثاني): <bdi dir="ltr">F = m · a ⟹ [M · L / T²] ⟹ kg·m/s² = N</bdi>.
+          `);
+        });
+      }
+
+      if (idx === 2) {
+        const dxRange = document.getElementById('ch2_dx');
+        const dyRange = document.getElementById('ch2_dy');
+        const dxTxt = document.getElementById('ch2_dx_txt');
+        const dyTxt = document.getElementById('ch2_dy_txt');
+        const driveBtn = document.getElementById('ch2_driveCar');
+        const circleBtn = document.getElementById('ch2_circleEx');
+
+        const updateMeters = () => {
+          const l1 = parseFloat(dxRange.value);
+          const ly = parseFloat(dyRange.value);
+          dxTxt.innerHTML = `<bdi dir="ltr">${l1} km</bdi>`;
+          dyTxt.innerHTML = `<bdi dir="ltr">${ly} km</bdi>`;
+
+          const dist = 2 * l1 + ly;
+          const disp = ly;
+          const t = 2; // ساعتان كما بمثال ص 40
+          document.getElementById('m2_d').innerHTML = `<bdi dir="ltr">${dist.toFixed(1)} km</bdi>`;
+          document.getElementById('m2_dx').innerHTML = `<bdi dir="ltr">${disp.toFixed(1)} km جنوباً</bdi>`;
+          document.getElementById('m2_vs').innerHTML = `<bdi dir="ltr">${(dist / t).toFixed(2)} km/h</bdi>`;
+          document.getElementById('m2_vv').innerHTML = `<bdi dir="ltr">${(disp / t).toFixed(2)} km/h</bdi>`;
+          drawCurrentLab();
+        };
+
+        dxRange.addEventListener('input', updateMeters);
+        dyRange.addEventListener('input', updateMeters);
+        updateMeters();
+
+        driveBtn.addEventListener('click', () => {
+          sound.playAction();
+          const l1 = parseFloat(dxRange.value);
+          const ly = parseFloat(dyRange.value);
+          simState.cars = [{
+            type: 'path_car',
+            l1: l1,
+            ly: ly,
+            totalDist: 2 * l1 + ly,
+            totalTime: 4.5,
+            startTime: performance.now(),
+            done: false,
+            trail: []
+          }];
+          startSimulationLoop();
+        });
+
+        circleBtn.addEventListener('click', () => {
+          sound.playPageFlip();
+          showModal("مثال (١) نصف الدائرة ص ٣٩", `
+            جسم تحرك على نصف محيط دائرة نصف قطرها <bdi dir="ltr">r = 4 m</bdi>:<br>
+            • المسافة المقطوعة (d): <bdi dir="ltr">π · r = 3.14 × 4 = 12.56 m</bdi>.<br>
+            • الإزاحة (Δx⃗): أقصر خط مستقيم بين البداية والنهاية = القطر = <bdi dir="ltr">2r = 8 m</bdi> غرباً!
+          `);
+        });
+      }
+
+      if (idx === 3) {
+        const massRange = document.getElementById('ch3_mass');
+        const massTxt = document.getElementById('ch3_mass_txt');
+        const airbagSel = document.getElementById('ch3_airbag_sel');
+        const releaseBtn = document.getElementById('ch3_releaseCart');
+        const brakeBtn = document.getElementById('ch3_brakeTest');
+
+        const updateMeters = () => {
+          const m = parseFloat(massRange.value);
+          massTxt.innerHTML = `<bdi dir="ltr">${m} g</bdi>`;
+          const a = (m / 100) * 1.8;
+          document.getElementById('m3_accel').innerHTML = `<bdi dir="ltr">${a.toFixed(2)} m/s²</bdi>`;
+          drawCurrentLab();
+        };
+
+        massRange.addEventListener('input', updateMeters);
+        updateMeters();
+
+        releaseBtn.addEventListener('click', () => {
+          sound.playAction();
+          simState.cartActive = true;
+          simState.cartStartTime = performance.now();
+          simState.cartTotalTime = 3.0;
+          document.getElementById('m3_v1').innerHTML = `<bdi dir="ltr">0.4 m/s</bdi>`;
+          document.getElementById('m3_v2').innerHTML = `<bdi dir="ltr">1.8 m/s</bdi>`;
+          startSimulationLoop();
+        });
+
+        brakeBtn.addEventListener('click', () => {
+          const withAirbag = airbagSel.value === 'with';
+          if (withAirbag) {
+            sound.playSuccess();
+            document.getElementById('m3_impact_t').innerHTML = `<bdi dir="ltr">0.35 s (آمن)</bdi>`;
+            showModal("الحماية بالوسادة الهوائية ص ٤٦", `زيادة زمن التصادم قللت التسارع وقوة الصدمة المؤثرة على الراكب، فنجا بفضل الله ثم بقوانين الفيزياء!`);
+          } else {
+            sound.playBrake();
+            document.getElementById('m3_impact_t').innerHTML = `<bdi dir="ltr">0.02 s (خطر جداً)</bdi>`;
+            showModal("صدمة عنيفة بدون وسادة هوائية!", `التوقف اللحظي في زمن ضئيل جداً (<bdi dir="ltr">0.02 s</bdi>) يولد تسارعاً سالباً هائلاً وقوة صدمة مدمرة (ص ٤٦).`);
+          }
+        });
+      }
+
+      if (idx === 4) {
+        const v0 = document.getElementById('ch4_v0');
+        const a = document.getElementById('ch4_a');
+        const v0Txt = document.getElementById('ch4_v0_txt');
+        const aTxt = document.getElementById('ch4_a_txt');
+        const brakeBtn = document.getElementById('ch4_brakeSim');
+        const jahraBtn = document.getElementById('ch4_jahraRace');
+
+        const updateMeters = () => {
+          const speed = parseFloat(v0.value);
+          const accel = parseFloat(a.value);
+          v0Txt.innerHTML = `<bdi dir="ltr">${speed} m/s</bdi>`;
+          aTxt.innerHTML = `<bdi dir="ltr">${accel} m/s²</bdi>`;
+
+          const stopD = - (speed * speed) / (2 * accel);
+          const stopT = Math.abs(speed / accel);
+
+          document.getElementById('m4_v0').innerHTML = `<bdi dir="ltr">${speed.toFixed(1)} m/s</bdi>`;
+          document.getElementById('m4_stop_d').innerHTML = `<bdi dir="ltr">${stopD.toFixed(1)} m</bdi>`;
+          document.getElementById('m4_stop_t').innerHTML = `<bdi dir="ltr">${stopT.toFixed(1)} s</bdi>`;
+          drawCurrentLab();
+        };
+
+        v0.addEventListener('input', updateMeters);
+        a.addEventListener('input', updateMeters);
+        updateMeters();
+
+        brakeBtn.addEventListener('click', () => {
+          sound.playBrake();
+          const speed = parseFloat(v0.value);
+          const accel = parseFloat(a.value);
+          const stopT = Math.abs(speed / accel);
+          simState.cars = [{
+            type: 'brake_car',
+            v0: speed,
+            a: accel,
+            totalTime: stopT,
+            startTime: performance.now(),
+            done: false
+          }];
+          startSimulationLoop();
+        });
+
+        jahraBtn.addEventListener('click', () => {
+          sound.playBrake();
+          const speed1 = 20; // 72 km/h
+          const speed2 = 40; // 144 km/h (ضعف السرعة)
+          const accel = -5;
+          const t1 = Math.abs(speed1 / accel);
+          const t2 = Math.abs(speed2 / accel);
+
+          simState.cars = [
+            { type: 'stopping_car', name: 'السيارة (أ) v₀', v0: speed1, a: accel, totalTime: t1, color: '#0284c7', yOffset: -25, startTime: performance.now(), done: false },
+            { type: 'stopping_car', name: 'السيارة (ب) 2v₀', v0: speed2, a: accel, totalTime: t2, color: '#dc2626', yOffset: 25, startTime: performance.now(), done: false }
+          ];
+          startSimulationLoop();
+          showModal("نتيجة تحقيق طريق الجهراء ص ٥٧", `
+            السيارة (أ) تسير بسرعة <bdi dir="ltr">v₀ = 20 m/s</bdi> توقفت بعد <bdi dir="ltr">40 m</bdi>.<br>
+            السيارة (ب) تسير بضعف السرعة <bdi dir="ltr">2v₀ = 40 m/s</bdi> توقفت بعد <bdi dir="ltr">160 m</bdi>!<br>
+            <strong>مضاعفة السرعة ضاعفت مسافة التوقف ٤ أضعاف تماماً!</strong>
+          `);
+        });
+      }
+    }
+
+    /**
+     * رسم المشاهد التفاعلية لكل فصل
+     */
+    function drawCurrentLab() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, w, h);
+
+      drawPencilGrid(w, h);
+
+      if (currentChapterIndex === 0) drawChapter0(w, h);
+      else if (currentChapterIndex === 1) drawChapter1(w, h);
+      else if (currentChapterIndex === 2) drawChapter2(w, h);
+      else if (currentChapterIndex === 3) drawChapter3(w, h);
+      else if (currentChapterIndex === 4) drawChapter4(w, h);
+    }
+
+    function drawPencilGrid(w, h) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(180, 150, 120, 0.22)';
+      ctx.lineWidth = 0.8;
+      const step = 25;
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // الفصل الأول: مدار كويت سات-١ حول كوكب الأرض
+    function drawChapter0(w, h) {
+      const cx = w / 2;
+      const cy = h / 2;
+      const alt = parseFloat(document.getElementById('ch0_orbit').value);
+      const orbitR = 85 + (alt / 1000) * 45;
+
+      ctx.save();
+      // رسم المدار المنقط
+      ctx.strokeStyle = 'rgba(74, 52, 116, 0.4)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, orbitR * 1.3, orbitR * 0.75, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // كوكب الأرض بالمركز
+      ctx.beginPath();
+      ctx.arc(cx, cy, 42, 0, Math.PI * 2);
+      const earthGrad = ctx.createRadialGradient(cx - 10, cy - 10, 5, cx, cy, 42);
+      earthGrad.addColorStop(0, '#60a5fa');
+      earthGrad.addColorStop(0.7, '#1d4ed8');
+      earthGrad.addColorStop(1, '#1e1b4b');
+      ctx.fillStyle = earthGrad;
+      ctx.fill();
+
+      // خريطة الكويت والخليج على الكوكب
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.arc(cx + 8, cy - 8, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 10px Tajawal, sans-serif';
+      ctx.fillText('كوكب الأرض', cx - 22, cy + 4);
+
+      // موضع قمر كويت سات-١ في مداره
+      const ang = simState.satAngle;
+      const satX = cx + Math.cos(ang) * (orbitR * 1.3);
+      const satY = cy + Math.sin(ang) * (orbitR * 0.75);
+
+      drawKuwaitSat(satX, satY);
+
+      ctx.restore();
+    }
+
+    function drawKuwaitSat(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      // جسم القمر المكعب كويت سات-١ (ص ١٨)
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-12, -12, 24, 24);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-12, -12, 24, 24);
+
+      // الألواح الشمسية الزرقاء
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(-32, -8, 18, 16);
+      ctx.fillRect(14, -8, 18, 16);
+      ctx.strokeStyle = '#bae6fd';
+      ctx.strokeRect(-32, -8, 18, 16);
+      ctx.strokeRect(14, -8, 18, 16);
+
+      // هوائي الاتصال
+      ctx.strokeStyle = '#c88a2c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -12);
+      ctx.lineTo(0, -22);
+      ctx.stroke();
+
+      ctx.fillStyle = '#4a3474';
+      ctx.font = 'bold 9px Tajawal, sans-serif';
+      ctx.fillText('كويت سات-١', -24, 26);
+
+      ctx.restore();
+    }
+
+    // الفصل الثاني: مسبار المريخ والوحدات ص ٣٠
+    function drawChapter1(w, h) {
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx.save();
+      // سطح كوكب المريخ الأحمر
+      ctx.beginPath();
+      ctx.arc(w - 30, cy, 90, 0, Math.PI * 2);
+      const marsGrad = ctx.createRadialGradient(w - 30, cy, 20, w - 30, cy, 90);
+      marsGrad.addColorStop(0, '#f87171');
+      marsGrad.addColorStop(0.8, '#dc2626');
+      marsGrad.addColorStop(1, '#450a0a');
+      ctx.fillStyle = marsGrad;
+      ctx.fill();
+
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 12px Tajawal, sans-serif';
+      ctx.fillText('المريخ', w - 75, cy + 4);
+
+      // رسم المسبار في مسار الاقتراب
+      const probeX = 110;
+      const probeY = cy;
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(probeX - 18, probeY - 14, 36, 28);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(probeX - 18, probeY - 14, 36, 28);
+
+      // درع الحماية والمحرك
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(probeX + 18, probeY - 14);
+      ctx.lineTo(probeX + 28, probeY);
+      ctx.lineTo(probeX + 18, probeY + 14);
+      ctx.closePath();
+      ctx.fill();
+
+      // شعاع كبح المحرك النفاث
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(probeX - 18, probeY - 6);
+      ctx.lineTo(probeX - 45, probeY);
+      ctx.lineTo(probeX - 18, probeY + 6);
+      ctx.closePath();
+      ctx.fill();
+
+      drawArrow(probeX, probeY - 35, probeX + 70, probeY - 35, '#0284c7', 'المسار المحسوب بالـ SI');
+
+      ctx.restore();
+    }
+
+    // الفصل الثالث: مسار السيارة ص ٤٠
+    function drawChapter2(w, h) {
+      const dx1 = parseFloat(document.getElementById('ch2_dx').value);
+      const dy = parseFloat(document.getElementById('ch2_dy').value);
+
+      const ox = w / 2 - 110;
+      const oy = h / 2 - 45;
+      const scale = 40;
+
+      const p1 = { x: ox, y: oy };
+      const p2 = { x: ox + dx1 * scale, y: oy };
+      const p3 = { x: ox + dx1 * scale, y: oy + dy * scale };
+      const p4 = { x: ox, y: oy + dy * scale };
+
+      ctx.save();
+      // الطريق العريض
+      ctx.strokeStyle = 'rgba(74, 52, 116, 0.15)';
+      ctx.lineWidth = 26;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.lineTo(p4.x, p4.y);
+      ctx.stroke();
+
+      // خط المسار المنقط (المسافة d)
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.lineTo(p3.x, p3.y);
+      ctx.lineTo(p4.x, p4.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // سهم الإزاحة المستقيم (أخضر)
+      drawArrow(p1.x, p1.y, p4.x, p4.y, '#15803d', `الإزاحة Δx⃗ = ${dy} km جنوباً`);
+
+      drawPin(p1.x, p1.y, '#16a34a', 'البداية');
+      drawPin(p4.x, p4.y, '#dc2626', 'النهاية');
+
+      let carPos = { x: p1.x, y: p1.y, angle: 0 };
+      if (simState.cars.length > 0 && simState.cars[0].type === 'path_car') {
+        const c = simState.cars[0];
+        const now = performance.now();
+        const elapsed = Math.min(c.totalTime, (now - c.startTime) / 1000);
+        const frac = elapsed / c.totalTime;
+        const curD = frac * c.totalDist;
+
+        if (curD <= c.l1) {
+          carPos.x = p1.x + (curD / c.l1) * (p2.x - p1.x);
+          carPos.y = p1.y;
+          carPos.angle = 0;
+        } else if (curD <= c.l1 + c.ly) {
+          carPos.x = p2.x;
+          carPos.y = p2.y + ((curD - c.l1) / c.ly) * (p3.y - p2.y);
+          carPos.angle = Math.PI / 2;
+        } else {
+          carPos.x = p3.x - ((curD - c.l1 - c.ly) / c.l1) * (p3.x - p4.x);
+          carPos.y = p3.y;
+          carPos.angle = Math.PI;
+        }
+      }
+
+      drawOrientedCar(carPos.x, carPos.y, carPos.angle, '#0284c7');
+
+      ctx.restore();
+    }
+
+    // الفصل الرابع: المضمار الهوائي والبوابات الضوئية ص ٤٤
+    function drawChapter3(w, h) {
+      const cy = h / 2 + 10;
+      ctx.save();
+
+      // سكة المضمار الهوائي المعدنية
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(40, cy + 12, w - 80, 16);
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(40, cy + 12, w - 80, 16);
+
+      // ثقوب الهواء الصغيرة على السطح
+      ctx.fillStyle = '#334155';
+      for (let x = 60; x < w - 80; x += 22) {
+        ctx.beginPath();
+        ctx.arc(x, cy + 16, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // البوابتان الضوئيتان (ص ٤٤)
+      drawPhotoGate(120, cy);
+      drawPhotoGate(w - 180, cy);
+
+      // البكرة في الطرف الأيمن
+      ctx.beginPath();
+      ctx.arc(w - 55, cy + 12, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#374151';
+      ctx.fill();
+
+      // موضع العربة
+      let cartX = 65;
+      if (simState.cartActive) {
+        const now = performance.now();
+        const elapsed = Math.min(simState.cartTotalTime, (now - simState.cartStartTime) / 1000);
+        const frac = elapsed / simState.cartTotalTime;
+        cartX = 65 + frac * (w - 260);
+      }
+
+      // رسم العربة
+      ctx.fillStyle = '#4a3474';
+      ctx.fillRect(cartX, cy - 8, 45, 18);
+      ctx.strokeStyle = '#2b1f42';
+      ctx.strokeRect(cartX, cy - 8, 45, 18);
+
+      // شراع القطع الضوئي فوق العربة
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(cartX + 18, cy - 26, 8, 18);
+
+      // خيط الجر والثقل المعلق
+      ctx.strokeStyle = '#c88a2c';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cartX + 45, cy + 2);
+      ctx.lineTo(w - 55, cy + 2);
+      ctx.lineTo(w - 55, cy + 45);
+      ctx.stroke();
+
+      // الثقل المتدلي (القوة المسببة للتسارع F = mg)
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(w - 61, cy + 45, 12, 16);
+
+      ctx.restore();
+    }
+
+    function drawPhotoGate(x, cy) {
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(x - 5, cy - 35, 10, 50);
+      // مصباح الأشعة الضوئية الأحمر
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(x, cy - 20, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#4a3474';
+      ctx.font = 'bold 9px Tajawal, sans-serif';
+      ctx.fillText('بوابة ضوئية', x - 20, cy - 42);
+      ctx.restore();
+    }
+
+    // الفصل الخامس: معادلات الحركة ومسافة التوقف ص ٤٨ و ٥٧
+    function drawChapter4(w, h) {
+      const v0 = parseFloat(document.getElementById('ch4_v0').value);
+      const a = parseFloat(document.getElementById('ch4_a').value);
+      const stopD = - (v0 * v0) / (2 * a);
+
+      const ox = 70;
+      const cy = h / 2 + 10;
+      const scale = (w - 160) / Math.max(160, stopD * 2);
+
+      ctx.save();
+      // رسم الإسفلت
+      ctx.fillStyle = '#374151';
+      ctx.fillRect(ox, cy - 18, w - ox - 20, 36);
+
+      let carX = ox;
+      if (simState.cars.length > 0 && simState.cars[0].type === 'brake_car') {
+        const car = simState.cars[0];
+        const now = performance.now();
+        const t = Math.min(car.totalTime, (now - car.startTime) / 1000);
+        const curD = car.v0 * t + 0.5 * car.a * t * t;
+        carX = ox + curD * scale;
+      } else {
+        carX = ox + stopD * scale;
+      }
+
+      // خطوط آثار الإطارات السوداء (Skid marks) على شارع الخليج ص ٤٨
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(ox, cy);
+      ctx.lineTo(carX, cy);
+      ctx.stroke();
+
+      drawCar(carX, cy, '#0284c7', `v₀=${v0} m/s ⟹ Δx=${stopD.toFixed(1)}m`);
+
+      ctx.restore();
+    }
+
+    function drawOrientedCar(x, y, angleRad, color) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angleRad);
+
+      ctx.beginPath();
+      ctx.ellipse(0, 4, 18, 9, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(30, 20, 50, 0.3)';
+      ctx.fill();
+
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.roundRect(-16, -9, 32, 18, [6, 8, 8, 6]);
+      ctx.fill();
+      ctx.strokeStyle = '#1e1b2e';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#bae6fd';
+      ctx.fillRect(4, -6, 5, 12);
+      ctx.fillRect(-8, -6, 4, 12);
+
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(14, -7, 2, 4);
+      ctx.fillRect(14, 3, 2, 4);
+
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(-12, -12, 7, 3);
+      ctx.fillRect(6, -12, 7, 3);
+      ctx.fillRect(-12, 9, 7, 3);
+      ctx.fillRect(6, 9, 7, 3);
+
+      ctx.restore();
+    }
+
+    function drawCar(x, y, color, label) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.fillRect(x - 20, y - 10, 40, 20);
+      ctx.strokeStyle = '#1e1b2e';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x - 20, y - 10, 40, 20);
+
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(x - 16, y - 13, 8, 4);
+      ctx.fillRect(x + 8, y - 13, 8, 4);
+      ctx.fillRect(x - 16, y + 9, 8, 4);
+      ctx.fillRect(x + 8, y + 9, 8, 4);
+
+      if (label) {
+        ctx.fillStyle = color;
+        ctx.font = 'bold 10px Tajawal, sans-serif';
+        ctx.fillText(label, x - 25, y - 16);
+      }
+      ctx.restore();
+    }
+
+    function drawPin(x, y, color, label) {
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.fillStyle = '#1e1b2e';
+      ctx.font = 'bold 11px Tajawal, sans-serif';
+      ctx.fillText(label, x - 12, y - 10);
+    }
+
+    function drawArrow(fromX, fromY, toX, toY, color, label) {
+      const headlen = 10;
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = 2.5;
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+
+      if (label) {
+        ctx.font = 'bold 11px Tajawal, sans-serif';
+        ctx.fillStyle = color;
+        ctx.fillText(label, (fromX + toX) / 2 - 20, (fromY + toY) / 2 - 8);
+      }
+      ctx.restore();
+    }
+
+    // ==================== أزرار التحكم والتنقل ====================
+
+    prevPageBtn.addEventListener('click', () => {
+      if (currentChapterIndex > 0) loadChapter(currentChapterIndex - 1);
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      if (currentChapterIndex < chaptersData.length - 1) loadChapter(currentChapterIndex + 1);
+    });
+
+    document.querySelectorAll('.book-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const c = parseInt(tab.getAttribute('data-chapter'), 10);
+        loadChapter(c);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        if (currentChapterIndex < chaptersData.length - 1) loadChapter(currentChapterIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        if (currentChapterIndex > 0) loadChapter(currentChapterIndex - 1);
+      }
+    });
+
+    let touchStartX = 0;
+    window.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (diff > 60) {
+        if (currentChapterIndex > 0) loadChapter(currentChapterIndex - 1);
+      } else if (diff < -60) {
+        if (currentChapterIndex < chaptersData.length - 1) loadChapter(currentChapterIndex + 1);
+      }
+    }, { passive: true });
+
+    let isTeacher = false;
+    teacherModeBtn.addEventListener('click', () => {
+      sound.playPageFlip();
+      isTeacher = !isTeacher;
+      document.body.classList.toggle('teacher-mode', isTeacher);
+      teacherModeBtn.innerHTML = isTeacher ? '<span>📖 الوضع العادي</span>' : '<span>👨‍🏫 وضع المعلم</span>';
+      setTimeout(() => {
+        resizeCanvas();
+        drawCurrentLab();
+      }, 350);
+    });
+
+    toggleSoundBtn.addEventListener('click', () => {
+      sound.muted = !sound.muted;
+      soundIcon.innerText = sound.muted ? '🔇 الصوت: مكتوم' : '🔊 الصوت: يعمل';
+      if (!sound.muted) sound.playPageFlip();
+    });
+
+    let isDark = false;
+    themeToggleBtn.addEventListener('click', () => {
+      sound.playPageFlip();
+      isDark = !isDark;
+      document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeIcon.innerText = isDark ? '☀️ وضع النهار' : '🌙 وضع المطالعة';
+      drawCurrentLab();
+    });
+
+    helpBtn.addEventListener('click', () => {
+      sound.playPageFlip();
+      showModal("الكتاب الحيّ - فيزياء الصف العاشر (ص ٤ إلى ٦٠)", `
+        <strong>المحتوى المنهجي المعتمد (منهج دولة الكويت):</strong><br>
+        • طموح كويت سات-١ ومجالات علم الفيزياء (ص ٤ إلى ٢٧).<br>
+        • النظام الدولي للوحدات ومعادلة الأبعاد (ص ٢٨ إلى ٣٥).<br>
+        • المسافة والإزاحة والسرعتين العددية والمتجهة (ص ٣٦ إلى ٤١).<br>
+        • مفهوم التسارع ومضمار الهواء والوسائد الهوائية (ص ٤٢ إلى ٤٦).<br>
+        • معادلات الحركة الثلاث وتحقيق حوادث شارع الخليج والجهراء (ص ٤٧ إلى ٦٠).<br><br>
+        <strong>التقنيات:</strong> ثلاثي الأبعاد، محاكاة فيزيائية حية، يعمل بدون إنترنت بملف واحد.
+      `);
+    });
+
+    window.onload = function() {
+      loadChapter(0);
+    };
+  </script>
+</body>
+</html>

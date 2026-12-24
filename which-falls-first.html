@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نشاط عملي (۲) : أيهما يسقط أولًا؟</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Amiri for authentic Arabic textbook typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #d1d5db;
+      user-select: none;
+    }
+
+    .book-font {
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .custom-dotted-line {
+      border-bottom: 2px dotted #8b8394;
+      min-height: 28px;
+    }
+
+    /* Glass tube reflection effects */
+    .glass-tube {
+      background: linear-gradient(90deg, 
+        rgba(255,255,255,0.7) 0%, 
+        rgba(240,248,255,0.2) 20%, 
+        rgba(255,255,255,0.05) 50%, 
+        rgba(220,235,250,0.3) 80%, 
+        rgba(255,255,255,0.75) 100%);
+      box-shadow: inset 0 0 10px rgba(0,0,0,0.08), 0 4px 10px rgba(0,0,0,0.05);
+      border: 2.5px solid #2b2b2b;
+      position: relative;
+    }
+
+    /* Hardware valve and caps */
+    .tube-cap {
+      background: #737373;
+      border: 2px solid #2b2b2b;
+    }
+
+    .tube-valve {
+      background: #4b5563;
+      border: 2px solid #1f2937;
+    }
+
+    /* Custom Checkbox */
+    .custom-box {
+      width: 28px;
+      height: 28px;
+      border: 2.5px solid #374151;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      transition: all 0.2s;
+    }
+    .custom-box:hover {
+      border-color: #70587c;
+      background: #faf5ff;
+    }
+
+    /* Smooth physics objects rendering */
+    .sim-coin {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #b45309, #78350f 70%, #451a03 100%);
+      border: 1px solid #291203;
+      box-shadow: 1px 2px 4px rgba(0,0,0,0.35);
+      position: absolute;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+
+    .sim-feather {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 32px;
+      height: 14px;
+      z-index: 9;
+      pointer-events: none;
+      filter: drop-shadow(1px 2px 3px rgba(0,0,0,0.25));
+      transition: transform 0.05s linear;
+    }
+
+    /* Air particle animation inside tube */
+    .air-particle {
+      position: absolute;
+      background: rgba(147, 197, 253, 0.45);
+      border-radius: 50%;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Corner Page fold graphic */
+    .corner-triangle-1 {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 140px 0 0 140px;
+      border-color: transparent transparent transparent #684f6e;
+      z-index: 20;
+    }
+    .corner-triangle-2 {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 95px 0 0 95px;
+      border-color: transparent transparent transparent #84688c;
+      z-index: 21;
+    }
+    /* AI Pulse & Shimmer Effects */
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .ai-shimmer {
+      background: linear-gradient(90deg, #f3e8ff 25%, #ede9fe 50%, #f3e8ff 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.8s infinite;
+    }
+    .ai-badge {
+      background: linear-gradient(135deg, #7e22ce, #9333ea);
+    }
+  </style>
+</head>
+<body class="py-6 px-2 sm:px-6 flex justify-center items-center min-h-screen">
+
+  <!-- Main Textbook Page Wrapper -->
+  <div class="relative w-full max-w-4xl bg-[#fbfbfb] rounded-lg shadow-2xl p-6 sm:p-12 overflow-hidden border border-gray-300">
+    
+    <!-- Page Title Header -->
+    <div class="text-right mb-5 pr-2 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+      <h1 class="text-2xl sm:text-3xl font-bold text-[#756281] inline-flex items-center gap-2">
+        <span>نشاط عملي (۲) : أيهما يسقط أولًا؟</span>
+      </h1>
+      <button onclick="toggleTutorModal(true)" class="ai-badge text-white px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition flex items-center gap-1.5 hover:scale-105 active:scale-95">
+        <span>✨ اسأل المعلم الذكي (AI)</span>
+      </button>
+    </div>
+
+    <!-- Required Tools Box -->
+    <div class="bg-[#f1eff4] rounded-2xl p-4 sm:p-5 mb-7 text-right text-gray-800 border border-[#e2dde7] shadow-sm">
+      <h2 class="text-lg sm:text-xl font-bold text-gray-900 mb-2">
+        تحتاج إلى الأدوات التالية:
+      </h2>
+      <p class="text-base sm:text-lg font-medium text-gray-700 leading-relaxed">
+        أنبوبة زجاجية – مضخة تفريغ هواء – ريشة – عملة معدنية.
+      </p>
+    </div>
+
+    <!-- Main Activity Frame (Same purple rounded border as textbook) -->
+    <div class="border-[2.5px] border-[#7a6486] rounded-2xl p-4 sm:p-8 bg-white relative shadow-sm">
+      
+      <!-- Activity Heading inside border -->
+      <div class="text-right mb-6">
+        <h3 class="text-lg sm:text-xl font-bold text-[#756281]">
+          خطوات إجراء النشاط :
+        </h3>
+      </div>
+
+      <!-- Content Grid: Left side contains Tubes & interactive simulation, Right side contains steps & answers -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Right Column: Textbook Steps and Questions -->
+        <div class="lg:col-span-7 order-2 lg:order-2 space-y-6 text-right">
+          
+          <!-- Experiment Phase 1: In Air -->
+          <div class="space-y-2 bg-[#fcfaff] p-3 rounded-xl border border-dashed border-[#dcd2e4]">
+            <p class="text-base sm:text-lg font-bold text-gray-800">
+              ١ . ضع الريشة و العملة في طرف الأنبوبة الزجاجية وأغلقها بإحكام.
+            </p>
+            <p class="text-base sm:text-lg font-bold text-gray-800">
+              ٢ . ثبّت الأنبوبة باتجاه رأسي وراقب ما يحدث للريشة والعملة عند إسقاطهما معًا . ما الذي يصل إلى الطرف الثاني أولًا ؟
+            </p>
+            <!-- Interactive Dotted Line / Answer input -->
+            <div class="relative mt-2">
+              <input type="text" id="answer1" 
+                placeholder="اكتب ما تلاحظه هنا (أو أجرِ المحاكاة أولًا)..." 
+                class="w-full bg-transparent custom-dotted-line text-purple-900 font-semibold focus:outline-none px-2 py-1 placeholder-gray-400 text-base">
+              <button onclick="revealHint(1)" class="text-xs text-[#756281] hover:underline font-bold mt-1 inline-block">
+                💡 إظهار الإجابة النموذجية
+              </button>
+            </div>
+          </div>
+
+          <!-- Experiment Phase 2: In Vacuum -->
+          <div class="space-y-2 bg-[#fcfaff] p-3 rounded-xl border border-dashed border-[#dcd2e4]">
+            <p class="text-base sm:text-lg font-bold text-gray-800">
+              ١ . قم بتفريغ الأنبوبة من الهواء باستخدام المضخة الخاصة بها.
+            </p>
+            <p class="text-base sm:text-lg font-bold text-gray-800">
+              ٢ . ثبّت الأنبوبة باتجاه رأسي وراقب ماذا يحدث للريشة والعملة عند إسقاطهما معًا، ما الذي يصل إلى الطرف الثاني أولًا؟
+            </p>
+            <!-- Interactive Dotted Line / Answer input -->
+            <div class="relative mt-2">
+              <input type="text" id="answer2" 
+                placeholder="اكتب النتيجة بعد تفريغ الهواء..." 
+                class="w-full bg-transparent custom-dotted-line text-purple-900 font-semibold focus:outline-none px-2 py-1 placeholder-gray-400 text-base">
+              <button onclick="revealHint(2)" class="text-xs text-[#756281] hover:underline font-bold mt-1 inline-block">
+                💡 إظهار الإجابة النموذجية
+              </button>
+            </div>
+          </div>
+
+          <!-- Conclusion Section -->
+          <div class="pt-2">
+            <h4 class="text-lg sm:text-xl font-extrabold text-gray-900 mb-2">
+              ماذا تستنتج ؟
+            </h4>
+            <div class="relative">
+              <textarea id="answer3" rows="2" 
+                placeholder="اكتب استنتاجك العلمي هنا..." 
+                class="w-full bg-transparent custom-dotted-line text-purple-900 font-semibold focus:outline-none px-2 py-1 placeholder-gray-400 text-base resize-none"></textarea>
+              <div class="flex flex-wrap items-center gap-2 mt-2">
+                <button onclick="revealHint(3)" class="text-xs text-[#756281] hover:underline font-bold inline-block">
+                  💡 إظهار الاستنتاج النموذجي
+                </button>
+                <span class="text-gray-300 text-xs">|</span>
+                <button onclick="evaluateStudentAnswer()" id="btnAiEval" class="text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-100/80 hover:bg-purple-200/90 px-2.5 py-1 rounded-md transition flex items-center gap-1">
+                  <span>🤖 قيّم إجابتي بالذكاء الاصطناعي</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- AI Evaluation Result Box -->
+            <div id="aiFeedbackBox" class="hidden mt-3 p-3.5 rounded-xl border border-purple-200 bg-[#faf7fd] text-xs sm:text-sm transition-all">
+              <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-purple-100">
+                <span class="font-bold text-purple-900 flex items-center gap-1.5">
+                  <span>✨</span> تقييم المعلم الذكي (Gemini)
+                </span>
+                <button onclick="closeAiFeedback()" class="text-gray-400 hover:text-gray-600 font-bold px-1 text-sm">✕</button>
+              </div>
+              <div id="aiFeedbackContent" class="text-gray-700 leading-relaxed"></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Left Column: The Interactive Glass Tubes exactly matching book art -->
+        <div class="lg:col-span-5 order-1 lg:order-1 flex flex-col items-center justify-center">
+          
+          <!-- Simulation Interactive Controls Bar -->
+          <div class="w-full mb-4 flex flex-wrap items-center justify-center gap-2 bg-[#f4f1f7] p-2 rounded-xl border border-[#ded5e6]">
+            <button id="btnDrop" onclick="startDrop()" class="px-4 py-2 bg-[#6f567c] hover:bg-[#5b4367] active:scale-95 text-white text-sm font-bold rounded-lg shadow transition flex items-center gap-1">
+              <span>🔄 إسقاط / إعادة التجربة</span>
+            </button>
+            <button id="btnPump" onclick="toggleAirPump()" class="px-3 py-2 bg-white hover:bg-purple-50 text-gray-700 text-xs sm:text-sm font-bold rounded-lg border border-purple-200 shadow-sm transition flex items-center gap-1">
+              <span id="pumpIcon">💨</span>
+              <span id="pumpLabel">تفريغ الأنبوبة (ب)</span>
+            </button>
+          </div>
+
+          <!-- Tubes Stage Container -->
+          <div class="relative flex items-end justify-center gap-8 sm:gap-10 h-[380px] w-full pt-4 select-none">
+            
+            <!-- TUBE A: Tube WITH AIR (الأنبوبة أ - بها هواء) -->
+            <div class="flex flex-col items-center">
+              <div class="text-xs font-bold text-gray-500 mb-1">الأنبوبة (أ)</div>
+              
+              <!-- Valve Top -->
+              <div class="relative flex flex-col items-center">
+                <!-- Top cock tap -->
+                <div class="w-2.5 h-6 tube-valve rounded-t"></div>
+                <div class="w-8 h-2 tube-valve absolute top-2 rounded-sm"></div>
+                <!-- Main Lid -->
+                <div class="w-16 h-3 tube-cap rounded-t-md shadow"></div>
+              </div>
+
+              <!-- Glass Cylinder A -->
+              <div id="tubeA" class="glass-tube w-14 h-[280px] rounded-sm relative overflow-hidden flex justify-center">
+                <!-- Air indicator tag -->
+                <div class="absolute top-1 text-[10px] text-blue-600 bg-blue-50/70 px-1 rounded font-semibold border border-blue-200">
+                  بها هواء
+                </div>
+
+                <!-- Air particles inside Tube A -->
+                <div id="airParticlesA" class="absolute inset-0 pointer-events-none"></div>
+
+                <!-- Simulation Objects in Tube A -->
+                <!-- Coin A -->
+                <div id="coinA" class="sim-coin" style="top: 20px; left: 28px;" title="عملة معدنية"></div>
+                <!-- Feather A SVG -->
+                <div id="featherA" class="sim-feather" style="top: 20px; left: 28px;" title="ريشة">
+                  <svg viewBox="0 0 60 25" width="100%" height="100%">
+                    <path d="M2,12 C15,3 45,5 58,12 C45,20 15,22 2,12 Z" fill="#d8b27f" stroke="#78350f" stroke-width="1.2"/>
+                    <path d="M2,12 L56,12" stroke="#522004" stroke-width="1.5" stroke-linecap="round"/>
+                    <!-- Feather barbs lines -->
+                    <path d="M12,12 L22,6 M20,12 L32,6 M32,12 L44,7 M15,12 L24,18 M26,12 L37,18 M38,12 L48,17" stroke="#925c27" stroke-width="1" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Base Lid -->
+              <div class="w-16 h-3 tube-cap rounded-b-md shadow"></div>
+
+              <!-- Checkbox option for Tube A -->
+              <div class="mt-4 flex flex-col items-center">
+                <div id="checkA" onclick="selectTube('A')" class="custom-box rounded-md shadow-sm" title="اختر هذه الأنبوبة">
+                  <!-- Checkmark will be rendered dynamically -->
+                </div>
+              </div>
+            </div>
+
+            <!-- TUBE B: EVACUATED TUBE (الأنبوبة ب - مفرغة من الهواء) -->
+            <div class="flex flex-col items-center">
+              <div class="text-xs font-bold text-gray-500 mb-1">الأنبوبة (ب)</div>
+              
+              <!-- Valve Top -->
+              <div class="relative flex flex-col items-center">
+                <!-- Top cock tap -->
+                <div class="w-2.5 h-6 tube-valve rounded-t"></div>
+                <div class="w-8 h-2 tube-valve absolute top-2 rounded-sm"></div>
+                <!-- Main Lid -->
+                <div class="w-16 h-3 tube-cap rounded-t-md shadow"></div>
+              </div>
+
+              <!-- Glass Cylinder B -->
+              <div id="tubeB" class="glass-tube w-14 h-[280px] rounded-sm relative overflow-hidden flex justify-center">
+                <!-- Vacuum indicator tag -->
+                <div id="vacuumTag" class="absolute top-1 text-[10px] text-purple-700 bg-purple-50/80 px-1 rounded font-semibold border border-purple-200">
+                  مفرغة من الهواء
+                </div>
+
+                <!-- Air particles inside Tube B (removable) -->
+                <div id="airParticlesB" class="absolute inset-0 pointer-events-none opacity-0"></div>
+
+                <!-- Simulation Objects in Tube B -->
+                <!-- Coin B -->
+                <div id="coinB" class="sim-coin" style="top: 20px; left: 20px;" title="عملة معدنية"></div>
+                <!-- Feather B SVG -->
+                <div id="featherB" class="sim-feather" style="top: 20px; left: 34px;" title="ريشة">
+                  <svg viewBox="0 0 60 25" width="100%" height="100%">
+                    <path d="M2,12 C15,3 45,5 58,12 C45,20 15,22 2,12 Z" fill="#d8b27f" stroke="#78350f" stroke-width="1.2"/>
+                    <path d="M2,12 L56,12" stroke="#522004" stroke-width="1.5" stroke-linecap="round"/>
+                    <path d="M12,12 L22,6 M20,12 L32,6 M32,12 L44,7 M15,12 L24,18 M26,12 L37,18 M38,12 L48,17" stroke="#925c27" stroke-width="1" stroke-linecap="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Base Lid -->
+              <div class="w-16 h-3 tube-cap rounded-b-md shadow"></div>
+
+              <!-- Checkbox option for Tube B -->
+              <div class="mt-4 flex flex-col items-center">
+                <div id="checkB" onclick="selectTube('B')" class="custom-box rounded-md shadow-sm" title="اختر هذه الأنبوبة">
+                  <!-- Checkmark will be rendered dynamically -->
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Question Prompt Under Tubes matching the textbook -->
+          <div class="mt-3 text-center">
+            <p class="text-base sm:text-lg font-bold text-gray-900 leading-snug">
+              ضع علامة (<span class="text-green-600 font-extrabold text-xl">✓</span>) أمام الأنبوبة
+              <br>
+              المفرغة من الهواء
+            </p>
+            <div id="feedbackText" class="text-sm font-bold min-h-[22px] mt-1"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Bottom Left Decorative Corner matching the book page (٦٣) -->
+    <div class="corner-triangle-1"></div>
+    <div class="corner-triangle-2"></div>
+    <div class="absolute bottom-2 left-2.5 z-30 pointer-events-none select-none">
+      <span class="text-white font-extrabold text-2xl tracking-widest pl-2 pb-1 block">٦٣</span>
+    </div>
+
+    <!-- AI Physics Tutor Modal -->
+    <div id="tutorModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-purple-200 overflow-hidden flex flex-col max-h-[90vh] text-right">
+        <!-- Tutor Header -->
+        <div class="ai-badge p-4 text-white flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">👨‍🔬</span>
+            <div>
+              <h3 class="font-bold text-base sm:text-lg">المعلم الفيزيائي الذكي</h3>
+              <p class="text-[11px] text-purple-100">اسأل عن تجربة السقوط الحر، أنبوبة نيوتن، والجاذبية</p>
+            </div>
+          </div>
+          <button onclick="toggleTutorModal(false)" class="text-white/80 hover:text-white text-lg font-bold w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center">✕</button>
+        </div>
+
+        <!-- Suggested Prompt Chips -->
+        <div class="p-3 bg-purple-50/70 border-b border-purple-100 flex flex-wrap gap-1.5">
+          <span class="text-[11px] font-bold text-purple-800 w-full mb-0.5">أسئلة مقترحة:</span>
+          <button onclick="askPromptChip('ماذا يحدث إذا أسقطنا الريشة والعملة على سطح القمر؟')" class="text-xs bg-white text-purple-700 border border-purple-200 px-2.5 py-1 rounded-full hover:bg-purple-100 transition">
+            🌕 ماذا يحدث على سطح القمر؟
+          </button>
+          <button onclick="askPromptChip('لماذا تسقط الريشة ببطء في الهواء رغم أن الجاذبية تسحبها؟')" class="text-xs bg-white text-purple-700 border border-purple-200 px-2.5 py-1 rounded-full hover:bg-purple-100 transition">
+            🪶 لماذا تبطئ الريشة في الهواء؟
+          </button>
+          <button onclick="askPromptChip('ما أهمية تفريغ الأنبوبة من الهواء علمياً؟')" class="text-xs bg-white text-purple-700 border border-purple-200 px-2.5 py-1 rounded-full hover:bg-purple-100 transition">
+            🔬 ما دور التفريغ من الهواء؟
+          </button>
+        </div>
+
+        <!-- Chat messages container -->
+        <div id="tutorMessages" class="p-4 overflow-y-auto space-y-3 flex-1 min-h-[160px] max-h-[300px] text-sm">
+          <div class="bg-purple-50 text-purple-900 p-3 rounded-2xl rounded-tr-none border border-purple-100 leading-relaxed">
+            مرحباً بك يا بطل الفيزياء! 👋 أنا معلمك الذكي المدعوم بنموذج Gemini. اسألني أي سؤال يخطر ببالك حول تجربة أنبوبة نيوتن والسقوط الحر وسأجيبك بكل بساطة.
+          </div>
+        </div>
+
+        <!-- Chat Input Bar -->
+        <div class="p-3 border-t border-gray-200 bg-gray-50 flex items-center gap-2">
+          <input type="text" id="tutorInput" onkeydown="if(event.key === 'Enter') sendTutorQuestion()"
+            placeholder="اكتب سؤالك هنا..."
+            class="flex-1 bg-white border border-gray-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 font-medium">
+          <button id="btnSendTutor" onclick="sendTutorQuestion()" class="ai-badge text-white px-4 py-2 rounded-xl text-sm font-bold hover:opacity-90 active:scale-95 transition shadow flex items-center gap-1">
+            <span>إرسال</span>
+            <span>↵</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification Toast Modal -->
+    <div id="customToast" class="fixed bottom-6 right-6 max-w-sm bg-gray-900/90 text-white px-5 py-3 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-24 opacity-0 pointer-events-none z-50 flex items-center gap-3">
+      <span id="toastIcon" class="text-xl">✨</span>
+      <span id="toastMsg" class="text-sm font-medium"></span>
+    </div>
+
+  </div>
+
+  <script>
+    /* Audio synthesizer for sound effects (clicks, drop sounds) without external URLs */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playSound(type) {
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      
+      const now = audioCtx.currentTime;
+      if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, now);
+        osc.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === 'coinLand') {
+        // Metallic coin clink
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(2400, now);
+        osc.frequency.exponentialRampToValueAtTime(1200, now + 0.12);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === 'featherLand') {
+        // Soft rustle
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, now);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.linearRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      } else if (type === 'success') {
+        // High melody
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'pump') {
+        // Air whoosh
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.linearRampToValueAtTime(80, now + 0.2);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+      }
+    }
+
+    /* Interactive state variables */
+    let isTubeBEvacuated = true; // Tube B is initially evacuated as in the textbook
+    let isFalling = false;
+    let selectedTubeOption = null;
+
+    const tubeHeight = 280;
+    const startY = 22; // starting top position in px
+    const targetY = tubeHeight - 20; // resting position at bottom
+
+    // DOM References
+    const coinA = document.getElementById('coinA');
+    const featherA = document.getElementById('featherA');
+    const coinB = document.getElementById('coinB');
+    const featherB = document.getElementById('featherB');
+    const btnDrop = document.getElementById('btnDrop');
+    const checkA = document.getElementById('checkA');
+    const checkB = document.getElementById('checkB');
+    const feedbackText = document.getElementById('feedbackText');
+
+    /* Initialize air floating dust particles inside Tube A */
+    function setupAirParticles() {
+      const containerA = document.getElementById('airParticlesA');
+      containerA.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const p = document.createElement('div');
+        p.className = 'air-particle';
+        const size = Math.random() * 4 + 2;
+        p.style.width = size + 'px';
+        p.style.height = size + 'px';
+        p.style.top = Math.random() * 90 + '%';
+        p.style.left = Math.random() * 80 + 10 + '%';
+        containerA.appendChild(p);
+      }
+    }
+    setupAirParticles();
+
+    /* Reset objects to starting heights */
+    function resetPositions() {
+      coinA.style.top = startY + 'px';
+      featherA.style.top = startY + 'px';
+      featherA.style.transform = 'translate(-50%, -50%) rotate(0deg)';
+
+      coinB.style.top = startY + 'px';
+      featherB.style.top = startY + 'px';
+      featherB.style.transform = 'translate(-50%, -50%) rotate(0deg)';
+    }
+    resetPositions();
+
+    function startDrop() {
+      if (isFalling) return;
+      isFalling = true;
+      playSound('click');
+      btnDrop.disabled = true;
+      btnDrop.classList.add('opacity-50');
+
+      resetPositions();
+
+      let startTime = null;
+
+      // Durations in milliseconds:
+      // In vacuum: both fall freely in ~650ms (g alone)
+      // In air: coin takes ~650ms, feather takes ~2400ms due to air resistance & flutter
+      const durationCoin = 650;
+      const durationVacuum = 650;
+      const durationFeatherAir = 2300;
+
+      let coinALanded = false;
+      let coinBLanded = false;
+      let featherBLanded = false;
+      let featherALanded = false;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+
+        // Tube A: In Air
+        // 1. Coin in Air: quadratic acceleration
+        const progressCoinA = Math.min(1, elapsed / durationCoin);
+        const easeCoinA = Math.pow(progressCoinA, 2);
+        coinA.style.top = (startY + (targetY - startY) * easeCoinA) + 'px';
+        if (progressCoinA >= 1 && !coinALanded) {
+          coinALanded = true;
+          playSound('coinLand');
+        }
+
+        // 2. Feather in Air: terminal velocity + realistic lateral fluttering & rotation
+        const progressFeatherA = Math.min(1, elapsed / durationFeatherAir);
+        // Linear velocity due to reaching terminal velocity rapidly
+        const easeFeatherA = Math.pow(progressFeatherA, 1.25);
+        featherA.style.top = (startY + (targetY - startY) * easeFeatherA) + 'px';
+        
+        // Sway and rock
+        if (progressFeatherA < 1) {
+          const sway = Math.sin(elapsed * 0.009) * 18; // degrees
+          const driftX = 28 + Math.sin(elapsed * 0.007) * 7; // lateral drift px
+          featherA.style.left = driftX + 'px';
+          featherA.style.transform = `translate(-50%, -50%) rotate(${sway}deg)`;
+        } else {
+          featherA.style.left = '28px';
+          featherA.style.transform = `translate(-50%, -50%) rotate(5deg)`;
+          if (!featherALanded) {
+            featherALanded = true;
+            playSound('featherLand');
+          }
+        }
+
+        // Tube B: Vacuum or Air depending on isTubeBEvacuated
+        if (isTubeBEvacuated) {
+          // Both fall synchronously at exactly the same rate!
+          const progressB = Math.min(1, elapsed / durationVacuum);
+          const easeB = Math.pow(progressB, 2);
+          const currentYB = startY + (targetY - startY) * easeB;
+
+          coinB.style.top = currentYB + 'px';
+          featherB.style.top = currentYB + 'px';
+
+          // In vacuum, feather does not flutter because there is no air medium!
+          featherB.style.transform = `translate(-50%, -50%) rotate(${progressB * 10}deg)`;
+
+          if (progressB >= 1 && !coinBLanded) {
+            coinBLanded = true;
+            featherBLanded = true;
+            playSound('coinLand');
+          }
+        } else {
+          // If air was reintroduced to Tube B
+          const progressCoinB = Math.min(1, elapsed / durationCoin);
+          coinB.style.top = (startY + (targetY - startY) * Math.pow(progressCoinB, 2)) + 'px';
+          const progressFeatherB = Math.min(1, elapsed / durationFeatherAir);
+          featherB.style.top = (startY + (targetY - startY) * Math.pow(progressFeatherB, 1.25)) + 'px';
+        }
+
+        // Check if all finished
+        if (elapsed < durationFeatherAir) {
+          requestAnimationFrame(step);
+        } else {
+          isFalling = false;
+          btnDrop.disabled = false;
+          btnDrop.classList.remove('opacity-50');
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function toggleAirPump() {
+      playSound('pump');
+      isTubeBEvacuated = !isTubeBEvacuated;
+      const vacuumTag = document.getElementById('vacuumTag');
+      const airParticlesB = document.getElementById('airParticlesB');
+      const pumpLabel = document.getElementById('pumpLabel');
+
+      if (isTubeBEvacuated) {
+        vacuumTag.innerText = 'مفرغة من الهواء';
+        vacuumTag.className = 'absolute top-1 text-[10px] text-purple-700 bg-purple-50/80 px-1 rounded font-semibold border border-purple-200';
+        airParticlesB.classList.add('opacity-0');
+        pumpLabel.innerText = 'إدخال الهواء للأنبوبة (ب)';
+        showToast('تم تفريغ الأنبوبة (ب) بالكامل بواسطة المضخة! 💨');
+      } else {
+        vacuumTag.innerText = 'بها هواء';
+        vacuumTag.className = 'absolute top-1 text-[10px] text-blue-600 bg-blue-50/70 px-1 rounded font-semibold border border-blue-200';
+        airParticlesB.classList.remove('opacity-0');
+        pumpLabel.innerText = 'تفريغ الأنبوبة (ب)';
+        showToast('تم إدخال الهواء إلى الأنبوبة (ب)');
+      }
+      resetPositions();
+    }
+
+    /* Student checkbox selection */
+    function selectTube(choice) {
+      playSound('click');
+      selectedTubeOption = choice;
+
+      if (choice === 'A') {
+        checkA.innerHTML = '<span class="text-red-500 font-extrabold text-xl">✕</span>';
+        checkB.innerHTML = '';
+        feedbackText.innerHTML = '<span class="text-red-600">❌ إجابة غير صحيحة. لاحظ أن الريشة تسقط أبطأ في الأنبوبة (أ) لوجود مقاومة الهواء.</span>';
+      } else if (choice === 'B') {
+        checkB.innerHTML = '<span class="text-green-600 font-extrabold text-xl">✓</span>';
+        checkA.innerHTML = '';
+        feedbackText.innerHTML = '<span class="text-green-700"> أحسنت! إجابة صحيحة (✓). الأنبوبة (ب) مفرغة من الهواء، ولذلك تصل الريشة والعملة معًا في نفس اللحظة.</span>';
+        playSound('success');
+      }
+    }
+
+    function revealHint(qNum) {
+      playSound('click');
+      if (qNum === 1) {
+        const ans = document.getElementById('answer1');
+        ans.value = "تصل العملة المعدنية أولًا إلى الطرف الآخر، بينما تتأخر الريشة وتتمايل.";
+        ans.classList.add('text-purple-700');
+        showToast("تم إدراج ملاحظة التجربة في وجود الهواء");
+      } else if (qNum === 2) {
+        const ans = document.getElementById('answer2');
+        ans.value = "تصل الريشة والعملة المعدنية معًا في نفس اللحظة تمامًا إلى الطرف الآخر.";
+        ans.classList.add('text-purple-700');
+        showToast("تم إدراج ملاحظة التجربة في الفراغ");
+      } else if (qNum === 3) {
+        const ans = document.getElementById('answer3');
+        ans.value = "تسقط جميع الأجسام في الفراغ بنفس التسارع تحت تأثير الجاذبية الأرضية مهما اختلفت كتلها، وأن اختلاف سرعة سقوطها في الهواء ناتج فقط عن مقاومة الهواء.";
+        ans.classList.add('text-purple-700');
+        showToast("تم إدراج الاستنتاج العلمي للنشاط");
+      }
+    }
+
+    /* Toast alert helper */
+    function showToast(message) {
+      const toast = document.getElementById('customToast');
+      const toastMsg = document.getElementById('toastMsg');
+      toastMsg.innerText = message;
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    const apiKey = ""; // Canvas runtime injects the key automatically
+    const geminiModel = "gemini-3-flash-preview";
+
+    async function callGemini(systemPrompt, userQuery, retries = 3, delay = 1000) {
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: userQuery }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      for (let attempt = 0; attempt < retries; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error: ${response.status}`);
+          }
+
+          const data = await response.json();
+          const candidateText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (candidateText) {
+            return candidateText;
+          }
+          throw new Error("No text response received from Gemini.");
+        } catch (err) {
+          if (attempt === retries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    async function evaluateStudentAnswer() {
+      const answerInput = document.getElementById('answer3');
+      const studentText = answerInput.value.trim();
+      const btnEval = document.getElementById('btnAiEval');
+      const feedbackBox = document.getElementById('aiFeedbackBox');
+      const feedbackContent = document.getElementById('aiFeedbackContent');
+
+      if (!studentText) {
+        showToast("يرجى كتابة استنتاجك أولاً قبل طلب التقييم ✍️");
+        answerInput.focus();
+        return;
+      }
+
+      playSound('click');
+      btnEval.disabled = true;
+      btnEval.classList.add('opacity-60');
+      feedbackBox.classList.remove('hidden');
+      feedbackContent.innerHTML = `
+        <div class="ai-shimmer p-3 rounded-lg flex items-center gap-2 text-purple-800 font-semibold">
+          <span class="animate-spin text-base">⏳</span>
+          <span>يقوم الذكاء الاصطناعي بتحليل استنتاجك ومقارنته بالمفاهيم الفيزيائية...</span>
+        </div>`;
+
+      const systemPrompt = `أنت معلم فيزياء ودود ومحفز لطلاب المدارس. 
+مهمتك تقييم استنتاج الطالب حول تجربة نشاط أنبوبة نيوتن (سقوط الريشة والعملة في الهواء وفي الفراغ).
+المفاهيم الصحيحة المستهدفة:
+1. في الفراغ: تسقط الأجسام بنفس التسارع والسرعة معاً مهما اختلفت كتلها لعدم وجود هواء.
+2. في الهواء: تبطئ الريشة بسبب مقاومة الهواء وليس بسبب خفة كتلتها فقط.
+
+قدّم إجابتك بتنسيق واضح ومشجع:
+- تقييم لطيف (مثلاً: رائع جداً / استنتاج ممتاز / بحاجة لبعض الدقة).
+- درجة تقديرية من 10 (مثلاً: 9/10).
+- ملاحظة توضيحية علمية مختصرة في جملتين تعزز فهم الطالب وتصحح أي لبس.
+اجعل الأسلوب تشجيعياً وباللغة العربية الفصحى المبسطة.`;
+
+      try {
+        const evaluation = await callGemini(systemPrompt, `استنتاج الطالب: "${studentText}"`);
+        feedbackContent.innerHTML = `<div class="whitespace-pre-line text-gray-800 leading-relaxed">${escapeHtml(evaluation)}</div>`;
+        playSound('success');
+      } catch (e) {
+        feedbackContent.innerHTML = `<span class="text-red-600 font-semibold">عذراً، تعذر الاتصال بالمعلم الذكي حالياً. يرجى التحقق من اتصال الإنترنت وإعادة المحاولة.</span>`;
+      } finally {
+        btnEval.disabled = false;
+        btnEval.classList.remove('opacity-60');
+      }
+    }
+
+    function closeAiFeedback() {
+      document.getElementById('aiFeedbackBox').classList.add('hidden');
+    }
+
+    function toggleTutorModal(show) {
+      playSound('click');
+      const modal = document.getElementById('tutorModal');
+      if (show) {
+        modal.classList.remove('hidden');
+        document.getElementById('tutorInput').focus();
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function askPromptChip(question) {
+      document.getElementById('tutorInput').value = question;
+      sendTutorQuestion();
+    }
+
+    async function sendTutorQuestion() {
+      const input = document.getElementById('tutorInput');
+      const message = input.value.trim();
+      const messagesContainer = document.getElementById('tutorMessages');
+      const btnSend = document.getElementById('btnSendTutor');
+
+      if (!message) return;
+
+      playSound('click');
+      input.value = '';
+
+      // Append Student Message
+      const studentBubble = document.createElement('div');
+      studentBubble.className = 'bg-gray-100 text-gray-800 p-3 rounded-2xl rounded-tl-none self-start leading-relaxed font-medium';
+      studentBubble.innerText = message;
+      messagesContainer.appendChild(studentBubble);
+
+      // Loading bubble
+      const loadingBubble = document.createElement('div');
+      loadingBubble.className = 'ai-shimmer text-purple-800 p-3 rounded-2xl rounded-tr-none flex items-center gap-2 text-xs font-semibold';
+      loadingBubble.innerHTML = '<span class="animate-spin text-sm">⏳</span><span>جاري صياغة الإجابة العلمية...</span>';
+      messagesContainer.appendChild(loadingBubble);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      btnSend.disabled = true;
+      btnSend.classList.add('opacity-50');
+
+      const tutorSystemPrompt = `أنت "المعلم الفيزيائي الذكي" المتخصص في شرح تجربة السقوط الحر وأنبوبة نيوتن ومفاهيم الجاذبية الأرضية وقوانين الحركة للطلاب بأسلوب شيق وواضح وتفاعلي.
+- اشرح المفاهيم الفيزيائية بأمثلة مبسطة وممتعة وموجزة (فقرة إلى فقرتين كحد أقصى).
+- استعن بالرموز التعبيرية المناسبة لإضفاء لمسة تعليمية مرحة.
+- ركز على التمييز بين تأثير الكتلة وتأثير مقاومة الهواء.`;
+
+      try {
+        const response = await callGemini(tutorSystemPrompt, message);
+        loadingBubble.remove();
+
+        const aiBubble = document.createElement('div');
+        aiBubble.className = 'bg-purple-50 text-purple-950 p-3 rounded-2xl rounded-tr-none border border-purple-100 leading-relaxed';
+        aiBubble.innerHTML = `<div class="whitespace-pre-line">${escapeHtml(response)}</div>`;
+        messagesContainer.appendChild(aiBubble);
+        playSound('success');
+      } catch (err) {
+        loadingBubble.remove();
+        const errBubble = document.createElement('div');
+        errBubble.className = 'bg-red-50 text-red-600 p-3 rounded-2xl rounded-tr-none text-xs';
+        errBubble.innerText = 'حدث خطأ أثناء معالجة السؤال، يرجى المحاولة مرة أخرى.';
+        messagesContainer.appendChild(errBubble);
+      } finally {
+        btnSend.disabled = false;
+        btnSend.classList.remove('opacity-50');
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.innerText = text;
+      return div.innerHTML;
+    }
+
+    // Auto-run single drop on initial load for interactive delight
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        startDrop();
+      }, 700);
+    });
+  </script>
+</body>
+</html>

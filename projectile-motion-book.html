@@ -1,0 +1,2638 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>الكتاب الحي التفاعلي: حركة المقذوفات | فيزياء الصف العاشر - دولة الكويت</title>
+  
+  <!-- خط تجوال و أميري لأصالة المظهر المدرسي الورقي -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      /* لوحة الألوان الرسمية لكتاب الفيزياء الكويتي 2026/2027 - الوحدة الأولى (الحركة في بعدين) */
+      --kw-purple: #4a3474;      /* البنفسجي الداكن المعتمد في الترويسات والفصول */
+      --kw-purple-light: #644b93;/* البنفسجي المشرق للوسوم */
+      --kw-berry: #a3386c;       /* الوردي التوتي لعناوين الدروس وشارات التقييم */
+      --kw-berry-light: #c04984; 
+      --kw-gold: #c88a2c;        /* الذهبي لإضاءات الفيزياء والملاحظات */
+      --kw-box-bg: #f3f4f9;      /* رمادي ناصع ذو مسحة بنفسجية ثلجية كما في بطاقات الكتاب */
+      --kw-box-border: #d4d8e8;
+      
+      --desk-wood: #26150b;
+      --desk-dark: #140a05;
+      --paper-cream: #fbfbfd;
+      --paper-line: #e2e4ee;
+      --paper-shadow: rgba(30, 20, 50, 0.35);
+      --ink-black: #1e1b2e;
+      --ink-faint: #56516d;
+      --margin-note: #4a3474;
+      --margin-bg: #ede9f6;
+      
+      /* نظام ألوان المفاهيم الفيزيائية */
+      --color-vx: #0284c7;      /* المركبة الأفقية */
+      --color-vy: #dc2626;      /* المركبة الرأسية */
+      --color-h: #15803d;       /* أقصى ارتفاع */
+      --color-r: #6b21a8;       /* المدى الأفقي */
+      --color-v0: #ea580c;      /* السرعة الابتدائية */
+    }
+
+    [data-theme="dark"] {
+      --desk-wood: #0b0f19;
+      --desk-dark: #030712;
+      --paper-cream: #151926;
+      --paper-line: #242c42;
+      --paper-shadow: rgba(0, 0, 0, 0.7);
+      --ink-black: #f3f4f6;
+      --ink-faint: #9ca3af;
+      --kw-box-bg: #1c2235;
+      --kw-box-border: #353f5d;
+      --margin-note: #ddd6fe;
+      --margin-bg: #2e264a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Cairo', 'Tajawal', sans-serif;
+      background: radial-gradient(circle at 50% 25%, #3c2417 0%, var(--desk-wood) 60%, var(--desk-dark) 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      color: var(--ink-black);
+      perspective: 1800px;
+      transition: background 0.4s ease;
+      padding: 10px;
+    }
+
+    body[data-theme="dark"] {
+      background: radial-gradient(circle at 50% 25%, #182033 0%, var(--desk-wood) 60%, var(--desk-dark) 100%);
+    }
+
+    /* شريط الأدوات العلوي المريح */
+    .top-bar {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 200;
+      pointer-events: none;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .top-bar-group {
+      display: flex;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .wood-btn {
+      background: linear-gradient(135deg, var(--kw-purple), #312150);
+      color: #faf5ff;
+      border: 1px solid #7c64a8;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 9999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.25);
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .wood-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+      background: linear-gradient(135deg, var(--kw-purple-light), #3d2963);
+    }
+    .wood-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* حاوية الكتاب ثلاثي الأبعاد */
+    .book-viewport {
+      width: 100%;
+      max-width: 1180px;
+      height: 720px;
+      max-height: 86vh;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(12deg) rotateY(0deg);
+      transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      margin: 35px 0 15px 0;
+    }
+
+    body.teacher-mode .book-viewport {
+      transform: rotateX(0deg) scale(1.08);
+    }
+
+    /* مجسم الكتاب الخارجي والصفحات وسُمك الورق */
+    .book-binder {
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      border-radius: 18px;
+      background: #2b1f42; /* غلاف بنفسجي جلدي مدرسي كويتي فخم */
+      box-shadow: 
+        0 35px 70px -15px rgba(0, 0, 0, 0.85),
+        0 15px 30px -10px rgba(0, 0, 0, 0.7),
+        inset 0 0 40px rgba(0,0,0,0.6);
+      transform-style: preserve-3d;
+    }
+
+    .book-pages-stack {
+      width: calc(100% - 16px);
+      height: calc(100% - 16px);
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--paper-cream);
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      box-shadow: 
+        0 0 0 1px var(--paper-line),
+        0 6px 0 1px #d1cfdf,
+        0 10px 0 2px #b6b3c9,
+        0 15px 25px rgba(0,0,0,0.5);
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    /* فجوة منتصف الكتاب وطية التجليد */
+    .book-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 40px;
+      transform: translateX(-50%);
+      background: linear-gradient(to right, 
+        rgba(0,0,0,0.18) 0%, 
+        rgba(0,0,0,0.02) 25%, 
+        rgba(0,0,0,0.22) 50%, 
+        rgba(0,0,0,0.02) 75%, 
+        rgba(0,0,0,0.18) 100%);
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* نسيج الصفحة اليسرى واليمنى */
+    .page-sheet {
+      position: relative;
+      height: 100%;
+      padding: 22px 28px;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      background: 
+        linear-gradient(to right, rgba(74, 52, 116, 0.02) 0%, transparent 8%),
+        radial-gradient(ellipse at 80% 20%, rgba(255,255,255,0.7) 0%, transparent 60%),
+        var(--paper-cream);
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+
+    .page-sheet::-webkit-scrollbar {
+      width: 4px;
+    }
+    .page-sheet::-webkit-scrollbar-thumb {
+      background: #c3b8db;
+      border-radius: 4px;
+    }
+
+    .page-left {
+      border-right: 1px solid rgba(74, 52, 116, 0.1);
+      padding-left: 34px;
+    }
+
+    .page-right {
+      border-left: 1px solid rgba(74, 52, 116, 0.1);
+      padding-right: 34px;
+    }
+
+    /* ترويسة كتاب الفيزياء الكويتي الرسمية */
+    .curriculum-header {
+      border-bottom: 2px solid var(--kw-purple);
+      padding-bottom: 5px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+    }
+    [data-theme="dark"] .curriculum-header {
+      border-color: #a78bfa;
+      color: #c4b5fd;
+    }
+
+    .chapter-badge {
+      background: linear-gradient(135deg, var(--kw-purple), var(--kw-purple-light));
+      color: #ffffff;
+      padding: 3px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    /* عنوان الدرس بأسلوب وتنسيق الكتاب ص ١٠٠ */
+    .lesson-tag-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--kw-berry);
+      color: #fff;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .page-title {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: var(--kw-purple);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    [data-theme="dark"] .page-title {
+      color: #d8b4fe;
+    }
+
+    .student-body-text {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      color: var(--ink-black);
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    /* بطاقة فقرة "اكتشف بنفسك" المطابقة لتصميم الكتاب المدرسي الكويتي */
+    .kw-discover-box {
+      background: var(--kw-box-bg);
+      border: 1.5px solid var(--kw-box-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      position: relative;
+    }
+    .kw-discover-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--kw-purple);
+      font-weight: 800;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+    }
+    .kw-discover-icon {
+      background: var(--kw-purple);
+      color: #fff;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+    }
+
+    /* صندوق القانون الفيزيائي الواضح بتنسيق الكتاب ص ١٠٤ و ١٠٦ */
+    .law-card {
+      background: linear-gradient(135deg, rgba(237, 233, 246, 0.9), rgba(243, 232, 255, 0.6));
+      border: 2px solid var(--kw-purple-light);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      box-shadow: 0 4px 12px rgba(74, 52, 116, 0.08);
+      position: relative;
+    }
+    [data-theme="dark"] .law-card {
+      background: rgba(74, 52, 116, 0.25);
+      border-color: #8b5cf6;
+    }
+
+    .law-title {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    [data-theme="dark"] .law-title {
+      color: #ddd6fe;
+    }
+
+    .law-equation {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      text-align: center;
+      color: var(--kw-purple);
+      padding: 4px 0;
+      letter-spacing: 0.5px;
+    }
+    [data-theme="dark"] .law-equation {
+      color: #f5f3ff;
+    }
+
+    /* بطاقة الهامش: "إضاءة فيزيائية" أو "فكر !!" المطابقة للكتاب */
+    .margin-sticky {
+      background: var(--margin-bg);
+      border-right: 4px solid var(--kw-berry);
+      padding: 8px 12px;
+      border-radius: 0 10px 10px 0;
+      margin: 10px 0;
+      font-size: 0.82rem;
+      color: var(--kw-purple);
+      line-height: 1.55;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .margin-sticky {
+      color: #ddd6fe;
+    }
+
+    /* المثلث الركني الكويتي لترقيم الصفحات ص ١٠٠ إلى ص ١٠٨ */
+    .corner-page-number {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, transparent 50%, var(--kw-berry) 50%);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      padding: 4px 6px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      border-bottom-left-radius: 12px;
+      pointer-events: none;
+    }
+    .page-right .corner-page-number {
+      left: auto;
+      right: 0;
+      background: linear-gradient(225deg, transparent 50%, var(--kw-purple) 50%);
+      justify-content: flex-end;
+      border-bottom-left-radius: 0;
+      border-bottom-right-radius: 12px;
+    }
+
+    /* لسان ورقي قابل للرفع "توقع ثم اكشف" */
+    .paper-flap-container {
+      margin: 10px 0;
+      background: #ffffff;
+      border: 1.5px dashed var(--kw-purple);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    [data-theme="dark"] .paper-flap-container {
+      background: #111827;
+      border-color: #7c64a8;
+    }
+
+    .paper-flap-header {
+      background: linear-gradient(to right, #ede9f6, #f5f3ff);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.2s;
+    }
+    [data-theme="dark"] .paper-flap-header {
+      background: #1f293d;
+      color: #e9d5ff;
+    }
+
+    .paper-flap-body {
+      padding: 0 12px;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      color: var(--ink-black);
+    }
+    .paper-flap-container.open .paper-flap-body {
+      padding: 10px 12px;
+      max-height: 160px;
+      background: rgba(237, 233, 246, 0.4);
+    }
+
+    /* -------------------------------------------------------------
+       الصفحة المقابلة: مختبر الورق المنبثق (3D Pop-Up Laboratory)
+    -------------------------------------------------------------- */
+    .lab-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transform-style: preserve-3d;
+      perspective: 900px;
+    }
+
+    .popup-base-paper {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      background: radial-gradient(circle at 50% 60%, rgba(255,255,255,0.9) 0%, rgba(240, 238, 248, 0.5) 80%);
+      border: 2px dashed rgba(74, 52, 116, 0.35);
+      border-radius: 14px;
+      box-shadow: 
+        inset 0 10px 25px rgba(74, 52, 116, 0.05),
+        0 15px 25px -10px var(--paper-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      margin-bottom: 12px;
+    }
+    [data-theme="dark"] .popup-base-paper {
+      background: radial-gradient(circle at 50% 60%, rgba(28, 34, 53, 0.95) 0%, rgba(17, 24, 39, 0.9) 80%);
+      border-color: rgba(167, 139, 250, 0.4);
+    }
+
+    /* ظل المجسم الورقي الساقط على أرضية الصفحة */
+    .popup-shadow-ground {
+      position: absolute;
+      bottom: 15px;
+      width: 75%;
+      height: 30px;
+      background: radial-gradient(ellipse at center, rgba(30, 20, 50, 0.35) 0%, transparent 75%);
+      filter: blur(4px);
+      transform: rotateX(65deg) translateZ(-10px);
+      transition: all 0.4s ease;
+      pointer-events: none;
+    }
+
+    canvas.lab-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+    }
+
+    /* لوحة التحكم والأرقام الحية */
+    .lab-controls-panel {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--paper-line);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 4px 12px rgba(74, 52, 116, 0.05);
+      backdrop-filter: blur(4px);
+    }
+    [data-theme="dark"] .lab-controls-panel {
+      background: rgba(21, 25, 38, 0.85);
+      border-color: #353f5d;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .control-row label {
+      color: var(--kw-purple);
+      min-width: 95px;
+    }
+    [data-theme="dark"] .control-row label {
+      color: #ddd6fe;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: var(--kw-berry);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* شبكة العدادات الحية (القيم المحسوبة بدقة من القوانين) */
+    .meters-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .meter-box {
+      background: var(--paper-cream);
+      border: 1px solid var(--kw-box-border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      text-align: center;
+      transition: transform 0.2s;
+    }
+    .meter-box:hover {
+      transform: translateY(-2px);
+    }
+
+    .meter-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--ink-faint);
+      margin-bottom: 2px;
+    }
+
+    .meter-val {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--kw-purple);
+    }
+    .meter-box.vx .meter-val { color: var(--color-vx); }
+    .meter-box.vy .meter-val { color: var(--color-vy); }
+    .meter-box.h .meter-val { color: var(--color-h); }
+    .meter-box.r .meter-val { color: var(--color-r); }
+
+    /* أزرار التشغيل والتفاعل السريع */
+    .action-btns-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .action-btn {
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      background: var(--kw-purple);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(74, 52, 116, 0.3);
+      transition: all 0.2s;
+    }
+    .action-btn:hover {
+      background: var(--kw-purple-light);
+      transform: translateY(-1px);
+    }
+    .action-btn.secondary {
+      background: #56516d;
+      box-shadow: 0 2px 6px rgba(86, 81, 109, 0.3);
+    }
+    .action-btn.fire {
+      background: var(--kw-berry);
+      box-shadow: 0 2px 6px rgba(163, 56, 108, 0.4);
+    }
+    .action-btn.fire:hover { background: var(--kw-berry-light); }
+
+    /* شريط أسفل الكتاب: التنقل ورقم الصفحة وأيقونة الصوت */
+    .bottom-nav {
+      position: fixed;
+      bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(38, 21, 11, 0.9);
+      backdrop-filter: blur(8px);
+      padding: 8px 18px;
+      border-radius: 9999px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 150;
+      border: 1px solid rgba(254, 243, 199, 0.2);
+    }
+
+    .page-indicator-text {
+      color: #ede9f6;
+      font-size: 0.82rem;
+      font-weight: 800;
+      min-width: 150px;
+      text-align: center;
+    }
+
+    /* علامات تبويب الفصول (Bookmarks في حافة الكتاب) */
+    .book-tabs-edge {
+      position: absolute;
+      top: 40px;
+      right: -32px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 80;
+    }
+
+    .book-tab {
+      width: 32px;
+      height: 48px;
+      background: var(--kw-purple);
+      color: #fff;
+      writing-mode: vertical-rl;
+      font-size: 0.7rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+      box-shadow: 3px 2px 6px rgba(0,0,0,0.3);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .book-tab:hover, .book-tab.active {
+      transform: translateX(6px);
+      background: var(--kw-berry);
+    }
+
+    /* وضع المعلم: تكبير اللوحة وإخفاء الشرح */
+    body.teacher-mode .page-left {
+      display: none;
+    }
+    body.teacher-mode .book-pages-stack {
+      grid-template-columns: 1fr;
+    }
+    body.teacher-mode .page-right {
+      padding: 24px 40px;
+    }
+    body.teacher-mode .popup-base-paper {
+      height: 440px;
+    }
+
+    /* تصميم رسالة منبثقة تفاعلية بدلاً من alert */
+    .custom-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+    .custom-modal-backdrop.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .custom-modal {
+      background: var(--paper-cream);
+      border: 3px solid var(--kw-purple);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 440px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .custom-modal-backdrop.show .custom-modal {
+      transform: scale(1);
+    }
+
+    /* استجابة الشاشات الصغيرة (الجوال والآيباد) */
+    @media (max-width: 900px) {
+      body {
+        padding: 5px;
+        perspective: none;
+      }
+      .book-viewport {
+        transform: none !important;
+        height: auto;
+        max-height: none;
+        margin: 50px 0 65px 0;
+      }
+      .book-pages-stack {
+        grid-template-columns: 1fr;
+        position: relative;
+        top: 0;
+        right: 0;
+        width: 100%;
+        height: auto;
+      }
+      .book-crease {
+        display: none;
+      }
+      .page-sheet {
+        height: auto;
+        padding: 16px;
+      }
+      .page-left {
+        border-right: none;
+        border-bottom: 2px dashed var(--paper-line);
+        padding-left: 16px;
+      }
+      .page-right {
+        border-left: none;
+        padding-right: 16px;
+      }
+      .popup-base-paper {
+        height: 250px;
+      }
+      .meters-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .book-tabs-edge {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- شريط الأدوات العلوي -->
+  <header class="top-bar">
+    <div class="top-bar-group">
+      <button class="wood-btn" id="teacherModeBtn" title="تكبير المختبر للعرض على الشاشة الذكية">
+        <span>👨‍🏫 وضع المعلم</span>
+      </button>
+      <button class="wood-btn" id="toggleSoundBtn" title="صوت تقليب الورق والمؤثرات">
+        <span id="soundIcon">🔊 الصوت: يعمل</span>
+      </button>
+    </div>
+    <div class="top-bar-group">
+      <button class="wood-btn" id="themeToggleBtn" title="التبديل بين الوضع الليلي والنهاري">
+        <span id="themeIcon">🌙 وضع المطالعة</span>
+      </button>
+      <button class="wood-btn" id="helpBtn" title="عن الكتاب المنهجي">
+        <span>ℹ️ دليل المنهج الكويتي</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- مسرح المنظور ثلاثي الأبعاد للكتاب -->
+  <main class="book-viewport" id="bookViewport">
+    
+    <!-- حواف التبويب الجانبية الفصول 1 - 5 بتنسيق الكتاب الكويتي -->
+    <nav class="book-tabs-edge" aria-label="أبواب الدرس">
+      <div class="book-tab active" data-chapter="0">ص ١٠٠</div>
+      <div class="book-tab" data-chapter="1">ص ١٠٣</div>
+      <div class="book-tab" data-chapter="2">ص ١٠٥</div>
+      <div class="book-tab" data-chapter="3">ص ١٠٦</div>
+      <div class="book-tab" data-chapter="4">ص ١٠٨</div>
+      <div class="book-tab" data-chapter="5">ص ١٠٩</div>
+      <div class="book-tab" data-chapter="6">ص ١١٠</div>
+      <div class="book-tab" data-chapter="7">ص ١١١</div>
+    </nav>
+
+    <div class="book-binder">
+      <div class="book-pages-stack">
+        <div class="book-crease"></div>
+
+        <!-- ==================== الصفحة اليمنى: الشرح الصفي ==================== -->
+        <article class="page-sheet page-left" id="textPageContent">
+          <!-- يُحقن المحتوى المنهجي ديناميكياً بناءً على الفصل المختار -->
+        </article>
+
+        <!-- ==================== الصفحة المقابلة: المختبر الورقي المنبثق ==================== -->
+        <section class="page-sheet page-right" id="labPageContent">
+          <div class="curriculum-header">
+            <span>مُخْتَبَرُ الوَرَقِ المُنْبَثِق (3D Pop-Up Laboratory)</span>
+            <span class="chapter-badge" id="labBadge">تجربة تفاعلية مباشرة</span>
+          </div>
+
+          <div class="lab-stage">
+            <div class="popup-base-paper" id="popupContainer">
+              <div class="popup-shadow-ground" id="popupShadow"></div>
+              <canvas class="lab-canvas" id="physicsCanvas"></canvas>
+            </div>
+
+            <!-- لوحة التحكم الديناميكية -->
+            <div class="lab-controls-panel" id="controlsPanel">
+              <!-- تُحقن المنزلقات وأزرار الإطلاق الخاصة بكل فصل -->
+            </div>
+
+            <!-- شبكة العدادات الحية -->
+            <div class="meters-grid" id="metersContainer">
+              <!-- تحسب وتعرض النتائج بالأرقام لحظياً -->
+            </div>
+          </div>
+          <div class="corner-page-number" id="rightPageNum">١٠١</div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- شريط التحكم السفلي بالتنقل بين الصفحات -->
+  <footer class="bottom-nav">
+    <button class="wood-btn" id="prevPageBtn" title="الصفحة السابقة">
+      <span>الصفحة السابقة ◀</span>
+    </button>
+    <div class="page-indicator-text" id="pageIndicatorText">
+      الفصل ١ من ٥ (ص ١٠٠ - ١٠١)
+    </div>
+    <button class="wood-btn" id="nextPageBtn" title="الصفحة التالية">
+      <span>▶ الصفحة التالية</span>
+    </button>
+  </footer>
+
+  <!-- نافذة التنبيهات التعليمية الفاخرة (بديل alert) -->
+  <div class="custom-modal-backdrop" id="customModalBackdrop">
+    <div class="custom-modal">
+      <h3 id="modalTitle" style="font-family:'Amiri',serif; font-size:1.4rem; color:#78350f; margin-bottom:10px;">إضاءة فيزيائية</h3>
+      <p id="modalBody" style="font-size:0.92rem; line-height:1.6; margin-bottom:18px; color:var(--ink-black);"></p>
+      <button class="wood-btn" id="modalCloseBtn" style="margin:0 auto; padding:8px 24px;">حسناً، فهمتُ ذلك</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * مولّد الأصوات الفيزيائية النقي عبر Web Audio API
+     * (لا يحتاج لأي ملف صوت خارجي أو اتصال بالإنترنت)
+     */
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) this.ctx = new AudioContext();
+        }
+      }
+
+      playPageFlip() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          // محاكاة حفيف الورق بضجيج وردي مرشح
+          const bufferSize = this.ctx.sampleRate * 0.12;
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.3));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 850;
+          filter.Q.value = 1.2;
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.35, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.12);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          noise.start();
+        } catch(e) {}
+      }
+
+      playLaunch() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(140, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(380, this.ctx.currentTime + 0.15);
+          gain.gain.setValueAtTime(0.3, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.2);
+        } catch(e) {}
+      }
+
+      playHit() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(110, this.ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(35, this.ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.4, this.ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start();
+          osc.stop(this.ctx.currentTime + 0.15);
+        } catch(e) {}
+      }
+
+      playSuccess() {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        try {
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.12, this.ctx.currentTime + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.08 + 0.2);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(this.ctx.currentTime + idx * 0.08);
+            osc.stop(this.ctx.currentTime + idx * 0.08 + 0.25);
+          });
+        } catch(e) {}
+      }
+    }
+
+    const sound = new SoundFX();
+
+    /**
+     * بنك فصول الدرس (منهج دولة الكويت - الفيزياء للصف العاشر ص ١٠٠ إلى ص ١١١)
+     */
+    const chaptersData = [
+      {
+        id: 0,
+        badge: "الدرس [4-3] | ص ١٠٠ - ١٠٢",
+        pagesText: "الفصل ١ من ٨ (ص ١٠٠ - ١٠٢)",
+        pageLeftNum: "١٠٠",
+        pageRightNum: "١٠١",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | الفصل الثالث: الحركة في بعدين</span>
+            <span class="chapter-badge">[4-3] حركة المقذوفات</span>
+          </div>
+          <div class="lesson-tag-box">ماذا سأتعلم ؟</div>
+          <h2 class="page-title">حركة المقذوفات: لغز الرماة والمسار المنحني</h2>
+          <p class="student-body-text">
+            عندما تشاهد مباريات كرة السلة أو رماة السهام في التاريخ، هل تساءلت يوماً لماذا يرفعون السهام لأعلى بدلاً من رميها للأمام فقط؟
+            المقذوف هو كل جسم يُطلق في الهواء تحت تأثير قوة الجاذبية الأرضية ومقاومة الاحتكاك بالهواء (ص ١٠١).
+          </p>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">؟</span>
+              <span>اكتشف بنفسك (١) ص ١٠١:</span>
+            </div>
+            <p style="font-size:0.82rem; line-height:1.55; color:var(--ink-black);">
+              تختلف حركة كرة البولينج عن حركة الرمح بشدة: كرة البولينج تمثل حركة في خط مستقيم (في بُعد واحد)، بينما رمح اللاعب يمثل حركة في بُعدين (أفقي ورأسي).
+            </p>
+          </div>
+          <div class="law-card">
+            <div class="law-title">📐 شكل مسار القذيفة (ص ١٠٢):</div>
+            <div class="law-equation">مسار المقذوف = قطع مكافئ (Parabola)</div>
+            <div style="font-size:0.8rem; text-align:center; color:var(--kw-purple); margin-top:2px;">
+              حركتان متزامنتان وغير مترابطتين: حركة أفقية وحركة رأسية.
+            </div>
+          </div>
+          <div class="margin-sticky">
+            💡 <strong>فكر !! (ص ١٠١):</strong> هل رفع السهم لأعلى مجرد استعراض سينمائي، أم للفيزياء دور في ذلك؟
+          </div>
+          <div class="paper-flap-container" id="flap0">
+            <div class="paper-flap-header" onclick="toggleFlap('flap0')">
+              <span>توقّع ثم اكشف: لماذا رفع القوس لأعلى؟</span>
+              <span>👇 ارفع اللسان</span>
+            </div>
+            <div class="paper-flap-body">
+              <strong>التفسير الفيزيائي:</strong> لو قُذف السهم أفقياً لأسقطته الجاذبية إلى الأرض قبل أن يقطع مسافة مجدية! رفعه لأعلى يمنحه مركبة سرعة رأسية تعاكس الجاذبية، مما يمنحه <em>زمناً كافياً في الهواء</em> ليقطع أبعد مسافة ممكنة.
+            </div>
+          </div>
+          <div class="corner-page-number">١٠٠</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>زاوية القذف (<bdi dir="ltr">θ</bdi>):</label>
+              <input type="range" id="ch0_angle" min="10" max="85" value="45">
+              <span id="ch0_angle_txt" style="min-width:38px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">45°</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>السرعة (<bdi dir="ltr">v₀</bdi>):</label>
+              <input type="range" id="ch0_v0" min="10" max="40" value="25">
+              <span id="ch0_v0_txt" style="min-width:48px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">25 m/s</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch0_fireBtn">🏹 إطلاق السهم المنبثق</button>
+              <button class="action-btn secondary" id="ch0_resetBtn">🔄 مسح الأثر</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box"><div class="meter-label">السرعة الأفقية (v₀x)</div><div class="meter-val" id="m_v0x">0</div></div>
+            <div class="meter-box"><div class="meter-label">السرعة الرأسية (v₀y)</div><div class="meter-val" id="m_v0y">0</div></div>
+            <div class="meter-box h"><div class="meter-label">أقصى ارتفاع (h)</div><div class="meter-val" id="m_h">0</div></div>
+            <div class="meter-box r"><div class="meter-label">المدى الأفقي (R)</div><div class="meter-val" id="m_r">0</div></div>
+          `;
+        }
+      },
+      {
+        id: 1,
+        badge: "تحليل الحركة | ص ١٠٣ - ١٠٤",
+        pagesText: "الفصل ٢ من ٨ (ص ١٠٣ - ١٠٤)",
+        pageLeftNum: "١٠٣",
+        pageRightNum: "١٠٤",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | حركة المقذوف على المحورين</span>
+            <span class="chapter-badge">ص ١٠٣ - ١٠٤</span>
+          </div>
+          <div class="lesson-tag-box">المفاهيم الأساسية</div>
+          <h2 class="page-title">تحليل السرعة الابتدائية: استقلالية المركبتين</h2>
+          <p class="student-body-text">
+            حين يُطلق جسم بسرعة متجهة ابتدائية (<bdi dir="ltr">v₀</bdi>) وبزاوية (<bdi dir="ltr">θ</bdi>) مع الأفق، نقسم الحركة إلى اتجاهين (ص ١٠٣):
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 معادلتا مركبتي السرعة الابتدائية (ص ١٠٣):</div>
+            <div class="law-equation"><bdi dir="ltr">v₀x = v₀ cos(θ)</bdi> &nbsp; | &nbsp; <bdi dir="ltr">v₀y = v₀ sin(θ)</bdi></div>
+            <div style="font-size:0.8rem; text-align:center; color:var(--kw-purple);">
+              المحور الأفقي: منتظمة السرعة (<bdi dir="ltr">vₓ</bdi> ثابتة) | المحور الرأسي: متسارعة بانتظام عجلة الجاذبية (<bdi dir="ltr">g = 9.8 m/s²</bdi>).
+            </div>
+          </div>
+          <div class="margin-sticky" style="background:#fee2e2; border-color:#dc2626; color:#991b1b;">
+            ⚠️ <strong>احذر الخطأ الشائع عند الطلبة!</strong>
+            يظن بعض الطلبة أن السرعة الأفقية تتناقص أثناء الطيران. <strong>الحقيقة العلمية (ص ١٠٣):</strong> تظل المركبة الأفقية للسرعة (<bdi dir="ltr">vₓ</bdi>) ثابتة في المقدار والاتجاه فتقطع مسافات متساوية خلال أزمنة متساوية، لأن الجاذبية تسحب رأسياً فقط!
+          </div>
+          <div class="paper-flap-container" id="flap1">
+            <div class="paper-flap-header" onclick="toggleFlap('flap1')">
+              <span>توقّع تجربة ص ١٠٩: أيهما يسقط أولاً؟</span>
+              <span>👇 ارفع اللسان للمفاجأة</span>
+            </div>
+            <div class="paper-flap-body">
+              <strong>نص تجربة الكتاب ص ١٠٩:</strong> جسم سقط من قمة برج، وفي اللحظة ذاتها ومن نفس الارتفاع سقط جسم آخر من طائرة تطير بسرعة أفقية.. <em>يصل الجسمان إلى الأرض في نفس اللحظة تماماً!</em> لأن الحركة الأفقية لا تؤثر إطلاقاً على زمن الهبوط الرأسي!
+            </div>
+          </div>
+          <div class="corner-page-number">١٠٣</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>موضع الكرة في المسار:</label>
+              <input type="range" id="ch1_progress" min="0" max="100" value="0">
+              <span id="ch1_prog_txt" style="min-width:40px; font-weight:800; color:var(--color-vx);"><bdi dir="ltr">0%</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn" id="ch1_playMotion">▶ تشغيل الحركة ببطء</button>
+              <button class="action-btn fire" id="ch1_compareDrop">🧪 محاكاة إسقاط الجسمين ص ١٠٩</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box vx"><div class="meter-label">السرعة الأفقية vₓ (ثابتة!)</div><div class="meter-val" id="m_vx_live">--</div></div>
+            <div class="meter-box vy"><div class="meter-label">السرعة الرأسية vᵧ (متغيرة)</div><div class="meter-val" id="m_vy_live">--</div></div>
+            <div class="meter-box"><div class="meter-label">الزمن الحالي (t)</div><div class="meter-val" id="m_t_live">0.0 s</div></div>
+            <div class="meter-box h"><div class="meter-label">الارتفاع الحالي (y)</div><div class="meter-val" id="m_y_live">0.0 m</div></div>
+          `;
+        }
+      },
+      {
+        id: 2,
+        badge: "زمن المقذوف | ص ١٠٤ - ١٠٥",
+        pagesText: "الفصل ٣ من ٨ (ص ١٠٤ - ١٠٥)",
+        pageLeftNum: "١٠٤",
+        pageRightNum: "١٠٥",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | أزمنة حركة المقذوفات</span>
+            <span class="chapter-badge">ص ١٠٤ - ١٠٥</span>
+          </div>
+          <div class="lesson-tag-box">الزمن في بعدين</div>
+          <h2 class="page-title">زمن الصعود لأقصى ارتفاع وزمن التحليق الكلي</h2>
+          <p class="student-body-text">
+            يستغرق المقذوف المدة الزمنية ذاتها في الحركتين الأفقية والرأسية منذ لحظة انطلاقه وحتى إصابة الهدف (ص ١٠٤).
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 زمن الوصول لأقصى ارتفاع (tₕ) ص ١٠٤:</div>
+            <div class="law-equation"><bdi dir="ltr">tₕ = (v₀ sin θ) / g</bdi></div>
+            <div class="law-title" style="margin-top:6px;">📐 زمن التحليق الكلي (T) ص ١٠٤:</div>
+            <div class="law-equation"><bdi dir="ltr">T = 2 tₕ = (2 v₀ sin θ) / g</bdi></div>
+          </div>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">🚀</span>
+              <span>مثال اكتشف بنفسك (٣) ص ١٠٥:</span>
+            </div>
+            <p style="font-size:0.83rem; line-height:1.55; color:var(--ink-black);">
+              رُفعت فوهة مدفع بزاوية <bdi dir="ltr">50°</bdi> لتطلق قذيفة بسرعة متجهة ابتدائية <bdi dir="ltr">75 m/s</bdi>.
+              زمن الصعود لأقصى ارتفاع: <bdi dir="ltr">tₕ = 5.86 s</bdi> | زمن التحليق: <bdi dir="ltr">T = 11.73 s</bdi>.
+            </p>
+          </div>
+          <div class="margin-sticky">
+            💡 <strong>قاعدة هامة:</strong> زمن صعود المقذوف لأقصى ارتفاع يساوي تماماً زمن هبوطه من أقصى ارتفاع إلى مستوى الإطلاق.
+          </div>
+          <div class="corner-page-number">١٠٤</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>زاوية المدفع (<bdi dir="ltr">θ</bdi>):</label>
+              <input type="range" id="ch2_angle" min="20" max="80" value="50">
+              <span id="ch2_ang_txt" style="min-width:38px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">50°</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>السرعة الابتدائية (<bdi dir="ltr">v₀</bdi>):</label>
+              <input type="range" id="ch2_v0" min="20" max="90" value="75">
+              <span id="ch2_v0_txt" style="min-width:48px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">75 m/s</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch2_fireCannon">💥 إطلاق مدفع ص ١٠٥</button>
+              <button class="action-btn secondary" id="ch2_resetBtn">🔄 إعادة ضبط</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box vy"><div class="meter-label">زمن الصعود (tₕ)</div><div class="meter-val" id="m2_th">5.86 s</div></div>
+            <div class="meter-box"><div class="meter-label">زمن التحليق (T)</div><div class="meter-val" id="m2_T">11.73 s</div></div>
+            <div class="meter-box h"><div class="meter-label">أقصى ارتفاع (h)</div><div class="meter-val" id="m2_h">168.6 m</div></div>
+            <div class="meter-box r"><div class="meter-label">المدى الأفقي (R)</div><div class="meter-val" id="m2_R">565.3 m</div></div>
+          `;
+        }
+      },
+      {
+        id: 3,
+        badge: "المدى ولغز الزوايا | ص ١٠٦ - ١٠٧",
+        pagesText: "الفصل ٤ من ٨ (ص ١٠٦ - ١٠٧)",
+        pageLeftNum: "١٠٦",
+        pageRightNum: "١٠٧",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | المدى الأفقي (R)</span>
+            <span class="chapter-badge">ص ١٠٦ - ١٠٧</span>
+          </div>
+          <div class="lesson-tag-box">العلاقات الرياضية</div>
+          <h2 class="page-title">المدى الأفقي وسر الزوايا المتتامة (90°)</h2>
+          <p class="student-body-text">
+            المسافة الأفقية التي تقطعها القذيفة ابتداءً من نقطة الانطلاق إلى نقطة الوصول على مستوى الإطلاق تُسمى <strong>المدى الأفقي (<bdi dir="ltr">R</bdi>)</strong> (ص ١٠٦).
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 قانون المدى الأفقي (ص ١٠٦):</div>
+            <div class="law-equation"><bdi dir="ltr">R = v₀x · T = (v₀² sin 2θ) / g</bdi></div>
+            <div style="font-size:0.8rem; text-align:center; color:var(--kw-purple);">
+              المدى الأفقي للزاوية (<bdi dir="ltr">45°</bdi>) يكون أبعد مدى يصل إليه المقذوف.
+            </div>
+          </div>
+          <div class="margin-sticky">
+            🎯 <strong>استنتاج الكتاب ص ١٠٧:</strong> مدى الزاوية (<bdi dir="ltr">30°</bdi>) والزاوية (<bdi dir="ltr">60°</bdi>) متساويان، وهذا ينطبق على أي زاويتين يُقذف بهما المقذوف ويكون مجموعهما (<bdi dir="ltr">90°</bdi>).
+          </div>
+          <div class="paper-flap-container" id="flap3">
+            <div class="paper-flap-header" onclick="toggleFlap('flap3')">
+              <span>توقّع: إذا تساوى المدى، فما الذي يختلف بينهما؟</span>
+              <span>👇 ارفع اللسان</span>
+            </div>
+            <div class="paper-flap-body">
+              <strong>الفرق الجوهري:</strong> الزاوية الأكبر (<bdi dir="ltr">60°</bdi>) تصنع <em>ارتفاعاً أكبر (<bdi dir="ltr">h</bdi>)</em> وتبقى <em>زمناً أطول (<bdi dir="ltr">T</bdi>) في الهواء</em>، مقارنة بالزاوية (<bdi dir="ltr">30°</bdi>)، ورغم ذلك تسقطان عند نفس النقطة تماماً!
+            </div>
+          </div>
+          <div class="corner-page-number">١٠٦</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>الزاوية الأولى (<bdi dir="ltr">θ₁</bdi>):</label>
+              <input type="range" id="ch3_ang1" min="15" max="75" value="30">
+              <span id="ch3_ang1_txt" style="min-width:38px; font-weight:800; color:var(--color-vx);"><bdi dir="ltr">30°</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>الزاوية التكميلية (<bdi dir="ltr">θ₂ = 90° - θ₁</bdi>):</label>
+              <input type="range" id="ch3_ang2" min="15" max="75" value="60" disabled>
+              <span id="ch3_ang2_txt" style="min-width:38px; font-weight:800; color:var(--color-vy);"><bdi dir="ltr">60°</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch3_launchBoth">🚀 إطلاق القذيفتين معاً للمقارنة</button>
+              <button class="action-btn" id="ch3_launch45" style="background:var(--color-r);">⭐ تجربة أقصى مدى (45°)</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box vx"><div class="meter-label">مدى الأولى R₁ (30°)</div><div class="meter-val" id="m_r1">--</div></div>
+            <div class="meter-box vy"><div class="meter-label">مدى الثانية R₂ (60°)</div><div class="meter-val" id="m_r2">--</div></div>
+            <div class="meter-box h"><div class="meter-label">ارتفاع h₁ vs h₂</div><div class="meter-val" id="m_h_comp">--</div></div>
+            <div class="meter-box r"><div class="meter-label">تطابق المدى</div><div class="meter-val" id="m_match">متطابقان!</div></div>
+          `;
+        }
+      },
+      {
+        id: 4,
+        badge: "أقصى ارتفاع | ص ١٠٨",
+        pagesText: "الفصل ٥ من ٨ (ص ١٠٨)",
+        pageLeftNum: "١٠٨",
+        pageRightNum: "١٠٨",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | أقصى ارتفاع رأسي (h)</span>
+            <span class="chapter-badge">ص ١٠٨</span>
+          </div>
+          <div class="lesson-tag-box">قوانين المنهج</div>
+          <h2 class="page-title">أقصى ارتفاع رأسي يصل إليه المقذوف</h2>
+          <p class="student-body-text">
+            أكبر مسافة رأسية يصنعها المقذوف من نقطة إطلاقه حتى يعود إلى مستوى الإطلاق نفسه تُسمى <strong>أقصى ارتفاع (<bdi dir="ltr">h</bdi>)</strong> (ص ١٠٨).
+          </p>
+          <div class="law-card">
+            <div class="law-title">📐 قانون أقصى ارتفاع رأسي (ص ١٠٨):</div>
+            <div class="law-equation"><bdi dir="ltr">h = (v₀² sin² θ) / (2g)</bdi></div>
+            <div style="font-size:0.8rem; text-align:center; color:var(--kw-purple);">
+              تنعدم السرعة الرأسية تماماً (<bdi dir="ltr">vᵧ = 0</bdi>) عند أقصى ارتفاع، وتبقى السرعة الأفقية (<bdi dir="ltr">vₓ = v₀ cos θ</bdi>).
+            </div>
+          </div>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">🏀</span>
+              <span>مثال (٣) المنهجي ص ١٠٨:</span>
+            </div>
+            <p style="font-size:0.83rem; line-height:1.55; color:var(--ink-black);">
+              قذف لاعب كرة سلة بسرعة ابتدائية <bdi dir="ltr">v₀ = 10 m/s</bdi> وبزاوية <bdi dir="ltr">60°</bdi> على المستوى الأفقي.
+              بإهمال مقاومة الهواء و <bdi dir="ltr">g = 9.8 m/s²</bdi>:
+              <br>• المركبة الأفقية: <bdi dir="ltr">v₀x = 10 cos(60°) = 5 m/s</bdi>
+              <br>• المركبة الرأسية: <bdi dir="ltr">v₀y = 10 sin(60°) = 8.66 m/s</bdi>
+              <br>• أقصى ارتفاع: <bdi dir="ltr">h = (10² × sin² 60°) / (2 × 9.8) = 3.83 m</bdi>
+            </p>
+          </div>
+          <div class="corner-page-number">١٠٨</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>سرعة الرمي (<bdi dir="ltr">v₀</bdi>):</label>
+              <input type="range" id="ch4_v0" min="5" max="25" value="10">
+              <span id="ch4_v0_txt" style="min-width:48px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">10 m/s</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>زاوية الرمي (<bdi dir="ltr">θ</bdi>):</label>
+              <input type="range" id="ch4_ang" min="20" max="85" value="60">
+              <span id="ch4_ang_txt" style="min-width:38px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">60°</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn" id="ch4_bookExBtn">📖 تطبيق أرقام مثال (٣) ص ١٠٨</button>
+              <button class="action-btn fire" id="ch4_shootBtn">🏀 رمي كرة السلة</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box vx"><div class="meter-label">v₀x (الأفقية)</div><div class="meter-val" id="m4_v0x">5.0 m/s</div></div>
+            <div class="meter-box vy"><div class="meter-label">v₀y (الرأسية)</div><div class="meter-val" id="m4_v0y">8.66 m/s</div></div>
+            <div class="meter-box h"><div class="meter-label">أقصى ارتفاع (h)</div><div class="meter-val" id="m4_h">3.83 m</div></div>
+            <div class="meter-box r"><div class="meter-label">المدى الكلي (R)</div><div class="meter-val" id="m4_r">8.84 m</div></div>
+          `;
+        }
+      },
+      {
+        id: 5,
+        badge: "التجربة الشهيرة | ص ١٠٩",
+        pagesText: "الفصل ٦ من ٨ (ص ١٠٩)",
+        pageLeftNum: "١٠٩",
+        pageRightNum: "١٠٩",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | تجارب وتاريخ الفيزياء</span>
+            <span class="chapter-badge">ص ١٠٩</span>
+          </div>
+          <div class="lesson-tag-box">التجربة المنهجية</div>
+          <h2 class="page-title">أيهما يصل أولاً؟ وإضاءة علماء الأندلس</h2>
+          <p class="student-body-text">
+            لو سقط جسم من قمة برج عالٍ إلى الأرض، وفي اللحظة نفسها ومن الارتفاع ذاته سقط جسم آخر من طائرة تطير بسرعة أفقية: <strong>أيهما سيصل أولاً؟</strong> (ص ١٠٩).
+          </p>
+          <div class="law-card" style="border-color:#16a34a; background:rgba(240, 253, 244, 0.7);">
+            <div class="law-title" style="color:#15803d;">✨ الاستنتاج الفيزيائي القاطع (ص ١٠٩):</div>
+            <div style="font-size:0.95rem; font-weight:800; color:#15803d; text-align:center; padding:4px 0;">
+              يصل الجسمان إلى الأرض في نفس اللحظة تماماً!
+            </div>
+            <p style="font-size:0.8rem; text-align:center; color:var(--ink-black); margin-top:4px;">
+              كلا الجسمين يخضع لنفس تسارع الجاذبية الرأسية (<bdi dir="ltr">g = 9.8 m/s²</bdi>) وكلاهما بدأ بسرعة رأسية ابتدائية تساوي صفراً.
+            </p>
+          </div>
+          <div class="margin-sticky">
+            📜 <strong>إضاءة فيزيائية - ابن باجة (ص ١٠٩):</strong> اقترح العالم الأندلسي ابن باجة أن الجسم المقذوف يستمر في حركته بقوة داخلية تضعف بفعل مقاومة الهواء، ممهداً بذلك لقانون القصور الذاتي لنيوتن!
+          </div>
+          <div class="corner-page-number">١٠٩</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>ارتفاع البرج والطيارة:</label>
+              <input type="range" id="ch5_h" min="15" max="45" value="30">
+              <span id="ch5_h_txt" style="min-width:40px; font-weight:800; color:var(--color-h);"><bdi dir="ltr">30 m</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>سرعة الطائرة الأفقية:</label>
+              <input type="range" id="ch5_vx" min="10" max="35" value="20">
+              <span id="ch5_vx_txt" style="min-width:45px; font-weight:800; color:var(--color-vx);"><bdi dir="ltr">20 m/s</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch5_dropBoth">🧪 إسقاط الجسمين معاً الآن!</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box h"><div class="meter-label">ارتفاع البداية (y₀)</div><div class="meter-val" id="m5_h0">30 m</div></div>
+            <div class="meter-box vy"><div class="meter-label">زمن وصول الساقط حراً</div><div class="meter-val" id="m5_t1">2.47 s</div></div>
+            <div class="meter-box vx"><div class="meter-label">زمن وصول المقذوف أفقياً</div><div class="meter-val" id="m5_t2">2.47 s</div></div>
+            <div class="meter-box r"><div class="meter-label">التزامن الرأسي</div><div class="meter-val" style="color:#16a34a;">متطابق 100%</div></div>
+          `;
+        }
+      },
+      {
+        id: 6,
+        badge: "الاستدامة والجيولوجيا | ص ١١٠ - ١١٢",
+        pagesText: "الفصل ٧ من ٨ (ص ١١٠ - ١١٢)",
+        pageLeftNum: "١١٠",
+        pageRightNum: "١١٢",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | تكامل الفيزياء مع العلوم والاستدامة</span>
+            <span class="chapter-badge">ص ١١٠ - ١١٢</span>
+          </div>
+          <div class="lesson-tag-box">بيئة بلادي بأمان</div>
+          <h2 class="page-title">المقذوفات في الجيولوجيا ومجمع الشقايا بالكويت</h2>
+          <p class="student-body-text">
+            <strong>الفيزياء والجيولوجيا (ص ١١٠):</strong> ترتبط حركة المقذوفات بظاهرة ثوران البراكين ارتباطاً مباشراً؛ حيث تندفع الحمم والصخور من فوهة البركان بزوايا وسرعات مختلفة وتتحرك كمسارات مقذوفات تتبع قوانين الجاذبية بدقة.
+          </p>
+          <div class="kw-discover-box">
+            <div class="kw-discover-header">
+              <span class="kw-discover-icon">🇰🇼</span>
+              <span>مجمع الشقايا للطاقة المتجددة (ص ١١٢):</span>
+            </div>
+            <p style="font-size:0.82rem; line-height:1.55; color:var(--ink-black);">
+              تأسس مجمع الشقايا تحقيقاً للرغبة الأميرية السامية لتحول ديرتنا الحبيبة إلى "كويت جديدة"، عبر ثلاث تكنولوجيات: الطاقة الشمسية الحرارية، الطاقة الشمسية الكهروضوئية، وطاقة الرياح.
+            </p>
+          </div>
+          <div class="law-card">
+            <div class="law-title">🌋 تطبيق مسار الصخور البركانية المقذوفة:</div>
+            <div class="law-equation"><bdi dir="ltr">R = (v₀² sin 2θ) / g</bdi></div>
+            <div style="font-size:0.8rem; text-align:center; color:var(--kw-purple);">
+              حساب المدى الأفقي يمكّن الجيولوجيين من تقييم مناطق الخطر البركاني وإخلاء السكان في الوقت المناسب.
+            </div>
+          </div>
+          <div class="corner-page-number">١١٠</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>سرعة انبعاث الحمم (<bdi dir="ltr">v₀</bdi>):</label>
+              <input type="range" id="ch6_v0" min="20" max="60" value="40">
+              <span id="ch6_v0_txt" style="min-width:48px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">40 m/s</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>زاوية فوهة البركان (<bdi dir="ltr">θ</bdi>):</label>
+              <input type="range" id="ch6_ang" min="30" max="75" value="55">
+              <span id="ch6_ang_txt" style="min-width:38px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">55°</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch6_eruptBtn" style="background:#b91c1c;">🌋 محاكاة مقذوفات البركان</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box vy"><div class="meter-label">ارتفاع عمود الحمم (h)</div><div class="meter-val" id="m6_h">--</div></div>
+            <div class="meter-box r"><div class="meter-label">نطاق الخطر الأفقي (R)</div><div class="meter-val" id="m6_r">--</div></div>
+            <div class="meter-box"><div class="meter-label">زمن بقاء المقذوف بالهواء</div><div class="meter-val" id="m6_T">--</div></div>
+            <div class="meter-box h"><div class="meter-label">حالة المنطقة السكنية</div><div class="meter-val" id="m6_status" style="color:#15803d;">آمنة</div></div>
+          `;
+        }
+      },
+      {
+        id: 7,
+        badge: "أنت الفيزيائي | ص ١١١ - ١١٥",
+        pagesText: "الفصل ٨ من ٨ (ص ١١١ - ١١٥)",
+        pageLeftNum: "١١١",
+        pageRightNum: "١١٥",
+        theoryHtml: `
+          <div class="curriculum-header">
+            <span>الوحدة الأولى: الحركة | أسئلة التقييم والتحدي النهائي</span>
+            <span class="chapter-badge">أنت الفيزيائي</span>
+          </div>
+          <div class="lesson-tag-box" style="background:var(--kw-purple);">تطبيق وتقييم شامل</div>
+          <h2 class="page-title">أنت الفيزيائي: بنك الأسئلة وتحدي الرماة</h2>
+          <p class="student-body-text">
+            اختبر فهمك لمفاهيم وقوانين المقذوفات كما وردت في امتحانات الفيزياء الرسمية لوزارة التربية بدولة الكويت:
+          </p>
+          <div class="law-card" style="border-color:var(--kw-berry); background:rgba(237, 233, 246, 0.7);">
+            <div class="law-title" style="color:var(--kw-berry);">🏆 السؤال الأول من الكتاب ص ١١١:</div>
+            <p style="font-size:0.83rem; margin-bottom:6px; color:var(--kw-purple); font-weight:700;">
+              إذا قُذفت كرة بزاوية (<bdi dir="ltr">20°</bdi>) مع الأفقي، فإن الزاوية التي يجب أن تُقذف بها كرة أخرى بنفس السرعة لتقطع نفس الإزاحة الأفقية (المدى) تساوي:
+            </p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:10px;">
+              <button class="wood-btn" style="padding:4px 12px; font-size:0.75rem;" onclick="checkAnswer(30, false)">30°</button>
+              <button class="wood-btn" style="padding:4px 12px; font-size:0.75rem;" onclick="checkAnswer(40, false)">40°</button>
+              <button class="wood-btn" style="padding:4px 12px; font-size:0.75rem; background:linear-gradient(135deg,var(--kw-berry),#831843);" onclick="checkAnswer(70, true)">70°</button>
+              <button class="wood-btn" style="padding:4px 12px; font-size:0.75rem;" onclick="checkAnswer(90, false)">90°</button>
+            </div>
+            <div class="law-title" style="color:var(--kw-purple); margin-top:8px;">🏆 سؤال المراجعة ص ١١٨:</div>
+            <p style="font-size:0.82rem; color:var(--ink-black);">
+              أكبر مدى أفقي للمقذوف يكون عندما تكون زاوية القذف مساوية لـ:
+            </p>
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:4px;">
+              <button class="wood-btn" style="padding:4px 12px; font-size:0.75rem;" onclick="checkMaxRange(30, false)">30°</button>
+              <button class="wood-btn" style="padding:4px 12px; font-size:0.75rem; background:linear-gradient(135deg,#16a34a,#14532d);" onclick="checkMaxRange(45, true)">45°</button>
+              <button class="wood-btn" style="padding:4px 12px; font-size:0.75rem;" onclick="checkMaxRange(60, false)">60°</button>
+            </div>
+          </div>
+          <div class="corner-page-number">١١١</div>
+        `,
+        setupLab: (canvas, controls, meters) => {
+          controls.innerHTML = `
+            <div class="control-row">
+              <label>بعد الهدف المطلوب:</label>
+              <span id="target_dist_txt" style="font-weight:900; color:var(--kw-berry); font-size:1.1rem;"><bdi dir="ltr">65 m</bdi></span>
+              <button class="action-btn secondary" id="ch7_randomTarget" style="padding:3px 8px; font-size:0.72rem;">🎲 هدف عشوائي</button>
+            </div>
+            <div class="control-row">
+              <label>زاوية المدفع (<bdi dir="ltr">θ</bdi>):</label>
+              <input type="range" id="ch7_angle" min="15" max="80" value="45">
+              <span id="ch7_angle_txt" style="min-width:38px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">45°</bdi></span>
+            </div>
+            <div class="control-row">
+              <label>السرعة الابتدائية (<bdi dir="ltr">v₀</bdi>):</label>
+              <input type="range" id="ch7_v0" min="15" max="35" value="25">
+              <span id="ch7_v0_txt" style="min-width:48px; font-weight:800; color:var(--kw-berry);"><bdi dir="ltr">25 m/s</bdi></span>
+            </div>
+            <div class="action-btns-row">
+              <button class="action-btn fire" id="ch7_fireCannon" style="font-size:0.9rem; padding:8px 20px;">🎯 إطلاق القذيفة نحو الهدف!</button>
+            </div>
+          `;
+          meters.innerHTML = `
+            <div class="meter-box"><div class="meter-label">المدى المحسوب (R)</div><div class="meter-val" id="m_game_r">--</div></div>
+            <div class="meter-box"><div class="meter-label">الفرق عن الهدف (Δd)</div><div class="meter-val" id="m_game_err">--</div></div>
+            <div class="meter-box h"><div class="meter-label">النتيجة والنجوم</div><div class="meter-val" id="m_game_stars">⭐⭐⭐</div></div>
+            <div class="meter-box r"><div class="meter-label">عدد الإصابات</div><div class="meter-val" id="m_game_score">0</div></div>
+          `;
+        }
+      }
+    ];
+
+    let currentChapterIndex = 0;
+    const g = 9.8; // تسارع الجاذبية الأرضية المعتمد في منهج الكويت ص ١٠٤
+
+    // مرجع عناصر الصفحة
+    const textPageContent = document.getElementById('textPageContent');
+    const pageIndicatorText = document.getElementById('pageIndicatorText');
+    const rightPageNum = document.getElementById('rightPageNum');
+    const labBadge = document.getElementById('labBadge');
+    const prevPageBtn = document.getElementById('prevPageBtn');
+    const nextPageBtn = document.getElementById('nextPageBtn');
+    const controlsPanel = document.getElementById('controlsPanel');
+    const metersContainer = document.getElementById('metersContainer');
+    const canvas = document.getElementById('physicsCanvas');
+    const ctx = canvas.getContext('2d');
+    const popupShadow = document.getElementById('popupShadow');
+    const bookViewport = document.getElementById('bookViewport');
+    const teacherModeBtn = document.getElementById('teacherModeBtn');
+    const toggleSoundBtn = document.getElementById('toggleSoundBtn');
+    const soundIcon = document.getElementById('soundIcon');
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+    const customModalBackdrop = document.getElementById('customModalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const helpBtn = document.getElementById('helpBtn');
+
+    // كائن المحاكاة الرسومية
+    let animId = null;
+    let simState = {
+      projectiles: [],
+      particles: [],
+      targetX: 65,
+      score: 0,
+      paperLiftAngle: 25
+    };
+
+    /**
+     * ملاءمة أبعاد الكانفاس بدقة عند التحميل وتغيير حجم الشاشة
+     */
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio || rect.width;
+      canvas.height = rect.height * window.devicePixelRatio || rect.height;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+    }
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      drawCurrentLab();
+    });
+
+    /**
+     * صندوق الرسائل المخصصة (بديل منع alert)
+     */
+    function showModal(title, message) {
+      modalTitle.innerText = title;
+      modalBody.innerHTML = message;
+      customModalBackdrop.classList.add('show');
+    }
+    modalCloseBtn.addEventListener('click', () => {
+      customModalBackdrop.classList.remove('show');
+    });
+
+    window.checkAnswer = function(angle, isCorrect) {
+      if (isCorrect) {
+        sound.playSuccess();
+        showModal("إجابة فيزيائية نموذجية! 🌟", `
+          <strong>أحسنت! الزاوية هي <bdi dir="ltr">70°</bdi> بالفعل.</strong><br>
+          لأن مجموع الزاويتين المتتامتين يجب أن يساوي <bdi dir="ltr">90°</bdi>:<br>
+          <bdi dir="ltr">90° - 20° = 70°</bdi>.<br>
+          كلا المقذوفين سيقطعان المدى الأفقي ذاته تماماً كما ورد في ص ١١١ من كتاب الفيزياء!
+        `);
+      } else {
+        sound.playHit();
+        showModal("راجع قانون الزوايا المتتامة ❌", `
+          الزاوية <bdi dir="ltr">${angle}°</bdi> غير صحيحة.<br>
+          تذكر قاعدة الكتاب ص ١٠٧: يتساوى مدى أي قذيفتين عندما يكون <strong>مجموع زاويتيهما <bdi dir="ltr">90°</bdi></strong>!
+        `);
+      }
+    };
+
+    window.checkMaxRange = function(ang, isCorrect) {
+      if (isCorrect) {
+        sound.playSuccess();
+        showModal("إجابة صحيحة وممتازة! ⭐", `
+          <strong>بالتأكيد الزاوية <bdi dir="ltr">45°</bdi>!</strong><br>
+          لأن <bdi dir="ltr">sin(2 × 45°) = sin(90°) = 1</bdi> وهي أكبر قيمة ممكنة لجيب الزاوية، فيعطي أقصى مدى أفقي ممكن.
+        `);
+      } else {
+        sound.playHit();
+        showModal("إجابة غير دقيقة", `الزاوية التي تعطي أكبر مدى ممكن هي <bdi dir="ltr">45°</bdi> (ص ١٠٧ و ص ١١٨).`);
+      }
+    };
+
+    window.toggleFlap = function(id) {
+      sound.playPageFlip();
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    };
+
+    /**
+     * تحميل وعرض الفصل المحدد
+     */
+    function loadChapter(idx) {
+      if (idx < 0 || idx >= chaptersData.length) return;
+      currentChapterIndex = idx;
+      const ch = chaptersData[idx];
+
+      sound.playPageFlip();
+
+      // تحديث نصوص الشرح وأرقام الصفحات الركنية
+      textPageContent.innerHTML = ch.theoryHtml;
+      pageIndicatorText.innerText = ch.pagesText;
+      if (rightPageNum) rightPageNum.innerText = ch.pageRightNum;
+      if (labBadge) labBadge.innerText = ch.badge;
+
+      // تحديث التبويبات الجانبية
+      document.querySelectorAll('.book-tab').forEach((tab, i) => {
+        tab.classList.toggle('active', i === idx);
+      });
+
+      // إعداد المختبر
+      ch.setupLab(canvas, controlsPanel, metersContainer);
+      resizeCanvas();
+
+      // تهيئة تفاعلات الفصل المختارة
+      initChapterInteractions(idx);
+
+      // إعادة ضبط المحاكاة
+      simState.projectiles = [];
+      simState.particles = [];
+      drawCurrentLab();
+    }
+
+    /**
+     * ربط أدوات التحكم الخاصة بكل فصل
+     */
+    function initChapterInteractions(idx) {
+      if (idx === 0) {
+        const ang = document.getElementById('ch0_angle');
+        const v0 = document.getElementById('ch0_v0');
+        const angTxt = document.getElementById('ch0_angle_txt');
+        const v0Txt = document.getElementById('ch0_v0_txt');
+        const fireBtn = document.getElementById('ch0_fireBtn');
+        const resetBtn = document.getElementById('ch0_resetBtn');
+
+        const updateMeters = () => {
+          const theta = (ang.value * Math.PI) / 180;
+          const speed = parseFloat(v0.value);
+          const v0x = speed * Math.cos(theta);
+          const v0y = speed * Math.sin(theta);
+          const h = (v0y * v0y) / (2 * g);
+          const R = (speed * speed * Math.sin(2 * theta)) / g;
+
+          angTxt.innerHTML = `<bdi dir="ltr">${ang.value}°</bdi>`;
+          v0Txt.innerHTML = `<bdi dir="ltr">${speed} m/s</bdi>`;
+
+          document.getElementById('m_v0x').innerHTML = `<bdi dir="ltr">${v0x.toFixed(1)} m/s</bdi>`;
+          document.getElementById('m_v0y').innerHTML = `<bdi dir="ltr">${v0y.toFixed(1)} m/s</bdi>`;
+          document.getElementById('m_h').innerHTML = `<bdi dir="ltr">${h.toFixed(1)} m</bdi>`;
+          document.getElementById('m_r').innerHTML = `<bdi dir="ltr">${R.toFixed(1)} m</bdi>`;
+        };
+
+        ang.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        v0.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        updateMeters();
+
+        fireBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          launchProjectile(parseFloat(v0.value), parseFloat(ang.value), '#ea580c', 'سهم ورقي');
+        });
+
+        resetBtn.addEventListener('click', () => {
+          simState.projectiles = [];
+          drawCurrentLab();
+        });
+      }
+
+      if (idx === 1) {
+        const prog = document.getElementById('ch1_progress');
+        const progTxt = document.getElementById('ch1_prog_txt');
+        const playBtn = document.getElementById('ch1_playMotion');
+        const compareBtn = document.getElementById('ch1_compareDrop');
+
+        const v0 = 26;
+        const thetaDeg = 45;
+        const theta = (thetaDeg * Math.PI) / 180;
+        const v0x = v0 * Math.cos(theta);
+        const v0y = v0 * Math.sin(theta);
+        const T = (2 * v0y) / g;
+
+        const updateLive = () => {
+          const p = parseFloat(prog.value) / 100;
+          const t = p * T;
+          const vx = v0x; // ثاااابتة دائماً!
+          const vy = v0y - g * t; // متغيرة بالجاذبية
+          const y = Math.max(0, v0y * t - 0.5 * g * t * t);
+
+          progTxt.innerHTML = `<bdi dir="ltr">${prog.value}%</bdi>`;
+          document.getElementById('m_vx_live').innerHTML = `<bdi dir="ltr">${vx.toFixed(1)} m/s</bdi>`;
+          document.getElementById('m_vy_live').innerHTML = `<bdi dir="ltr">${vy.toFixed(1)} m/s</bdi>`;
+          document.getElementById('m_t_live').innerHTML = `<bdi dir="ltr">${t.toFixed(2)} s</bdi>`;
+          document.getElementById('m_y_live').innerHTML = `<bdi dir="ltr">${y.toFixed(2)} m</bdi>`;
+
+          drawChapter1State(p, v0x, v0y, T);
+        };
+
+        prog.addEventListener('input', updateLive);
+        updateLive();
+
+        playBtn.addEventListener('click', () => {
+          let cur = 0;
+          prog.value = 0;
+          const intv = setInterval(() => {
+            cur += 2;
+            if (cur > 100) {
+              clearInterval(intv);
+              cur = 100;
+              sound.playHit();
+            }
+            prog.value = cur;
+            updateLive();
+          }, 30);
+        });
+
+        compareBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          showModal("محاكاة إسقاط الجسمين ص ١٠٩ من الكتاب", `
+            <strong>شاهد الكانفاس الآن!</strong><br>
+            الجسم الأخضر سقط سقوطاً حراً رأسياً، والجسم البرتقالي قُذف أفقياً بسرعة <bdi dir="ltr">15 m/s</bdi>.<br>
+            <strong>لاحظ الخط الأفقي المنقط:</strong> يظلان على نفس المستوى الأفقي طوال رحلة السقوط، ويصلان للأرض في <strong>نفس اللحظة تماماً!</strong>
+          `);
+          launchDualComparison();
+        });
+      }
+
+      if (idx === 2) {
+        const ang = document.getElementById('ch2_angle');
+        const v0 = document.getElementById('ch2_v0');
+        const angTxt = document.getElementById('ch2_ang_txt');
+        const v0Txt = document.getElementById('ch2_v0_txt');
+        const fireBtn = document.getElementById('ch2_fireCannon');
+        const resetBtn = document.getElementById('ch2_resetBtn');
+
+        const updateMeters = () => {
+          const theta = (parseFloat(ang.value) * Math.PI) / 180;
+          const speed = parseFloat(v0.value);
+          const th = (speed * Math.sin(theta)) / g;
+          const T = 2 * th;
+          const h = Math.pow(speed * Math.sin(theta), 2) / (2 * g);
+          const R = (Math.pow(speed, 2) * Math.sin(2 * theta)) / g;
+
+          angTxt.innerHTML = `<bdi dir="ltr">${ang.value}°</bdi>`;
+          v0Txt.innerHTML = `<bdi dir="ltr">${speed} m/s</bdi>`;
+
+          document.getElementById('m2_th').innerHTML = `<bdi dir="ltr">${th.toFixed(2)} s</bdi>`;
+          document.getElementById('m2_T').innerHTML = `<bdi dir="ltr">${T.toFixed(2)} s</bdi>`;
+          document.getElementById('m2_h').innerHTML = `<bdi dir="ltr">${h.toFixed(1)} m</bdi>`;
+          document.getElementById('m2_R').innerHTML = `<bdi dir="ltr">${R.toFixed(1)} m</bdi>`;
+        };
+
+        ang.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        v0.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        updateMeters();
+
+        fireBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          launchProjectile(parseFloat(v0.value), parseFloat(ang.value), '#c026d3', 'قذيفة ص ١٠٥');
+        });
+
+        resetBtn.addEventListener('click', () => {
+          simState.projectiles = [];
+          drawCurrentLab();
+        });
+      }
+
+      if (idx === 3) {
+        const ang1 = document.getElementById('ch3_ang1');
+        const ang2 = document.getElementById('ch3_ang2');
+        const ang1Txt = document.getElementById('ch3_ang1_txt');
+        const ang2Txt = document.getElementById('ch3_ang2_txt');
+        const launchBothBtn = document.getElementById('ch3_launchBoth');
+        const launch45Btn = document.getElementById('ch3_launch45');
+
+        const speed = 25;
+
+        const updateAngles = () => {
+          const a1 = parseFloat(ang1.value);
+          const a2 = 90 - a1;
+          ang2.value = a2;
+          ang1Txt.innerHTML = `<bdi dir="ltr">${a1}°</bdi>`;
+          ang2Txt.innerHTML = `<bdi dir="ltr">${a2}°</bdi>`;
+
+          const rad1 = (a1 * Math.PI) / 180;
+          const rad2 = (a2 * Math.PI) / 180;
+          const R1 = (speed * speed * Math.sin(2 * rad1)) / g;
+          const R2 = (speed * speed * Math.sin(2 * rad2)) / g;
+          const h1 = Math.pow(speed * Math.sin(rad1), 2) / (2 * g);
+          const h2 = Math.pow(speed * Math.sin(rad2), 2) / (2 * g);
+
+          document.getElementById('m_r1').innerHTML = `<bdi dir="ltr">${R1.toFixed(1)} m</bdi>`;
+          document.getElementById('m_r2').innerHTML = `<bdi dir="ltr">${R2.toFixed(1)} m</bdi>`;
+          document.getElementById('m_h_comp').innerHTML = `<bdi dir="ltr">${h1.toFixed(1)}m / ${h2.toFixed(1)}m</bdi>`;
+        };
+
+        ang1.addEventListener('input', () => { updateAngles(); drawCurrentLab(); });
+        updateAngles();
+
+        launchBothBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          const a1 = parseFloat(ang1.value);
+          const a2 = 90 - a1;
+          simState.projectiles = [];
+          launchProjectile(speed, a1, '#0284c7', `قذيفة ${a1}°`);
+          setTimeout(() => {
+            launchProjectile(speed, a2, '#dc2626', `قذيفة ${a2}°`);
+          }, 200);
+        });
+
+        launch45Btn.addEventListener('click', () => {
+          sound.playLaunch();
+          ang1.value = 45;
+          updateAngles();
+          launchProjectile(speed, 45, '#7c3aed', 'أقصى مدى 45°');
+        });
+      }
+
+      if (idx === 4) {
+        const v0 = document.getElementById('ch4_v0');
+        const ang = document.getElementById('ch4_ang');
+        const v0Txt = document.getElementById('ch4_v0_txt');
+        const angTxt = document.getElementById('ch4_ang_txt');
+        const bookExBtn = document.getElementById('ch4_bookExBtn');
+        const shootBtn = document.getElementById('ch4_shootBtn');
+
+        const updateMeters = () => {
+          const speed = parseFloat(v0.value);
+          const theta = (parseFloat(ang.value) * Math.PI) / 180;
+          const v0x = speed * Math.cos(theta);
+          const v0y = speed * Math.sin(theta);
+          const h = Math.pow(v0y, 2) / (2 * g);
+          const R = (Math.pow(speed, 2) * Math.sin(2 * theta)) / g;
+
+          v0Txt.innerHTML = `<bdi dir="ltr">${speed} m/s</bdi>`;
+          angTxt.innerHTML = `<bdi dir="ltr">${ang.value}°</bdi>`;
+
+          document.getElementById('m4_v0x').innerHTML = `<bdi dir="ltr">${v0x.toFixed(2)} m/s</bdi>`;
+          document.getElementById('m4_v0y').innerHTML = `<bdi dir="ltr">${v0y.toFixed(2)} m/s</bdi>`;
+          document.getElementById('m4_h').innerHTML = `<bdi dir="ltr">${h.toFixed(2)} m</bdi>`;
+          document.getElementById('m4_r').innerHTML = `<bdi dir="ltr">${R.toFixed(2)} m</bdi>`;
+        };
+
+        v0.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        ang.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        updateMeters();
+
+        bookExBtn.addEventListener('click', () => {
+          v0.value = 10;
+          ang.value = 60;
+          updateMeters();
+          drawCurrentLab();
+          sound.playPageFlip();
+          showModal("مثال (٣) المنهجي - ص ١٠٨", `
+            تم ضبط المعطيات تماماً كما في كتاب الطالب ص ١٠٨:<br>
+            - السرعة الابتدائية: <bdi dir="ltr">v₀ = 10 m/s</bdi><br>
+            - الزاوية: <bdi dir="ltr">θ = 60°</bdi><br>
+            - تسارع الجاذبية: <bdi dir="ltr">g = 9.8 m/s²</bdi><br><br>
+            <strong>النتائج المطابقة:</strong><br>
+            المركبة الأفقية: <bdi dir="ltr">v₀x = 5.0 m/s</bdi><br>
+            المركبة الرأسية: <bdi dir="ltr">v₀y = 8.66 m/s</bdi><br>
+            أقصى ارتفاع: <bdi dir="ltr">h = 3.83 m</bdi>
+          `);
+        });
+
+        shootBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          launchProjectile(parseFloat(v0.value), parseFloat(ang.value), '#ea580c', 'كرة السلة');
+        });
+      }
+
+      if (idx === 5) {
+        const hRange = document.getElementById('ch5_h');
+        const vxRange = document.getElementById('ch5_vx');
+        const hTxt = document.getElementById('ch5_h_txt');
+        const vxTxt = document.getElementById('ch5_vx_txt');
+        const dropBtn = document.getElementById('ch5_dropBoth');
+
+        const updateMeters = () => {
+          const height = parseFloat(hRange.value);
+          const speedX = parseFloat(vxRange.value);
+          const t = Math.sqrt((2 * height) / g);
+
+          hTxt.innerHTML = `<bdi dir="ltr">${height} m</bdi>`;
+          vxTxt.innerHTML = `<bdi dir="ltr">${speedX} m/s</bdi>`;
+
+          document.getElementById('m5_h0').innerHTML = `<bdi dir="ltr">${height} m</bdi>`;
+          document.getElementById('m5_t1').innerHTML = `<bdi dir="ltr">${t.toFixed(2)} s</bdi>`;
+          document.getElementById('m5_t2').innerHTML = `<bdi dir="ltr">${t.toFixed(2)} s</bdi>`;
+        };
+
+        hRange.addEventListener('input', updateMeters);
+        vxRange.addEventListener('input', updateMeters);
+        updateMeters();
+
+        dropBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          const height = parseFloat(hRange.value);
+          const speedX = parseFloat(vxRange.value);
+          const fallTime = Math.sqrt((2 * height) / g);
+
+          simState.projectiles = [
+            {
+              isDrop: true,
+              type: 'free_fall',
+              x0: 15,
+              y0: height,
+              v0x: 0,
+              v0y: 0,
+              color: '#16a34a',
+              label: 'سقوط حر رأسي (vₓ = 0)',
+              totalTime: fallTime,
+              startTime: performance.now(),
+              path: [],
+              done: false
+            },
+            {
+              isDrop: true,
+              type: 'horizontal_projectile',
+              x0: 15,
+              y0: height,
+              v0x: speedX,
+              v0y: 0,
+              color: '#ea580c',
+              label: `مقذوف أفقي (vₓ = ${speedX} m/s)`,
+              totalTime: fallTime,
+              startTime: performance.now(),
+              path: [],
+              done: false
+            }
+          ];
+          startSimulationLoop();
+        });
+      }
+
+      if (idx === 6) {
+        const v0 = document.getElementById('ch6_v0');
+        const ang = document.getElementById('ch6_ang');
+        const v0Txt = document.getElementById('ch6_v0_txt');
+        const angTxt = document.getElementById('ch6_ang_txt');
+        const eruptBtn = document.getElementById('ch6_eruptBtn');
+
+        const updateMeters = () => {
+          const speed = parseFloat(v0.value);
+          const theta = (parseFloat(ang.value) * Math.PI) / 180;
+          const h = Math.pow(speed * Math.sin(theta), 2) / (2 * g);
+          const R = (Math.pow(speed, 2) * Math.sin(2 * theta)) / g;
+          const T = (2 * speed * Math.sin(theta)) / g;
+
+          v0Txt.innerHTML = `<bdi dir="ltr">${speed} m/s</bdi>`;
+          angTxt.innerHTML = `<bdi dir="ltr">${ang.value}°</bdi>`;
+
+          document.getElementById('m6_h').innerHTML = `<bdi dir="ltr">${h.toFixed(1)} m</bdi>`;
+          document.getElementById('m6_r').innerHTML = `<bdi dir="ltr">${R.toFixed(1)} m</bdi>`;
+          document.getElementById('m6_T').innerHTML = `<bdi dir="ltr">${T.toFixed(2)} s</bdi>`;
+          document.getElementById('m6_status').innerHTML = R > 120 ? '<span style="color:#dc2626;">خطر على المساكن!</span>' : '<span style="color:#15803d;">آمنة</span>';
+        };
+
+        v0.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        ang.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        updateMeters();
+
+        eruptBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          const speed = parseFloat(v0.value);
+          const theta = parseFloat(ang.value);
+          simState.projectiles = [];
+          for (let i = -2; i <= 2; i++) {
+            setTimeout(() => {
+              launchProjectile(speed + (Math.random() * 6 - 3), theta + i * 4, '#ea580c', 'حمم بركانية');
+            }, (i + 2) * 120);
+          }
+        });
+      }
+
+      if (idx === 7) {
+        const targetTxt = document.getElementById('target_dist_txt');
+        const randomTargetBtn = document.getElementById('ch7_randomTarget');
+        const ang = document.getElementById('ch7_angle');
+        const v0 = document.getElementById('ch7_v0');
+        const angTxt = document.getElementById('ch7_angle_txt');
+        const v0Txt = document.getElementById('ch7_v0_txt');
+        const fireBtn = document.getElementById('ch7_fireCannon');
+
+        const randomize = () => {
+          simState.targetX = Math.floor(Math.random() * 45) + 35; // من 35 إلى 80 متراً
+          targetTxt.innerHTML = `<bdi dir="ltr">${simState.targetX} m</bdi>`;
+          drawCurrentLab();
+        };
+
+        randomTargetBtn.addEventListener('click', () => {
+          sound.playPageFlip();
+          randomize();
+        });
+
+        const updateMeters = () => {
+          const speed = parseFloat(v0.value);
+          const theta = (parseFloat(ang.value) * Math.PI) / 180;
+          const R = (speed * speed * Math.sin(2 * theta)) / g;
+          const err = Math.abs(R - simState.targetX);
+
+          angTxt.innerHTML = `<bdi dir="ltr">${ang.value}°</bdi>`;
+          v0Txt.innerHTML = `<bdi dir="ltr">${speed} m/s</bdi>`;
+          document.getElementById('m_game_r').innerHTML = `<bdi dir="ltr">${R.toFixed(1)} m</bdi>`;
+          document.getElementById('m_game_err').innerHTML = `<bdi dir="ltr">${err.toFixed(1)} m</bdi>`;
+        };
+
+        ang.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        v0.addEventListener('input', () => { updateMeters(); drawCurrentLab(); });
+        updateMeters();
+
+        fireBtn.addEventListener('click', () => {
+          sound.playLaunch();
+          const speed = parseFloat(v0.value);
+          const thetaDeg = parseFloat(ang.value);
+          const theta = (thetaDeg * Math.PI) / 180;
+          const R = (speed * speed * Math.sin(2 * theta)) / g;
+          const err = Math.abs(R - simState.targetX);
+
+          launchProjectile(speed, thetaDeg, '#dc2626', 'قذيفة التحدي', () => {
+            if (err <= 2.5) {
+              sound.playSuccess();
+              simState.score += 1;
+              document.getElementById('m_game_score').innerText = simState.score;
+              document.getElementById('m_game_stars').innerText = '⭐⭐⭐ خبير مقذوفات';
+              showModal("إصابة دقيقة ومباشرة! 🎯🏆", `
+                <strong>ما شاء الله! قمت بحساب المقذوف كفيزيائي محترف.</strong><br>
+                المسافة المطلوبة: <bdi dir="ltr">${simState.targetX} m</bdi><br>
+                مسافة السقوط الفعلية: <bdi dir="ltr">${R.toFixed(1)} m</bdi><br>
+                الخطأ: <bdi dir="ltr">${err.toFixed(2)} m</bdi> فقط! نلت ٣ نجوم كاملة.
+              `);
+            } else {
+              sound.playHit();
+              document.getElementById('m_game_stars').innerText = err < 6 ? '⭐⭐ اقتربت جداً' : '⭐ حاول مجدداً';
+              showModal("لم تصب الهدف بدقة 💥", `
+                سقطت القذيفة عند <bdi dir="ltr">${R.toFixed(1)} m</bdi>، والهدف عند <bdi dir="ltr">${simState.targetX} m</bdi>.<br>
+                <strong>نصيحة فيزيائية:</strong> عدّل السرعة أو الزاوية مستعيناً بالقانون: <bdi dir="ltr">R = (v₀² sin 2θ) / g</bdi>.
+              `);
+            }
+          });
+        });
+      }
+    }
+
+    /**
+     * إطلاق مقذوف ديناميكي مع محاكاة فيزيائية حقيقية
+     */
+    function launchProjectile(v0, angleDeg, color, label, onComplete = null) {
+      const theta = (angleDeg * Math.PI) / 180;
+      const v0x = v0 * Math.cos(theta);
+      const v0y = v0 * Math.sin(theta);
+      const totalTime = (2 * v0y) / g;
+
+      const p = {
+        v0,
+        theta,
+        v0x,
+        v0y,
+        color,
+        label,
+        totalTime,
+        startTime: performance.now(),
+        path: [],
+        done: false,
+        onComplete
+      };
+
+      simState.projectiles.push(p);
+      startSimulationLoop();
+    }
+
+    /**
+     * تجربة إسقاط الجسمين المقارنة (ص ١٠٩)
+     */
+    function launchDualComparison() {
+      simState.projectiles = [];
+      const height = 30; // ارتفاع البرج بالأمتار
+      const fallTime = Math.sqrt((2 * height) / g);
+
+      // 1. جسم يسقط حراً رأسياً (أخضر)
+      const p1 = {
+        isDrop: true,
+        type: 'free_fall',
+        x0: 15,
+        y0: height,
+        v0x: 0,
+        v0y: 0,
+        color: '#16a34a',
+        label: 'سقوط حر رأسي (vₓ = 0)',
+        totalTime: fallTime,
+        startTime: performance.now(),
+        path: [],
+        done: false
+      };
+
+      // 2. جسم مقذوف أفقياً بسرعة 18 m/s (برتقالي)
+      const p2 = {
+        isDrop: true,
+        type: 'horizontal_projectile',
+        x0: 15,
+        y0: height,
+        v0x: 18,
+        v0y: 0,
+        color: '#ea580c',
+        label: 'مقذوف أفقي (vₓ = 18 m/s)',
+        totalTime: fallTime,
+        startTime: performance.now(),
+        path: [],
+        done: false
+      };
+
+      simState.projectiles.push(p1, p2);
+      startSimulationLoop();
+    }
+
+    /**
+     * حلقة الرسم والتحريك المستمرة
+     */
+    function startSimulationLoop() {
+      if (!animId) {
+        animLoop();
+      }
+    }
+
+    function animLoop() {
+      const now = performance.now();
+      let hasActive = false;
+
+      simState.projectiles.forEach(p => {
+        if (!p.done) {
+          const t = (now - p.startTime) / 1000;
+          if (t >= p.totalTime) {
+            p.done = true;
+            sound.playHit();
+            if (p.onComplete) p.onComplete();
+          } else {
+            hasActive = true;
+          }
+        }
+      });
+
+      drawCurrentLab();
+
+      if (hasActive) {
+        animId = requestAnimationFrame(animLoop);
+      } else {
+        animId = null;
+      }
+    }
+
+    /**
+     * رسم المشهد الفني: أرضية ورقية بمظهر قلم الرصاص وتأثيرات المنظور ثلاثي الأبعاد
+     */
+    function drawCurrentLab() {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, w, h);
+
+      // رسم الشبكة الهندسية لورق الرسم البياني الكلاسيكي
+      drawPencilGrid(w, h);
+
+      // المحاور الإحداثية بقلم الحبر
+      const originX = 50;
+      const originY = h - 45;
+      const scale = Math.min((w - 90) / 90, (h - 70) / 45); // مقياس رسم الأمتار للبيكسل
+
+      drawAxes(originX, originY, w, h, scale);
+
+      // في الفصل الثامن (التحدي النهائي): رسم الهدف
+      if (currentChapterIndex === 7) {
+        drawTarget(originX, originY, scale, simState.targetX);
+      }
+
+      // في الفصل الثاني: عند تجميد الزمن، رسم المركبتين الحالية
+      if (currentChapterIndex === 1 && simState.projectiles.length === 0) {
+        const prog = document.getElementById('ch1_progress');
+        if (prog) {
+          const p = parseFloat(prog.value) / 100;
+          const v0 = 26;
+          const theta = (45 * Math.PI) / 180;
+          const v0x = v0 * Math.cos(theta);
+          const v0y = v0 * Math.sin(theta);
+          const T = (2 * v0y) / g;
+          drawChapter1State(p, v0x, v0y, T);
+          return;
+        }
+      }
+
+      // رسم خط أفقي منقط متزامن بين الجسمين في تجربة السقوط المقارنة (ص ١٠٩)
+      if (simState.projectiles.length === 2 && simState.projectiles[0].isDrop && simState.projectiles[1].isDrop) {
+        const p1 = simState.projectiles[0];
+        const p2 = simState.projectiles[1];
+        if (p1.path.length > 0 && p2.path.length > 0) {
+          const pt1 = p1.path[p1.path.length - 1];
+          const pt2 = p2.path[p2.path.length - 1];
+          ctx.save();
+          ctx.strokeStyle = '#9333ea';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pt1.x, pt1.y);
+          ctx.lineTo(pt2.x, pt2.y);
+          ctx.stroke();
+          ctx.fillStyle = '#9333ea';
+          ctx.font = 'bold 9px Tajawal, sans-serif';
+          ctx.fillText('تزامن أفقي تام ص ١٠٩', (pt1.x + pt2.x) / 2 - 40, pt1.y - 6);
+          ctx.restore();
+        }
+      }
+
+      // رسم جميع المقذوفات ومساراتها
+      const now = performance.now();
+      simState.projectiles.forEach(p => {
+        const t = p.done ? p.totalTime : Math.min(p.totalTime, (now - p.startTime) / 1000);
+        
+        if (p.isDrop) {
+          // رسم تجربة السقوط ص ١٠٩
+          const y = Math.max(0, p.y0 - 0.5 * g * t * t);
+          const x = p.x0 + p.v0x * t;
+          
+          const px = originX + x * scale;
+          const py = originY - y * scale;
+
+          p.path.push({ x: px, y: py });
+
+          // خط الأثر المنحني
+          ctx.beginPath();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2;
+          p.path.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // رسم مجسم الورق المنبثق للجسم الساقط مع ظله
+          drawPaperSphere(px, py, 9, p.color, p.label);
+
+        } else {
+          // مقذوف بزاوية عام
+          const x = p.v0x * t;
+          const y = Math.max(0, p.v0y * t - 0.5 * g * t * t);
+
+          const px = originX + x * scale;
+          const py = originY - y * scale;
+
+          p.path.push({ x: px, y: py });
+
+          // مسار القطع المكافئ (أثر قلم الرصاص)
+          ctx.beginPath();
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([4, 2]);
+          p.path.forEach((pt, idx) => {
+            if (idx === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // رسم السهم أو الكرة
+          drawPaperSphere(px, py, 8, p.color, p.label);
+
+          // رسم أسهم مركبتي السرعة الحالية المتحركة على المقذوف
+          const curVy = p.v0y - g * t;
+          drawVelocityVector(px, py, p.v0x * 1.5, -curVy * 1.5, p.v0x, curVy);
+        }
+      });
+    }
+
+    /**
+     * رسم شبكة هندسية بأسلوب رسم القلم والمسطرة الورقية
+     */
+    function drawPencilGrid(w, h) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(180, 150, 120, 0.22)';
+      ctx.lineWidth = 0.8;
+      const step = 25;
+      for (let x = 0; x < w; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+      for (let y = 0; y < h; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * رسم المحاور وقواعد القياس بالأمتار
+     */
+    function drawAxes(ox, oy, w, h, scale) {
+      ctx.save();
+      ctx.strokeStyle = '#4b5563';
+      ctx.lineWidth = 2;
+
+      // محور السينات (المدى الأفقي X)
+      ctx.beginPath();
+      ctx.moveTo(ox - 10, oy);
+      ctx.lineTo(w - 20, oy);
+      ctx.stroke();
+
+      // سهم محور X
+      ctx.beginPath();
+      ctx.moveTo(w - 20, oy - 4);
+      ctx.lineTo(w - 12, oy);
+      ctx.lineTo(w - 20, oy + 4);
+      ctx.fillStyle = '#4b5563';
+      ctx.fill();
+
+      // محور الصادات (الارتفاع الرأسي Y)
+      ctx.beginPath();
+      ctx.moveTo(ox, oy + 10);
+      ctx.lineTo(ox, 25);
+      ctx.stroke();
+
+      // سهم محور Y
+      ctx.beginPath();
+      ctx.moveTo(ox - 4, 25);
+      ctx.lineTo(ox, 17);
+      ctx.lineTo(ox + 4, 25);
+      ctx.fill();
+
+      // التسميات والوحدات
+      ctx.font = 'bold 11px Tajawal, sans-serif';
+      ctx.fillText('المحور الأفقي x (m)', w - 110, oy + 22);
+      ctx.fillText('المحور الرأسي y (m)', ox + 8, 30);
+
+      // تدريج مسافات كل 20 متراً
+      ctx.fillStyle = '#6b7280';
+      ctx.font = '10px Tajawal, sans-serif';
+      for (let m = 20; m <= 80; m += 20) {
+        const mx = ox + m * scale;
+        if (mx < w - 25) {
+          ctx.beginPath();
+          ctx.moveTo(mx, oy - 4);
+          ctx.lineTo(mx, oy + 4);
+          ctx.stroke();
+          ctx.fillText(`${m}m`, mx - 10, oy + 16);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * رسم مجسم كروي ورقي ثلاثي الأبعاد ذي ظل حقيقي
+     */
+    function drawPaperSphere(x, y, r, color, label) {
+      ctx.save();
+      // ظل المجسم الساقط على أرضية الورقة
+      ctx.beginPath();
+      ctx.ellipse(x, y + r + 2, r * 1.3, r * 0.45, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(40, 20, 10, 0.28)';
+      ctx.fill();
+
+      // المجسم الورقي بأسلوب الطي والتظليل ثلاثي الأبعاد
+      const grad = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.2, x, y, r);
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.4, color);
+      grad.addColorStop(1, '#1e293b');
+
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // لافتة توضيحية خفيفة
+      if (label) {
+        ctx.fillStyle = '#1f2937';
+        ctx.font = 'bold 10px Tajawal, sans-serif';
+        ctx.fillText(label, x - 25, y - r - 6);
+      }
+      ctx.restore();
+    }
+
+    /**
+     * رسم متجهات السرعة الحالية المتحركة على المقذوف
+     * يوضح بصرياً: ثبات vx (أزرق) وتغير vy (أحمر)
+     */
+    function drawVelocityVector(px, py, vxLen, vyLen, actualVx, actualVy) {
+      ctx.save();
+
+      // 1. متجه السرعة الأفقية vx (أزرق - ثابت لا يتغير طوله!)
+      ctx.strokeStyle = '#0284c7';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px + vxLen, py);
+      ctx.stroke();
+      // رأس السهم الأفقي
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.moveTo(px + vxLen, py - 3);
+      ctx.lineTo(px + vxLen + 6, py);
+      ctx.lineTo(px + vxLen, py + 3);
+      ctx.fill();
+
+      // 2. متجه السرعة الرأسية vy (أحمر - يتناقص صعوداً وينعدم عند القمة ويتعاكس هبوطاً)
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, py + vyLen);
+      ctx.stroke();
+      // رأس السهم الرأسي
+      const vyDir = vyLen >= 0 ? 1 : -1;
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(px - 3, py + vyLen);
+      ctx.lineTo(px, py + vyLen + 6 * vyDir);
+      ctx.lineTo(px + 3, py + vyLen);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    /**
+     * رسم تفاعلي خاص بالفصل الثاني لإثبات ثبات المركبة الأفقية
+     */
+    function drawChapter1State(p, v0x, v0y, T) {
+      const w = canvas.getBoundingClientRect().width;
+      const h = canvas.getBoundingClientRect().height;
+      ctx.clearRect(0, 0, w, h);
+      drawPencilGrid(w, h);
+
+      const ox = 50;
+      const oy = h - 45;
+      const scale = Math.min((w - 90) / 90, (h - 70) / 45);
+      drawAxes(ox, oy, w, h, scale);
+
+      // رسم مسار القطع المكافئ كاملاً كخط إرشادي
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(156, 163, 175, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      for (let step = 0; step <= 100; step++) {
+        const time = (step / 100) * T;
+        const x = v0x * time;
+        const y = v0y * time - 0.5 * g * time * time;
+        const px = ox + x * scale;
+        const py = oy - y * scale;
+        if (step === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // موضع النقطة المختارة بالمنزلق
+      const t = p * T;
+      const curX = v0x * t;
+      const curY = Math.max(0, v0y * t - 0.5 * g * t * t);
+      const curVy = v0y - g * t;
+
+      const px = ox + curX * scale;
+      const py = oy - curY * scale;
+
+      // خطوط المساقط للمركبتين
+      ctx.strokeStyle = 'rgba(2, 132, 199, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(px, oy);
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(220, 38, 38, 0.4)';
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(ox, py);
+      ctx.stroke();
+
+      // رسم المتجهات
+      drawVelocityVector(px, py, v0x * 1.5, -curVy * 1.5, v0x, curVy);
+      drawPaperSphere(px, py, 10, '#0284c7', `vₓ=${v0x.toFixed(1)} ثابتة`);
+
+      // إيضاح قمة المسار
+      if (Math.abs(curVy) < 0.5) {
+        ctx.fillStyle = '#16a34a';
+        ctx.font = 'bold 12px Tajawal, sans-serif';
+        ctx.fillText('قمة المسار: vᵧ = 0 (السرعة الرأسية تنعدم فقط!)', px - 85, py - 24);
+      }
+
+      ctx.restore();
+    }
+
+    /**
+     * رسم الهدف في لعبة التحدي
+     */
+    function drawTarget(ox, oy, scale, tx) {
+      const cx = ox + tx * scale;
+      const cy = oy;
+
+      ctx.save();
+      // رقعة الهدف
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 18, 6, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(220, 38, 38, 0.4)';
+      ctx.fill();
+
+      // سارية وعلم الهدف بأسلوب ورقي
+      ctx.strokeStyle = '#991b1b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, cy - 35);
+      ctx.stroke();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 35);
+      ctx.lineTo(cx - 16, cy - 27);
+      ctx.lineTo(cx, cy - 19);
+      ctx.fill();
+
+      ctx.font = 'bold 10px Tajawal, sans-serif';
+      ctx.fillStyle = '#991b1b';
+      ctx.fillText(`الهدف: ${tx}m`, cx - 22, cy + 18);
+      ctx.restore();
+    }
+
+    // ==================== أزرار التحكم والربط ====================
+
+    prevPageBtn.addEventListener('click', () => {
+      if (currentChapterIndex > 0) {
+        loadChapter(currentChapterIndex - 1);
+      }
+    });
+
+    nextPageBtn.addEventListener('click', () => {
+      if (currentChapterIndex < chaptersData.length - 1) {
+        loadChapter(currentChapterIndex + 1);
+      }
+    });
+
+    document.querySelectorAll('.book-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const c = parseInt(tab.getAttribute('data-chapter'), 10);
+        loadChapter(c);
+      });
+    });
+
+    // لوحة المفاتيح للتنقل بالأسهم (يمين ويسار)
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') {
+        if (currentChapterIndex < chaptersData.length - 1) loadChapter(currentChapterIndex + 1);
+      } else if (e.key === 'ArrowRight') {
+        if (currentChapterIndex > 0) loadChapter(currentChapterIndex - 1);
+      }
+    });
+
+    // دعم السحب باللمس على الجوال والآيباد
+    let touchStartX = 0;
+    window.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    window.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (diff > 60) {
+        // سحب لليمين -> الصفحة السابقة
+        if (currentChapterIndex > 0) loadChapter(currentChapterIndex - 1);
+      } else if (diff < -60) {
+        // سحب لليسار -> الصفحة التالية
+        if (currentChapterIndex < chaptersData.length - 1) loadChapter(currentChapterIndex + 1);
+      }
+    }, { passive: true });
+
+    // تبديل وضع المعلم للسبورة الذكية
+    let isTeacher = false;
+    teacherModeBtn.addEventListener('click', () => {
+      sound.playPageFlip();
+      isTeacher = !isTeacher;
+      document.body.classList.toggle('teacher-mode', isTeacher);
+      teacherModeBtn.innerHTML = isTeacher ? '<span>📖 الوضع العادي</span>' : '<span>👨‍🏫 وضع المعلم</span>';
+      setTimeout(() => {
+        resizeCanvas();
+        drawCurrentLab();
+      }, 350);
+    });
+
+    // كتم/تشغيل الصوت
+    toggleSoundBtn.addEventListener('click', () => {
+      sound.muted = !sound.muted;
+      soundIcon.innerText = sound.muted ? '🔇 الصوت: مكتوم' : '🔊 الصوت: يعمل';
+      if (!sound.muted) sound.playPageFlip();
+    });
+
+    // تبديل الوضع الليلي
+    let isDark = false;
+    themeToggleBtn.addEventListener('click', () => {
+      sound.playPageFlip();
+      isDark = !isDark;
+      document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      themeIcon.innerText = isDark ? '☀️ وضع النهار' : '🌙 وضع المطالعة';
+      drawCurrentLab();
+    });
+
+    // دليل المعلم والمنهج
+    helpBtn.addEventListener('click', () => {
+      sound.playPageFlip();
+      showModal("الكتاب الحيّ - فيزياء الصف العاشر دولة الكويت", `
+        <strong>بيانات الدرس المعتمدة:</strong><br>
+        - كتاب الفيزياء للصف العاشر (الجزء الأول، طبعة وزارة التربية).<br>
+        - الدرس [4-3] حركة المقذوفات (ص ١٠٠ - ١١١).<br>
+        - عجلة الجاذبية المنهجية المعتمدة: <bdi dir="ltr">g = 9.8 m/s²</bdi>.<br><br>
+        <strong>مميزات الكتاب الحي:</strong><br>
+        • تصميم ورقي أصيل ثلاثي الأبعاد يُحاكي كتاباً مفتوحاً على طاولة خشبية.<br>
+        • مجسم ورقي منبثق (Pop-Up) مرسوم بقلم الرصاص ومتحرك بفيزياء حية دقيقة.<br>
+        • وضع المعلم لعرض المختبر على السبورة التفاعلية الذكية.<br>
+        • يعمل بنسبة 100% بدون إنترنت وبملف واحد متكامل.
+      `);
+    });
+
+    // بدء تشغيل الكتاب عند فتح الصفحة
+    window.onload = function() {
+      loadChapter(0);
+    };
+  </script>
+</body>
+</html>

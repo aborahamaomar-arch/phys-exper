@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدرس الرابع: حركة المقذوفات - فيزياء</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Amiri & Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Cinzel:wght@600&display=swap" rel="stylesheet">
+  
+  <!-- KaTeX for Physics Formula Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Amiri', serif;
+      background-color: #e9e5e2;
+      color: #262626;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .heading-font {
+      font-family: 'Cairo', sans-serif;
+    }
+    
+    .latin-math {
+      font-family: 'Times New Roman', Times, serif;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Trajectory SVG styling */
+    .axis-line {
+      stroke: #788a7c;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+    }
+    
+    .grid-subtle {
+      stroke: #eae5e0;
+      stroke-width: 1;
+      stroke-dasharray: 4,4;
+    }
+
+    /* Pulse glowing effect for interactive live projectile */
+    @keyframes pulseGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 3px rgba(220, 38, 38, 0.8));
+      }
+      50% {
+        filter: drop-shadow(0 0 9px rgba(239, 68, 68, 1));
+      }
+    }
+
+    .active-projectile {
+      animation: pulseGlow 1.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 sm:py-8 flex justify-center items-start text-slate-800 selection:bg-[#7d6579] selection:text-white">
+
+  <!-- Main Textbook Page Wrapper -->
+  <main class="w-full max-w-[850px] bg-white shadow-2xl relative border border-gray-200 overflow-hidden flex flex-col mx-2 sm:mx-4 rounded-xl">
+    
+    <!-- Top Header Decorative Swooshes matching the physical textbook -->
+    <header class="relative w-full h-24 sm:h-28 select-none pointer-events-none overflow-hidden">
+      <svg class="absolute top-0 right-0 w-full h-full" viewBox="0 0 850 120" preserveAspectRatio="none" fill="none">
+        <!-- Grayish Plum Top Curve -->
+        <path d="M 360 0 C 490 5 620 40 850 115 L 850 0 Z" fill="#7d6579" />
+        <!-- Sage Olive Accent Curve -->
+        <path d="M 430 0 C 530 15 670 45 850 100 L 850 40 C 720 15 560 5 430 0 Z" fill="#788a7c" opacity="0.9" />
+        <!-- Subtle Thin Accent line -->
+        <path d="M 470 0 C 580 20 710 50 850 90" stroke="#f1ece8" stroke-width="2.5" fill="none" />
+      </svg>
+      
+      <!-- Top Right Corner Registration mark -->
+      <div class="absolute top-3 left-4 text-xs font-mono text-gray-400 select-none">| |</div>
+      <div class="absolute top-3 right-4 text-xs font-mono text-gray-400 select-none">| |</div>
+    </header>
+
+    <!-- Lesson Title & Identification Section -->
+    <section class="px-6 sm:px-14 pt-1 pb-4">
+      <div class="flex flex-col items-start gap-1">
+        <span class="text-sm sm:text-base font-bold text-gray-700 font-mono tracking-wider">[ 4-3 ]</span>
+        <h1 class="text-xl sm:text-2xl font-bold text-[#444] heading-font tracking-normal">
+          الدرس الرابع: حركة المقذوفات
+        </h1>
+        
+        <!-- Teacher Credit Badge -->
+        <div class="mt-1 inline-flex items-center gap-2 bg-[#f6f2f5] border border-[#e4d6e2] text-[#7d6579] px-3.5 py-1 rounded-full text-xs sm:text-sm font-semibold heading-font shadow-2xs">
+          <span>👨‍🏫 إعداد معلم الفيزياء:</span>
+          <span class="font-bold text-[#5c3e57]">أ. محمد السيد عبد الله</span>
+        </div>
+      </div>
+
+      <!-- Section Subheading -->
+      <div class="mt-6">
+        <h2 class="text-base sm:text-lg font-bold text-[#7d6579] heading-font">
+          الكميات الفيزيائية المستخدمة في وصف حركة المقذوفات:
+        </h2>
+      </div>
+    </section>
+
+    <!-- Textbook Diagram (الشكل ١٥) with Live Physics Simulation -->
+    <section class="px-4 sm:px-10">
+      <div class="bg-[#faf8f5] border border-[#ebe5dc] rounded-2xl p-2 sm:p-4 shadow-inner relative">
+        
+        <!-- SVG Graphic Container -->
+        <div class="w-full flex justify-center items-center overflow-x-auto">
+          <svg id="simSvg" class="w-full max-w-[720px] h-auto select-none" viewBox="0 0 660 330">
+            <defs>
+              <!-- Arrowhead Markers -->
+              <!-- Horizontal (Blue) -->
+              <marker id="arrow-blue" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#1e5f8a" />
+              </marker>
+              <!-- Vertical (Red) -->
+              <marker id="arrow-red" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#b91c1c" />
+              </marker>
+              <!-- Axis (Olive Green) -->
+              <marker id="arrow-axis" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+                <path d="M0,0 L0,7 L7,3.5 z" fill="#586b5c" />
+              </marker>
+              <!-- Height & Range Arrows (Dark Gray) -->
+              <marker id="arrow-black" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#2d2d2d" />
+              </marker>
+              <marker id="arrow-black-rev" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto">
+                <path d="M6,0 L6,6 L0,3 z" fill="#2d2d2d" />
+              </marker>
+              <!-- Resultant Velocity (Purple) -->
+              <marker id="arrow-purple" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L0,6 L6,3 z" fill="#86198f" />
+              </marker>
+            </defs>
+
+            <!-- Coordinate Axes -->
+            <!-- Y-Axis (Vertical) -->
+            <line x1="90" y1="280" x2="90" y2="45" stroke="#586b5c" stroke-width="1.8" marker-end="url(#arrow-axis)" />
+            <text x="75" y="48" class="latin-math font-bold italic" fill="#586b5c" font-size="16">Y</text>
+
+            <!-- X-Axis (Horizontal Ground) -->
+            <line x1="90" y1="280" x2="610" y2="280" stroke="#586b5c" stroke-width="1.8" marker-end="url(#arrow-axis)" />
+            <text x="618" y="284" class="latin-math font-bold italic" fill="#586b5c" font-size="16">X</text>
+
+            <!-- Parabolic Trajectory Path: Launch (90,280), Apex (330,95), Landing (570,280) -->
+            <path id="trajectoryPath" d="M 90 280 Q 330 -90 570 280" fill="none" stroke="#788a7c" stroke-width="2" />
+
+            <!-- Stationary Textbook Reference Points ("Ghosts") as shown in Figure 15 -->
+            <g id="ghostsGroup" opacity="0.88">
+              <!-- Point 1: Launch Point (90, 280) -->
+              <circle cx="90" cy="280" r="6" fill="#1e1e1e" />
+              <!-- Launch vector v0 -->
+              <line x1="90" y1="280" x2="135" y2="235" stroke="#222" stroke-width="1.6" marker-end="url(#arrow-black)" />
+              <text x="115" y="235" class="latin-math italic font-bold" font-size="15" fill="#222">v<tspan baseline-shift="sub" font-size="11">0</tspan></text>
+              <!-- Launch component v0x -->
+              <line x1="90" y1="280" x2="155" y2="280" stroke="#1e5f8a" stroke-width="1.8" marker-end="url(#arrow-blue)" />
+              <text x="135" y="274" class="latin-math italic font-bold" font-size="14" fill="#1e5f8a">v<tspan baseline-shift="sub" font-size="10">0x</tspan></text>
+              <!-- Launch component v0y on Y axis -->
+              <line x1="90" y1="280" x2="90" y2="215" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#arrow-red)" />
+              <text x="56" y="232" class="latin-math italic font-bold" font-size="14" fill="#b91c1c">v<tspan baseline-shift="sub" font-size="10">0y</tspan></text>
+
+              <!-- Point 2: Ascending Point (190, 168) -->
+              <circle cx="190" cy="168" r="5.5" fill="#1e1e1e" />
+              <!-- vx (blue, rightward) -->
+              <line x1="190" y1="168" x2="255" y2="168" stroke="#1e5f8a" stroke-width="2" marker-end="url(#arrow-blue)" />
+              <!-- vy (red, upward) -->
+              <line x1="190" y1="168" x2="190" y2="128" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)" />
+
+              <!-- Point 3: Apex / Max Height (330, 95) -->
+              <circle cx="330" cy="95" r="5.5" fill="#1e1e1e" />
+              <!-- vx = v0x (blue, rightward) -->
+              <line x1="330" y1="95" x2="395" y2="95" stroke="#1e5f8a" stroke-width="2" marker-end="url(#arrow-blue)" />
+              <line x1="330" y1="95" x2="330" y2="115" stroke="#b91c1c" stroke-width="2" stroke-linecap="round" />
+              <!-- vy = 0 and vx = v0x labels with pointer -->
+              <text x="290" y="52" class="latin-math font-bold italic" font-size="15" fill="#111">v<tspan baseline-shift="sub" font-size="11">x</tspan> = v<tspan baseline-shift="sub" font-size="11">0x</tspan></text>
+              <text x="300" y="73" class="latin-math font-bold italic" font-size="15" fill="#111">v<tspan baseline-shift="sub" font-size="11">y</tspan> = 0</text>
+              <line x1="350" y1="72" x2="333" y2="88" stroke="#222" stroke-width="1.3" marker-end="url(#arrow-black)" />
+              <text x="360" y="52" class="heading-font font-bold" font-size="14" fill="#111">زمن الوصول لأقصى ارتفاع</text>
+              <text x="420" y="70" class="latin-math font-bold italic" font-size="14" fill="#111">(t<tspan baseline-shift="sub" font-size="10">h</tspan>)</text>
+
+              <!-- Point 4: Descending Point (470, 168) -->
+              <circle cx="470" cy="168" r="5.5" fill="#1e1e1e" />
+              <!-- vx (blue, rightward) -->
+              <line x1="470" y1="168" x2="535" y2="168" stroke="#1e5f8a" stroke-width="2" marker-end="url(#arrow-blue)" />
+              <!-- vy (red, downward!) -->
+              <line x1="470" y1="168" x2="470" y2="208" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)" />
+
+              <!-- Point 5: Landing Point (570, 280) -->
+              <circle cx="570" cy="280" r="5.5" fill="#1e1e1e" />
+              <!-- vx (blue, rightward) -->
+              <line x1="570" y1="280" x2="635" y2="280" stroke="#1e5f8a" stroke-width="2" marker-end="url(#arrow-blue)" />
+              <!-- vy (red, downward!) -->
+              <line x1="570" y1="280" x2="570" y2="330" stroke="#b91c1c" stroke-width="2" marker-end="url(#arrow-red)" />
+              <!-- Flight time label (T) pointing to landing -->
+              <line x1="600" y1="245" x2="578" y2="272" stroke="#222" stroke-width="1.3" marker-end="url(#arrow-black)" />
+              <text x="590" y="242" class="heading-font font-bold" font-size="14" fill="#111">زمن التحليق <tspan class="latin-math font-bold italic">(T)</tspan></text>
+            </g>
+
+            <!-- Maximum Height Dimension (h) -->
+            <line x1="330" y1="95" x2="330" y2="280" stroke="#1e1e1e" stroke-width="1.6" stroke-dasharray="3,3" />
+            <line x1="324" y1="102" x2="324" y2="273" stroke="#222" stroke-width="1.4" marker-start="url(#arrow-black-rev)" marker-end="url(#arrow-black)" />
+            <rect x="338" y="172" width="105" height="24" rx="4" fill="#faf8f5" fill-opacity="0.9" />
+            <text x="342" y="189" class="heading-font font-bold" font-size="14" fill="#111">أقصى ارتفاع <tspan class="latin-math font-bold italic">(h)</tspan></text>
+
+            <!-- Total Horizontal Range Dimension (R) -->
+            <line x1="95" y1="298" x2="565" y2="298" stroke="#222" stroke-width="1.4" marker-start="url(#arrow-black-rev)" marker-end="url(#arrow-black)" />
+            <text x="300" y="322" class="heading-font font-bold" font-size="14" fill="#111">المدى الأفقي <tspan class="latin-math font-bold italic">(R)</tspan></text>
+
+            <!-- Dynamic Moving Projectile and Vector Arrows Group -->
+            <g id="liveGroup" transform="translate(90, 280)">
+              <!-- Dynamic Resultant Velocity Vector (Purple dashed) -->
+              <line id="dynResultant" x1="0" y1="0" x2="65" y2="-65" stroke="#9333ea" stroke-width="2.2" stroke-dasharray="3,2" marker-end="url(#arrow-purple)" />
+              
+              <!-- Dynamic Horizontal Velocity Vector (vx - Blue) -->
+              <line id="dynVx" x1="0" y1="0" x2="65" y2="0" stroke="#1e5f8a" stroke-width="2.5" marker-end="url(#arrow-blue)" />
+              <text id="dynVxLabel" x="72" y="4" class="latin-math font-bold italic" font-size="13" fill="#1e5f8a">v<tspan baseline-shift="sub" font-size="9">x</tspan></text>
+
+              <!-- Dynamic Vertical Velocity Vector (vy - Red) -->
+              <line id="dynVy" x1="0" y1="0" x2="0" y2="-65" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-red)" />
+              <text id="dynVyLabel" x="6" y="-70" class="latin-math font-bold italic" font-size="13" fill="#dc2626">v<tspan baseline-shift="sub" font-size="9">y</tspan></text>
+
+              <!-- Live Projectile Ball -->
+              <circle cx="0" cy="0" r="7.5" fill="#e11d48" stroke="#ffffff" stroke-width="2" class="active-projectile" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Simulation Control Bar -->
+        <div class="mt-3 pt-3 border-t border-[#e2dcd4] flex flex-wrap items-center justify-between gap-3 text-sm heading-font">
+          <div class="flex items-center gap-2">
+            <button id="playBtn" class="bg-[#7d6579] hover:bg-[#685064] text-white px-4 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition active:scale-95 font-semibold cursor-pointer">
+              <span id="playIcon">⏸</span>
+              <span id="playText">إيقاف مؤقت</span>
+            </button>
+            <button id="resetBtn" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 px-3 py-1.5 rounded-lg shadow-2xs transition active:scale-95 font-semibold cursor-pointer">
+              🔄 إعادة
+            </button>
+          </div>
+
+          <!-- Time Slider & Trajectory Scrubber -->
+          <div class="flex items-center gap-2 flex-grow max-w-xs">
+            <span class="text-xs font-bold text-gray-600 whitespace-nowrap">الزمن:</span>
+            <input type="range" id="timeSlider" min="0" max="1" step="0.005" value="0" class="w-full accent-[#7d6579] cursor-pointer">
+            <span id="progressPercent" class="text-xs font-mono w-10 text-left font-bold text-gray-700">0%</span>
+          </div>
+
+          <!-- Toggle Static Book Markers -->
+          <label class="flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer select-none">
+            <input type="checkbox" id="showGhosts" checked class="rounded text-[#7d6579] focus:ring-[#7d6579]">
+            <span>إظهار نقاط الكتاب المرجعية</span>
+          </label>
+        </div>
+
+        <!-- Realtime Physics HUD Readout -->
+        <div class="mt-2.5 bg-white/80 rounded-lg p-2 flex flex-wrap items-center justify-around text-xs border border-gray-200 text-gray-700 font-mono">
+          <div><span class="font-sans font-semibold text-gray-500">المركبة الأفقية (vx):</span> <b id="valVx" class="text-[#1e5f8a]">24.0</b> m/s <span class="text-[10px] text-gray-400 font-sans">(ثابتة)</span></div>
+          <div><span class="font-sans font-semibold text-gray-500">المركبة الرأسية (vy):</span> <b id="valVy" class="text-[#b91c1c]">+24.0</b> m/s</div>
+          <div><span class="font-sans font-semibold text-gray-500">الزمن المنقضي (t):</span> <b id="valT" class="text-gray-900">0.00</b> s</div>
+        </div>
+
+      </div>
+
+      <!-- Figure Caption matching the textbook -->
+      <div class="mt-3 flex justify-between items-center text-xs sm:text-sm text-gray-700 heading-font px-1">
+        <p class="font-medium">
+          مسار كرة قُذِفت بزاوية – تُمثّل الأسهم مُركبتي السرعة المتجهة الأفقية والرأسية
+        </p>
+        <span class="font-bold text-gray-600">(الشكل ١٥)</span>
+      </div>
+    </section>
+
+    <!-- Textbook Theoretical Explanation Section -->
+    <section class="px-6 sm:px-14 py-6 text-justify leading-relaxed">
+      
+      <!-- Sub-question -->
+      <h3 class="text-base sm:text-lg font-bold text-[#7d6579] heading-font mb-3">
+        كم يستغرق المقذوف للوصول إلى أقصى ارتفاع رأسي؟
+      </h3>
+
+      <!-- Paragraph 1 -->
+      <p class="text-base sm:text-lg mb-4 text-gray-800">
+        تذكر أن المركبة الرأسية لسرعة المقذوف تتناقص بانتظام في مرحلة الصعود حتى تصبح صفرًا عند أقصى ارتفاع 
+        <span class="latin-math font-bold font-serif mx-1">(v<sub>y</sub> = 0)</span>، 
+        ويمكن حساب زمن الوصول لأقصى ارتفاع من العلاقة التالية:
+      </p>
+
+      <!-- Formula Box 1: Time to Maximum Height -->
+      <div class="my-4 flex justify-center">
+        <div class="bg-[#ebe6eb] hover:bg-[#e4dde4] transition-colors rounded-xl py-2.5 px-8 sm:px-14 shadow-sm border border-[#decbda] flex items-center justify-center min-w-[200px]">
+          <div id="katexFormula1" class="text-lg sm:text-xl font-serif">
+            <span class="latin-math font-serif text-xl font-bold">t<sub>h</sub> = <span class="inline-flex flex-col text-center align-middle mx-1"><span class="border-b border-gray-700 pb-0.5">v<sub>0</sub> sin &theta;</span><span>g</span></span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Paragraph 2 -->
+      <p class="text-base sm:text-lg my-4 text-gray-800">
+        كما عرفت في درس السقوط الحُرّ بأن الزمن الكلي الذي يستغرقه الجسم المقذوف في الهواء قبل أن يعود إلى نفس المستوى الذي قُذف منه يُعرَف 
+        <strong class="font-bold text-black">بزمن التحليق <span class="latin-math font-serif">(T)</span></strong>، 
+        ويستغرق المقذوف المدة الزمنية ذاتها في الحركتين الأفقية والرأسية منذ لحظة انطلاقه وحتى إصابة الهدف، وبناءً على ذلك فإن حسابك للزمن في إحدى الحركتين يُعطيك تلقائيًا الزمن للحركة الأخرى.
+      </p>
+
+      <!-- Formula Box 2: Total Flight Time -->
+      <div class="my-4 flex justify-center">
+        <div class="bg-[#ebe6eb] hover:bg-[#e4dde4] transition-colors rounded-xl py-2.5 px-8 sm:px-14 shadow-sm border border-[#decbda] flex items-center justify-center min-w-[200px]">
+          <div id="katexFormula2" class="text-lg sm:text-xl font-serif">
+            <span class="latin-math font-serif text-xl font-bold">T = 2 t<sub>h</sub></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive AI Assistant & Problem Set (Gemini AI) -->
+      <div class="mt-8 pt-6 border-t-2 border-dashed border-[#d8c8d5]">
+        <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
+          <div class="flex items-center gap-2">
+            <span class="flex h-3 w-3 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#7d6579] opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-[#7d6579]"></span>
+            </span>
+            <h3 class="text-[#7d6579] font-bold text-base sm:text-lg flex items-center gap-1.5 heading-font">
+              <span>المساعد الذكي وحقيبة التمارين التفاعلية</span>
+              <span class="text-xs bg-[#f3edf2] text-[#7d6579] px-2 py-0.5 rounded-full border border-[#d8c8d5] font-sans">مدعوم بـ Gemini AI</span>
+            </h3>
+          </div>
+
+          <!-- Quick Audio Summary Button (TTS) -->
+          <button id="ttsLessonSummaryBtn" class="flex items-center gap-1.5 text-xs bg-white hover:bg-[#f8f5f8] text-[#7d6579] border border-[#decbda] px-3 py-1.5 rounded-lg shadow-2xs transition active:scale-95 heading-font font-bold cursor-pointer">
+            <span id="ttsIcon">🔊</span>
+            <span id="ttsBtnText">استمع لشرح صوتي للدرس</span>
+          </button>
+        </div>
+
+        <!-- AI Navigation Tabs -->
+        <div class="flex border-b border-gray-200 mb-4 text-sm heading-font">
+          <button id="tabTutorBtn" class="py-2 px-4 border-b-2 border-[#7d6579] text-[#7d6579] font-bold flex items-center gap-2 cursor-pointer transition">
+            <span>💬 اسأل المعلم الذكي</span>
+          </button>
+          <button id="tabProblemBtn" class="py-2 px-4 border-b-2 border-transparent text-gray-500 hover:text-gray-700 font-semibold flex items-center gap-2 cursor-pointer transition">
+            <span>🎯 توليد مسألة وتطبيقها في المحاكاة</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: Smart Physics Tutor -->
+        <div id="tutorPanel" class="space-y-3">
+          <p class="text-xs sm:text-sm text-gray-600 heading-font">
+            اطرح أي سؤال فيزيائي حول حركة المقذوفات، مركبات السرعة، أو زمن التحليق:
+          </p>
+          
+          <!-- Suggested Quick Prompts -->
+          <div class="flex flex-wrap gap-1.5 text-xs heading-font">
+            <button class="ai-chip bg-white hover:bg-[#f3edf2] text-gray-700 hover:text-[#7d6579] px-2.5 py-1 rounded-full border border-gray-200 transition cursor-pointer" data-prompt="لماذا تنعدم المركبة الرأسية vy عند أقصى ارتفاع بينما تظل vx ثابتة؟">
+              💡 لماذا $v_y = 0$ في القمة؟
+            </button>
+            <button class="ai-chip bg-white hover:bg-[#f3edf2] text-gray-700 hover:text-[#7d6579] px-2.5 py-1 rounded-full border border-gray-200 transition cursor-pointer" data-prompt="ما هي الزاوية التي تعطي أكبر مدى أفقي ممكن للمقذوف ولماذا؟">
+              🎯 زاوية أقصى مدى أفقي
+            </button>
+            <button class="ai-chip bg-white hover:bg-[#f3edf2] text-gray-700 hover:text-[#7d6579] px-2.5 py-1 rounded-full border border-gray-200 transition cursor-pointer" data-prompt="اشرح العلاقة بين زمن الصعود وزمن الهبوط بالتفصيل وببساطة.">
+              ⏱️ العلاقة بين $t_h$ و $T$
+            </button>
+          </div>
+
+          <!-- Question Input & Submit -->
+          <div class="flex gap-2">
+            <input type="text" id="tutorInput" placeholder="اكتب سؤالك هنا... (مثال: ماذا يحدث للمدى لو ضاعفنا السرعة الابتدائية؟)" class="flex-grow text-sm border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-[#7d6579] focus:ring-1 focus:ring-[#7d6579] bg-white heading-font">
+            <button id="tutorSendBtn" class="bg-[#7d6579] hover:bg-[#685064] text-white text-sm font-bold px-4 py-2 rounded-lg transition active:scale-95 flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap heading-font">
+              <span id="tutorSendText">إرسال</span>
+              <svg class="w-4 h-4 transform rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </div>
+
+          <!-- Tutor Response Container -->
+          <div id="tutorResponseCard" class="hidden bg-[#faf8fa] border border-[#e4d8e2] rounded-xl p-4 text-sm relative transition-all">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-200/80">
+              <span class="text-xs font-bold text-[#7d6579] flex items-center gap-1 heading-font">
+                <span>🤖 إجابة المعلم الذكي:</span>
+              </span>
+              <button id="readTutorAnswerAudioBtn" class="text-xs text-gray-600 hover:text-[#7d6579] flex items-center gap-1 heading-font px-2 py-0.5 rounded hover:bg-white cursor-pointer border border-transparent hover:border-gray-200">
+                <span>🔊 استمع للإجابة</span>
+              </button>
+            </div>
+            <div id="tutorResponseBody" class="leading-relaxed text-gray-800 text-justify"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: AI Problem Generator & Simulator Loader -->
+        <div id="problemPanel" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs sm:text-sm text-gray-600 heading-font">
+              يقوم الذكاء الاصطناعي بابتكار مسألة تدريبية واقعية مع إمكانية محاكاتها مباشرة بأعلى الصفحة:
+            </p>
+            <button id="generateProblemBtn" class="bg-[#788a7c] hover:bg-[#627365] text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-lg transition active:scale-95 flex items-center gap-1.5 shadow-sm cursor-pointer heading-font">
+              <span id="genProbIcon">⚡</span>
+              <span id="genProbText">توليد مسألة جديدة</span>
+            </button>
+          </div>
+
+          <!-- Problem Display Box -->
+          <div id="problemContainer" class="bg-[#fcfaf7] border border-[#e5dcd3] rounded-xl p-4 relative transition-all">
+            <div class="flex items-center justify-between pb-2 mb-2 border-b border-gray-200">
+              <span class="text-xs font-bold text-[#788a7c] heading-font">📝 المسألة التدريبية:</span>
+              <span id="problemMetaBadge" class="text-[11px] bg-white border border-gray-200 text-gray-600 px-2 py-0.5 rounded font-mono">v0 = 34.0 m/s | θ = 45°</span>
+            </div>
+
+            <div id="problemText" class="text-sm leading-relaxed text-gray-800 mb-3 heading-font">
+              انقر على "توليد مسألة جديدة" ليقوم الذكاء الاصطناعي بإعداد تدريب فيزيائي خاص بك مع إمكانية تمثيله حركياً بالكامل!
+            </div>
+
+            <!-- Action buttons for generated problem -->
+            <div id="problemActions" class="hidden pt-3 border-t border-gray-200/80 flex flex-wrap items-center gap-2 text-xs heading-font">
+              <button id="loadToSimBtn" class="bg-[#7d6579] hover:bg-[#685064] text-white px-3 py-1.5 rounded-lg font-bold flex items-center gap-1 transition active:scale-95 shadow-2xs cursor-pointer">
+                <span>🚀 تطبيق المعطيات في المحاكاة بالأعلى</span>
+              </button>
+              <button id="toggleSolutionBtn" class="bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1 transition cursor-pointer">
+                <span>🔍 إظهار خطوات الحل النموذجية</span>
+              </button>
+            </div>
+
+            <!-- Collapsible Solution Steps -->
+            <div id="solutionBox" class="hidden mt-3 p-3 bg-white rounded-lg border border-gray-200 text-xs sm:text-sm text-gray-800 leading-relaxed heading-font"></div>
+          </div>
+        </div>
+
+        <!-- Custom Audio Player Toast (Plays TTS Audio) -->
+        <div id="ttsPlayerToast" class="hidden mt-3 p-2.5 bg-[#f0e9ef] border border-[#decbda] rounded-lg flex items-center justify-between text-xs heading-font">
+          <div class="flex items-center gap-2">
+            <span class="animate-pulse text-[#7d6579]">🔊</span>
+            <span id="ttsPlayerStatus" class="font-bold text-[#7d6579]">جاري تشغيل التسجيل الصوتي...</span>
+          </div>
+          <button id="stopAudioBtn" class="text-gray-500 hover:text-red-600 px-2 py-0.5 rounded text-xs font-bold cursor-pointer">
+            ✕ إيقاف
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Page Footer & Decorative Swooshes with Page Number 104 -->
+    <footer class="relative w-full h-28 select-none mt-auto overflow-hidden">
+      <!-- Decorative Page Number Ribbon (Bottom Left) -->
+      <svg class="absolute bottom-0 left-0 w-48 sm:w-56 h-24 pointer-events-none" viewBox="0 0 200 100" preserveAspectRatio="none">
+        <path d="M 0 100 L 0 50 C 40 50 110 70 160 100 Z" fill="#788a7c" opacity="0.85" />
+        <path d="M 0 100 L 0 65 C 50 65 130 80 185 100 Z" fill="#7d6579" />
+        <path d="M 0 100 L 30 100 C 70 90 120 92 140 100 Z" fill="#586b5c" opacity="0.5" />
+      </svg>
+      
+      <!-- Arabic Page Number "١٠٤" -->
+      <div class="absolute bottom-3 left-6 text-white text-lg sm:text-xl font-bold font-serif select-none drop-shadow">
+        ١٠٤
+      </div>
+
+      <!-- Registration marks bottom right -->
+      <div class="absolute bottom-3 right-4 text-xs font-mono text-gray-400 select-none">
+        إشراف: أ. محمد السيد عبد الله
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // Projectile Motion Physical Constants & Simulation Trajectory Mapping
+    const X0 = 90;
+    const Y0 = 280;
+    const RANGE = 480;
+    const H_MAX = 185;
+
+    // Physical Initial Parameters
+    const g = 9.8; // m/s^2
+    let v0 = 34.0; // Initial velocity (m/s)
+    let angleDeg = 45; // Launch angle (degrees)
+    let angleRad = (angleDeg * Math.PI) / 180;
+    let v0x = v0 * Math.cos(angleRad);
+    let v0y = v0 * Math.sin(angleRad);
+    let tFlightTotal = (2 * v0y) / g;
+
+    // Simulation State
+    let isPlaying = false;
+    let animFrameId = null;
+    let lastTimestamp = null;
+    let progress = 0; // 0 to 1
+    const durationMs = 4200; // Animation duration in ms
+
+    // Safe DOM element references holder
+    const dom = {};
+
+    function renderMathFormulas() {
+      const f1 = document.getElementById('katexFormula1');
+      const f2 = document.getElementById('katexFormula2');
+
+      if (typeof window !== 'undefined' && window.katex && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render("t_h = \\frac{v_0 \\sin\\theta}{g}", f1, { throwOnError: false, displayMode: true });
+          window.katex.render("T = 2 t_h", f2, { throwOnError: false, displayMode: true });
+          return;
+        } catch (e) {
+          console.warn("KaTeX rendering note:", e);
+        }
+      }
+
+      // Safe clean fallback if KaTeX CDN is still resolving
+      if (f1) f1.innerHTML = '<span class="latin-math font-serif text-xl font-bold">t<sub>h</sub> = <span class="inline-flex flex-col text-center align-middle mx-1"><span class="border-b border-gray-700 pb-0.5">v<sub>0</sub> sin &theta;</span><span>g</span></span></span>';
+      if (f2) f2.innerHTML = '<span class="latin-math font-serif text-xl font-bold">T = 2 t<sub>h</sub></span>';
+    }
+
+    function updateSimulation(p) {
+      progress = Math.max(0, Math.min(1, p));
+      
+      const currentX = X0 + progress * RANGE;
+      const heightOffset = 4 * H_MAX * progress * (1 - progress);
+      const currentY = Y0 - heightOffset;
+
+      if (dom.liveGroup) {
+        dom.liveGroup.setAttribute('transform', `translate(${currentX.toFixed(2)}, ${currentY.toFixed(2)})`);
+      }
+
+      const currentTime = progress * tFlightTotal;
+      const currentVyPhys = v0y - g * currentTime;
+
+      const arrowVxLength = 65;
+      if (dom.dynVx) dom.dynVx.setAttribute('x2', arrowVxLength);
+      if (dom.dynVxLabel) dom.dynVxLabel.setAttribute('x', arrowVxLength + 6);
+
+      const arrowVyScale = 65 / (v0y || 1);
+      const arrowVyLength = -(currentVyPhys * arrowVyScale);
+
+      if (dom.dynVy && dom.dynVyLabel && dom.dynResultant) {
+        if (Math.abs(currentVyPhys) < 0.35) {
+          dom.dynVy.setAttribute('visibility', 'hidden');
+          dom.dynVyLabel.setAttribute('visibility', 'hidden');
+          dom.dynResultant.setAttribute('visibility', 'hidden');
+        } else {
+          dom.dynVy.setAttribute('visibility', 'visible');
+          dom.dynVyLabel.setAttribute('visibility', 'visible');
+          dom.dynResultant.setAttribute('visibility', 'visible');
+
+          dom.dynVy.setAttribute('y2', arrowVyLength.toFixed(1));
+          dom.dynVyLabel.setAttribute('y', (arrowVyLength > 0 ? arrowVyLength + 14 : arrowVyLength - 6).toFixed(1));
+
+          dom.dynResultant.setAttribute('x2', arrowVxLength);
+          dom.dynResultant.setAttribute('y2', arrowVyLength.toFixed(1));
+        }
+      }
+
+      if (dom.valVx) dom.valVx.textContent = v0x.toFixed(1);
+      if (dom.valVy) dom.valVy.textContent = (Math.abs(currentVyPhys) < 0.05 ? "0.0" : (currentVyPhys > 0 ? "+" : "") + currentVyPhys.toFixed(1));
+      if (dom.valT) dom.valT.textContent = currentTime.toFixed(2);
+
+      if (dom.timeSlider) dom.timeSlider.value = progress;
+      if (dom.progressPercent) dom.progressPercent.textContent = Math.round(progress * 100) + '%';
+    }
+
+    function animationStep(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const delta = timestamp - lastTimestamp;
+      lastTimestamp = timestamp;
+
+      progress += delta / durationMs;
+      if (progress >= 1) {
+        progress = 1;
+        updateSimulation(1);
+        setTimeout(() => {
+          if (isPlaying) {
+            progress = 0;
+            lastTimestamp = performance.now();
+            animFrameId = requestAnimationFrame(animationStep);
+          }
+        }, 750);
+        return;
+      }
+
+      updateSimulation(progress);
+
+      if (isPlaying) {
+        animFrameId = requestAnimationFrame(animationStep);
+      }
+    }
+
+    function togglePlay(forceState) {
+      isPlaying = forceState !== undefined ? forceState : !isPlaying;
+      if (isPlaying) {
+        if (progress >= 1) progress = 0;
+        if (dom.playIcon) dom.playIcon.textContent = "⏸";
+        if (dom.playText) dom.playText.textContent = "إيقاف مؤقت";
+        lastTimestamp = performance.now();
+        animFrameId = requestAnimationFrame(animationStep);
+      } else {
+        if (dom.playIcon) dom.playIcon.textContent = "▶";
+        if (dom.playText) dom.playText.textContent = "تشغيل الحركة";
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        lastTimestamp = null;
+      }
+    }
+
+    const geminiApiKey = "";
+    let activeAudioSource = null;
+    let currentProblemData = null;
+    let lastTutorAnswerText = "";
+
+    async function fetchGeminiWithRetry(url, payload, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt < maxRetries; attempt++) {
+        try {
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (response.status === 429 && attempt < maxRetries - 1) {
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+            continue;
+          }
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          return await response.json();
+        } catch (err) {
+          if (attempt === maxRetries - 1) throw err;
+          await new Promise(r => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+    }
+
+    function pcm16ToWavBlob(pcmData, sampleRate = 24000) {
+      const pcm16 = new Int16Array(pcmData);
+      const buffer = new ArrayBuffer(44 + pcm16.length * 2);
+      const view = new DataView(buffer);
+
+      function writeString(v, offset, str) {
+        for (let i = 0; i < str.length; i++) {
+          v.setUint8(offset + i, str.charCodeAt(i));
+        }
+      }
+
+      writeString(view, 0, 'RIFF');
+      view.setUint32(4, 36 + pcm16.length * 2, true);
+      writeString(view, 8, 'WAVE');
+      writeString(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // Mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeString(view, 36, 'data');
+      view.setUint32(40, pcm16.length * 2, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+
+      return new Blob([view], { type: 'audio/wav' });
+    }
+
+    async function playGeminiTTS(base64AudioData, mimeType = 'audio/pcm;rate=24000') {
+      try {
+        if (activeAudioSource) {
+          activeAudioSource.pause();
+          activeAudioSource = null;
+        }
+
+        const match = mimeType.match(/rate=(\d+)/);
+        const sampleRate = match ? parseInt(match[1], 10) : 24000;
+        
+        const binaryStr = atob(base64AudioData);
+        const len = binaryStr.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = binaryStr.charCodeAt(i);
+        }
+
+        const wavBlob = pcm16ToWavBlob(bytes.buffer, sampleRate);
+        const audioUrl = URL.createObjectURL(wavBlob);
+        const audio = new Audio(audioUrl);
+        activeAudioSource = audio;
+
+        const toast = document.getElementById('ttsPlayerToast');
+        if (toast) toast.classList.remove('hidden');
+
+        audio.onended = () => {
+          if (toast) toast.classList.add('hidden');
+          activeAudioSource = null;
+        };
+
+        await audio.play();
+      } catch (err) {
+        console.error("Audio playback error:", err);
+        showInlineToast("تعذر تشغيل الصوت: " + err.message);
+      }
+    }
+
+    function showInlineToast(msg) {
+      const toast = document.getElementById('ttsPlayerToast');
+      const status = document.getElementById('ttsPlayerStatus');
+      if (status) status.textContent = msg;
+      if (toast) {
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 4000);
+      }
+    }
+
+    async function askPhysicsTutor() {
+      if (!dom.tutorInput) return;
+      const question = dom.tutorInput.value.trim();
+      if (!question) return;
+
+      if (dom.tutorSendBtn) dom.tutorSendBtn.disabled = true;
+      if (dom.tutorSendText) dom.tutorSendText.textContent = "جاري التفكير...";
+      if (dom.tutorResponseCard) dom.tutorResponseCard.classList.remove('hidden');
+      if (dom.tutorResponseBody) {
+        dom.tutorResponseBody.innerHTML = `<div class="flex items-center gap-2 text-gray-500 py-3 heading-font"><span class="animate-spin text-lg">⏳</span><span>يقوم المعلم الذكي بصياغة شرح فيزيائي دقيق ومبسط...</span></div>`;
+      }
+
+      const systemPrompt = `أنت معلم فيزياء خبير ودود تشرح حركة المقذوفات لطلاب المرحلة الثانوية مستنداً إلى كتاب الفيزياء (إعداد أ. محمد السيد عبد الله). أجب بأسلوب فيزيائي عربي فصيح ودقيق وواضح مدعوماً بالرموز (vx, vy, v0, th, T, R, h).`;
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${geminiApiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: question }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] }
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(apiUrl, payload);
+        const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || "عذراً، لم أتمكن من الحصول على إجابة.";
+        lastTutorAnswerText = text;
+        if (dom.tutorResponseBody) {
+          dom.tutorResponseBody.innerHTML = text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\n\n/g, '<br><br>')
+            .replace(/\n/g, '<br>');
+        }
+      } catch (err) {
+        console.error("Tutor Error:", err);
+        if (dom.tutorResponseBody) dom.tutorResponseBody.innerHTML = `<span class="text-red-600 heading-font">حدث خطأ أثناء الاتصال بالمعلم الذكي.</span>`;
+      } finally {
+        if (dom.tutorSendBtn) dom.tutorSendBtn.disabled = false;
+        if (dom.tutorSendText) dom.tutorSendText.textContent = "إرسال";
+      }
+    }
+
+    async function generatePhysicsProblem() {
+      if (dom.generateProblemBtn) dom.generateProblemBtn.disabled = true;
+      if (dom.genProbText) dom.genProbText.textContent = "جاري التوليد بالذكاء الاصطناعي...";
+      if (dom.problemText) {
+        dom.problemText.innerHTML = `<div class="flex items-center gap-2 py-3 text-gray-500 heading-font"><span class="animate-spin text-lg">⚙️</span><span>يقوم Gemini AI بإنشاء مسألة فيزيائية وحساب مركباتها ومسارها...</span></div>`;
+      }
+      if (dom.solutionBox) dom.solutionBox.classList.add('hidden');
+      if (dom.problemActions) dom.problemActions.classList.add('hidden');
+
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${geminiApiKey}`;
+      const payload = {
+        contents: [{
+          role: "user",
+          parts: [{
+            text: "أنشئ مسألة فيزيائية تدريبية واقعية وممتعة عن حركة المقذوفات للدرس الرابع. اختر سرعة ابتدائية v0 بين 22 و 42 م/ث، وزاوية ثيتا بين 30 و 60 درجة. احسب زمن أقصى ارتفاع وزمن التحليق بدقة."
+          }]
+        }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              "story": { "type": "STRING", "description": "نص المسألة الفيزيائية بالعربية" },
+              "v0": { "type": "NUMBER", "description": "السرعة الابتدائية بوحدة m/s" },
+              "angleDeg": { "type": "NUMBER", "description": "زاوية الإطلاق بالدرجات" },
+              "th": { "type": "NUMBER", "description": "زمن أقصى ارتفاع" },
+              "flightTime": { "type": "NUMBER", "description": "زمن التحليق الكلي" },
+              "solutionSteps": {
+                "type": "ARRAY",
+                "items": { "type": "STRING" },
+                "description": "خطوات الحل"
+              }
+            },
+            required: ["story", "v0", "angleDeg", "th", "flightTime", "solutionSteps"]
+          }
+        }
+      };
+
+      try {
+        const result = await fetchGeminiWithRetry(apiUrl, payload);
+        const candidate = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!candidate) throw new Error("استجابة فارغة");
+
+        const data = JSON.parse(candidate);
+        currentProblemData = data;
+
+        if (dom.problemText) {
+          dom.problemText.innerHTML = `
+            <p class="font-semibold text-gray-900 mb-2">${data.story}</p>
+            <div class="bg-gray-50 border border-gray-200 p-2.5 rounded text-xs grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono">
+              <div><span class="text-gray-500 heading-font">السرعة:</span> <b class="text-blue-700">${data.v0.toFixed(1)} m/s</b></div>
+              <div><span class="text-gray-500 heading-font">الزاوية:</span> <b class="text-purple-700">${data.angleDeg}°</b></div>
+              <div><span class="text-gray-500 heading-font">المطلوب ١:</span> <b class="text-gray-800">حساب زمن (th)</b></div>
+              <div><span class="text-gray-500 heading-font">المطلوب ٢:</span> <b class="text-gray-800">زمن التحليق (T)</b></div>
+            </div>
+          `;
+        }
+
+        if (dom.problemMetaBadge) {
+          dom.problemMetaBadge.textContent = `v0 = ${data.v0.toFixed(1)} m/s | θ = ${data.angleDeg}°`;
+        }
+        
+        if (dom.solutionBox) {
+          dom.solutionBox.innerHTML = `
+            <h4 class="font-bold text-[#7d6579] mb-2">خطوات الحل النموذجية:</h4>
+            <ol class="list-decimal list-inside space-y-1.5 text-gray-700">
+              ${data.solutionSteps.map(step => `<li>${step}</li>`).join('')}
+            </ol>
+            <div class="mt-2 pt-2 border-t border-gray-100 font-mono text-xs flex gap-4 text-emerald-800 font-bold">
+              <span>th = ${data.th.toFixed(2)} s</span>
+              <span>T = ${data.flightTime.toFixed(2)} s</span>
+            </div>
+          `;
+        }
+
+        if (dom.problemActions) dom.problemActions.classList.remove('hidden');
+      } catch (err) {
+        console.error("Problem Generation Error:", err);
+        if (dom.problemText) dom.problemText.innerHTML = `<span class="text-red-600 heading-font">تعذر إنشاء المسألة، يرجى المحاولة ثانية.</span>`;
+      } finally {
+        if (dom.generateProblemBtn) dom.generateProblemBtn.disabled = false;
+        if (dom.genProbText) dom.genProbText.textContent = "توليد مسألة جديدة";
+      }
+    }
+
+    function initApp() {
+      // Cache all DOM references safely
+      dom.liveGroup = document.getElementById('liveGroup');
+      dom.dynVx = document.getElementById('dynVx');
+      dom.dynVxLabel = document.getElementById('dynVxLabel');
+      dom.dynVy = document.getElementById('dynVy');
+      dom.dynVyLabel = document.getElementById('dynVyLabel');
+      dom.dynResultant = document.getElementById('dynResultant');
+
+      dom.playBtn = document.getElementById('playBtn');
+      dom.playIcon = document.getElementById('playIcon');
+      dom.playText = document.getElementById('playText');
+      dom.resetBtn = document.getElementById('resetBtn');
+      dom.timeSlider = document.getElementById('timeSlider');
+      dom.progressPercent = document.getElementById('progressPercent');
+      dom.showGhosts = document.getElementById('showGhosts');
+      dom.ghostsGroup = document.getElementById('ghostsGroup');
+
+      dom.valVx = document.getElementById('valVx');
+      dom.valVy = document.getElementById('valVy');
+      dom.valT = document.getElementById('valT');
+
+      dom.tabTutorBtn = document.getElementById('tabTutorBtn');
+      dom.tabProblemBtn = document.getElementById('tabProblemBtn');
+      dom.tutorPanel = document.getElementById('tutorPanel');
+      dom.problemPanel = document.getElementById('problemPanel');
+      dom.tutorInput = document.getElementById('tutorInput');
+      dom.tutorSendBtn = document.getElementById('tutorSendBtn');
+      dom.tutorSendText = document.getElementById('tutorSendText');
+      dom.tutorResponseCard = document.getElementById('tutorResponseCard');
+      dom.tutorResponseBody = document.getElementById('tutorResponseBody');
+      dom.readTutorAnswerAudioBtn = document.getElementById('readTutorAnswerAudioBtn');
+      dom.ttsLessonSummaryBtn = document.getElementById('ttsLessonSummaryBtn');
+      dom.ttsBtnText = document.getElementById('ttsBtnText');
+      dom.generateProblemBtn = document.getElementById('generateProblemBtn');
+      dom.genProbText = document.getElementById('genProbText');
+      dom.problemText = document.getElementById('problemText');
+      dom.problemMetaBadge = document.getElementById('problemMetaBadge');
+      dom.problemActions = document.getElementById('problemActions');
+      dom.loadToSimBtn = document.getElementById('loadToSimBtn');
+      dom.toggleSolutionBtn = document.getElementById('toggleSolutionBtn');
+      dom.solutionBox = document.getElementById('solutionBox');
+      dom.stopAudioBtn = document.getElementById('stopAudioBtn');
+
+      // Bind events with null guards
+      if (dom.playBtn) dom.playBtn.addEventListener('click', () => togglePlay());
+      if (dom.resetBtn) {
+        dom.resetBtn.addEventListener('click', () => {
+          togglePlay(false);
+          progress = 0;
+          updateSimulation(0);
+        });
+      }
+      if (dom.timeSlider) {
+        dom.timeSlider.addEventListener('input', (e) => {
+          if (isPlaying) togglePlay(false);
+          updateSimulation(parseFloat(e.target.value));
+        });
+      }
+      if (dom.showGhosts && dom.ghostsGroup) {
+        dom.showGhosts.addEventListener('change', (e) => {
+          dom.ghostsGroup.style.display = e.target.checked ? 'inline' : 'none';
+        });
+      }
+
+      if (dom.tabTutorBtn && dom.tabProblemBtn) {
+        dom.tabTutorBtn.addEventListener('click', () => {
+          dom.tabTutorBtn.classList.add('border-[#7d6579]', 'text-[#7d6579]');
+          dom.tabTutorBtn.classList.remove('border-transparent', 'text-gray-500');
+          dom.tabProblemBtn.classList.remove('border-[#7d6579]', 'text-[#7d6579]');
+          dom.tabProblemBtn.classList.add('border-transparent', 'text-gray-500');
+          if (dom.tutorPanel) dom.tutorPanel.classList.remove('hidden');
+          if (dom.problemPanel) dom.problemPanel.classList.add('hidden');
+        });
+
+        dom.tabProblemBtn.addEventListener('click', () => {
+          dom.tabProblemBtn.classList.add('border-[#7d6579]', 'text-[#7d6579]');
+          dom.tabProblemBtn.classList.remove('border-transparent', 'text-gray-500');
+          dom.tabTutorBtn.classList.remove('border-[#7d6579]', 'text-[#7d6579]');
+          dom.tabTutorBtn.classList.add('border-transparent', 'text-gray-500');
+          if (dom.problemPanel) dom.problemPanel.classList.remove('hidden');
+          if (dom.tutorPanel) dom.tutorPanel.classList.add('hidden');
+        });
+      }
+
+      document.querySelectorAll('.ai-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          if (dom.tutorInput) {
+            dom.tutorInput.value = chip.getAttribute('data-prompt');
+            askPhysicsTutor();
+          }
+        });
+      });
+
+      if (dom.tutorSendBtn) dom.tutorSendBtn.addEventListener('click', askPhysicsTutor);
+      if (dom.tutorInput) {
+        dom.tutorInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') askPhysicsTutor();
+        });
+      }
+
+      if (dom.generateProblemBtn) dom.generateProblemBtn.addEventListener('click', generatePhysicsProblem);
+
+      if (dom.toggleSolutionBtn && dom.solutionBox) {
+        dom.toggleSolutionBtn.addEventListener('click', () => {
+          dom.solutionBox.classList.toggle('hidden');
+          dom.toggleSolutionBtn.textContent = dom.solutionBox.classList.contains('hidden') 
+            ? "🔍 إظهار خطوات الحل النموذجية" 
+            : "🙈 إخفاء خطوات الحل";
+        });
+      }
+
+      if (dom.loadToSimBtn) {
+        dom.loadToSimBtn.addEventListener('click', () => {
+          if (!currentProblemData) return;
+          v0 = currentProblemData.v0;
+          angleDeg = currentProblemData.angleDeg;
+          angleRad = (angleDeg * Math.PI) / 180;
+          v0x = v0 * Math.cos(angleRad);
+          v0y = v0 * Math.sin(angleRad);
+          tFlightTotal = currentProblemData.flightTime || ((2 * v0y) / g);
+
+          togglePlay(false);
+          progress = 0;
+          updateSimulation(0);
+          togglePlay(true);
+
+          const svgEl = document.getElementById('simSvg');
+          if (svgEl) svgEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showInlineToast(`تم تطبيق المعطيات (v0 = ${v0.toFixed(1)} m/s, θ = ${angleDeg}°) في المحاكاة!`);
+        });
+      }
+
+      if (dom.stopAudioBtn) {
+        dom.stopAudioBtn.addEventListener('click', () => {
+          if (activeAudioSource) {
+            activeAudioSource.pause();
+            activeAudioSource = null;
+          }
+          const toast = document.getElementById('ttsPlayerToast');
+          if (toast) toast.classList.add('hidden');
+        });
+      }
+
+      if (dom.readTutorAnswerAudioBtn) {
+        dom.readTutorAnswerAudioBtn.addEventListener('click', async () => {
+          if (!lastTutorAnswerText) return;
+          dom.readTutorAnswerAudioBtn.disabled = true;
+          const originalText = dom.readTutorAnswerAudioBtn.innerHTML;
+          dom.readTutorAnswerAudioBtn.innerHTML = `<span>⏳ جاري التجهيز...</span>`;
+
+          const speechText = "بصوت هادئ ومبسط: " + lastTutorAnswerText.replace(/[#*`_]/g, '').slice(0, 350);
+          const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${geminiApiKey}`;
+          const payload = {
+            contents: [{ parts: [{ text: speechText }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: "Zephyr" } }
+              }
+            }
+          };
+
+          try {
+            const result = await fetchGeminiWithRetry(ttsUrl, payload);
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType || 'audio/pcm;rate=24000';
+            if (audioData) await playGeminiTTS(audioData, mimeType);
+          } catch (err) {
+            console.error("TTS error:", err);
+            showInlineToast("تعذر تشغيل الصوت.");
+          } finally {
+            dom.readTutorAnswerAudioBtn.disabled = false;
+            dom.readTutorAnswerAudioBtn.innerHTML = originalText;
+          }
+        });
+      }
+
+      if (dom.ttsLessonSummaryBtn) {
+        dom.ttsLessonSummaryBtn.addEventListener('click', async () => {
+          dom.ttsLessonSummaryBtn.disabled = true;
+          if (dom.ttsBtnText) dom.ttsBtnText.textContent = "جاري إعداد الصوت...";
+
+          const summaryScript = `مرحباً بكم في الدرس الرابع، حركة المقذوفات! تذكروا دائماً أن السرعة الأفقية في اكس تظل ثابتة طوال الرحلة، بينما السرعة الرأسية في واي تتناقص تدريجياً بسبب الجاذبية حتى تصبح صفراً عند أقصى ارتفاع، والزمن الكلي للتحليق يساوي ضعف زمن الوصول لأقصى ارتفاع. مع أطيب تمنيات أستاذكم محمد السيد عبد الله بالتوفيق الدائم!`;
+          const ttsUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${geminiApiKey}`;
+          const payload = {
+            contents: [{ parts: [{ text: summaryScript }] }],
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } }
+              }
+            }
+          };
+
+          try {
+            const result = await fetchGeminiWithRetry(ttsUrl, payload);
+            const part = result?.candidates?.[0]?.content?.parts?.[0];
+            const audioData = part?.inlineData?.data;
+            const mimeType = part?.inlineData?.mimeType || 'audio/pcm;rate=24000';
+            if (audioData) await playGeminiTTS(audioData, mimeType);
+          } catch (err) {
+            console.error("Lesson TTS Error:", err);
+            showInlineToast("تعذر تشغيل الصوت حالياً.");
+          } finally {
+            dom.ttsLessonSummaryBtn.disabled = false;
+            if (dom.ttsBtnText) dom.ttsBtnText.textContent = "استمع لشرح صوتي للدرس";
+          }
+        });
+      }
+
+      // Render math formulas & start simulation safely
+      renderMathFormulas();
+      updateSimulation(0);
+      togglePlay(true);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أساسيات القياس الفيزيائي | تفاعلي للثانوية العامة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blueprint: {
+              50: '#f8fafc',
+              100: '#f1f5f9',
+              primary: '#1e3a5f',
+              accent: '#0284c7',
+              amber: '#d97706',
+              paper: '#faf7f2',
+              grid: '#e2dcd0',
+              dark: '#0f172a'
+            }
+          },
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Blueprint graph paper texture styling */
+    .bg-grid-pattern {
+      background-color: #fbf9f4;
+      background-image: 
+        linear-gradient(to right, rgba(180, 195, 210, 0.25) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(180, 195, 210, 0.25) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .technical-border {
+      position: relative;
+      border: 2px solid #1e3a5f;
+    }
+    .technical-border::before, .technical-border::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: #d97706;
+      border-style: solid;
+    }
+    .technical-border::before {
+      top: -4px;
+      right: -4px;
+      border-width: 2px 2px 0 0;
+    }
+    .technical-border::after {
+      bottom: -4px;
+      left: -4px;
+      border-width: 0 0 2px 2px;
+    }
+    .custom-range-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0284c7;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .tab-btn.active {
+      background-color: #1e3a5f;
+      color: #ffffff;
+      border-color: #1e3a5f;
+    }
+  </style>
+</head>
+
+<body class="bg-grid-pattern text-slate-800 font-sans min-h-screen flex flex-col selection:bg-sky-200">
+
+  <header class="sticky top-0 z-50 bg-[#fbf9f4]/90 backdrop-blur border-b border-slate-300 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-blueprint-primary text-white flex items-center justify-center shadow-md border border-slate-700">
+          <i class="fa-solid fa-atom text-xl animate-spin" style="animation-duration: 12s;"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-blueprint-primary tracking-tight">أساسيات القياس الفيزيائي</h1>
+          <p class="text-xs text-slate-500 font-medium">الفيزياء للمرحلة الثانوية • إعداد أ. محمد السيد عبدالله</p>
+        </div>
+      </div>
+      
+      <!-- Quick navigation buttons -->
+      <nav class="flex items-center gap-1 overflow-x-auto py-1 text-sm font-semibold">
+        <button onclick="scrollToSection('hero')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blueprint-primary hover:bg-slate-200/60 transition">الجوهر</button>
+        <button onclick="scrollToSection('lab-sort')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blueprint-primary hover:bg-slate-200/60 transition">مختبر التصنيف</button>
+        <button onclick="scrollToSection('anatomy')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blueprint-primary hover:bg-slate-200/60 transition">تشريح القيمة</button>
+        <button onclick="scrollToSection('exceptions')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blueprint-primary hover:bg-slate-200/60 transition">الاستثناءات</button>
+        <button onclick="scrollToSection('si-system')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blueprint-primary hover:bg-slate-200/60 transition">النظام الدولي</button>
+        <button onclick="scrollToSection('scale-universe')" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-blueprint-primary hover:bg-slate-200/60 transition">مقاييس الكون</button>
+        <button onclick="scrollToSection('quiz')" class="px-3 py-1.5 rounded-lg bg-blueprint-accent text-white hover:bg-sky-700 shadow-sm transition">اختبر فهمك</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8 space-y-16">
+
+    <!-- Section 1: Hero & Essence of Physics -->
+    <section id="hero" class="relative bg-white/80 backdrop-blur rounded-2xl p-6 md:p-10 border-2 border-slate-300 shadow-sm overflow-hidden">
+      <!-- Target crosshair decorations -->
+      <div class="absolute top-4 right-4 text-blueprint-amber font-mono text-xs opacity-60 pointer-events-none">+ SEC:01 // ESSENCE</div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-amber-800 text-xs font-bold">
+            <i class="fa-solid fa-compass-drafting"></i> رحلة في فهم لغة الكون
+          </div>
+          <h2 class="text-4xl md:text-5xl font-black text-slate-900 leading-tight">
+            جوهر الفيزياء
+          </h2>
+          <div class="p-4 rounded-xl bg-slate-50 border-r-4 border-blueprint-primary text-slate-700 font-medium text-lg leading-relaxed shadow-sm">
+            « أن تكون فيزيائياً يعني أنك قادر على <span class="text-blueprint-accent font-bold">وصف الظواهر الكونية بدقة متناهية</span>. »
+          </div>
+          <p class="text-slate-600 leading-relaxed">
+            الكون مليء بالظواهر والمشاعر والأحداث، لكن الفيزياء تهتم فقط بالصفات التي نملك أدوات لتحويلها إلى <strong class="text-slate-800">أرقام وكميات</strong> دقيقة قابلة للمقارنة والتحليل العلمي.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="#lab-sort" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blueprint-primary text-white font-bold hover:bg-slate-800 shadow transition">
+              <i class="fa-solid fa-gamepad"></i> ابدأ التحدي التفاعلي
+            </a>
+            <button onclick="playAudioQuote()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-700 hover:bg-slate-50 transition">
+              <i class="fa-solid fa-volume-high text-blueprint-accent"></i> استمع للمفهوم
+            </button>
+          </div>
+        </div>
+
+        <!-- Eye of the cosmos interactive graphic -->
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="relative w-64 h-64 sm:w-80 sm:h-80 rounded-full border-2 border-dashed border-sky-400 p-3 flex items-center justify-center bg-gradient-to-tr from-slate-900 to-indigo-950 shadow-xl group cursor-pointer" onclick="pulseUniverse(this)">
+            <!-- Concentric measurement rings -->
+            <div class="absolute inset-4 rounded-full border border-sky-300/40 animate-spin" style="animation-duration: 25s;"></div>
+            <div class="absolute inset-8 rounded-full border border-dashed border-amber-300/40 animate-spin" style="animation-duration: 18s; animation-direction: reverse;"></div>
+            
+            <!-- Target crosshairs -->
+            <div class="absolute w-full h-[1px] bg-sky-400/30"></div>
+            <div class="absolute h-full w-[1px] bg-sky-400/30"></div>
+
+            <div class="relative z-10 text-center text-white px-4">
+              <div class="text-4xl mb-2">👁️🪐</div>
+              <p class="font-bold text-sm text-sky-200">عين الفيزيائي</p>
+              <p class="text-xs text-slate-300 mt-1">تراقب، تقيس، وتحلل بالمعايير</p>
+              <span class="inline-block mt-3 text-[10px] bg-white/20 px-2 py-0.5 rounded text-sky-100">اضغط للمحاكاة</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Can You Quantify It? (Interactive Sorting Game) -->
+    <section id="lab-sort" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-mono font-bold text-blueprint-accent uppercase tracking-wider">التجربة الأولى</span>
+        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">هل تستطيع تحديد قيمة عددية للصفة؟</h3>
+        <p class="text-slate-600 text-sm mt-2">
+          الفيزياء تهتم فقط بالصفات <strong>القابلة للقياس</strong>. اختبر حدسك الفيزيائي بصنف البطاقات أدناه:
+        </p>
+      </div>
+
+      <!-- Interactive Playground Container -->
+      <div class="bg-white rounded-2xl p-6 border-2 border-slate-300 shadow-sm space-y-6">
+        <!-- Current card to classify -->
+        <div class="max-w-md mx-auto bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-6 text-center shadow-inner relative" id="card-box">
+          <span class="text-xs font-mono text-slate-400 block mb-2" id="card-counter">البطاقة 1 من 6</span>
+          <div id="card-icon" class="text-5xl mb-3 text-slate-700">📖</div>
+          <h4 id="card-title" class="text-xl font-bold text-slate-800 mb-1">طول الكتاب المدرسي</h4>
+          <p id="card-desc" class="text-sm text-slate-500 mb-5">هل يمكن التعبير عنه برقم وأداة قياس دقيقة كالمسطرة؟</p>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="classifyCurrent(true)" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold flex items-center justify-center gap-2 transition transform active:scale-95 shadow">
+              <i class="fa-solid fa-circle-check"></i> نعم (كمية فيزيائية)
+            </button>
+            <button onclick="classifyCurrent(false)" class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold flex items-center justify-center gap-2 transition transform active:scale-95 shadow">
+              <i class="fa-solid fa-circle-xmark"></i> لا (صفة شعورية / غير مقاسة)
+            </button>
+          </div>
+          
+          <!-- Feedback message -->
+          <div id="sort-feedback" class="mt-4 p-3 rounded-lg text-sm font-semibold hidden"></div>
+        </div>
+
+        <!-- Summary bins preview -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-200">
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <h5 class="text-emerald-900 font-bold text-sm flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-check text-emerald-600"></i> صفات تقاس (تهتم بها الفيزياء)
+            </h5>
+            <ul id="list-measurable" class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>طول الكتاب المدرسي (بالمسطرة والقدمة ذات الورنية)</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+            <h5 class="text-rose-900 font-bold text-sm flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-xmark text-rose-600"></i> صفات يصعب قياسها (مشاعر / تقديرات)
+            </h5>
+            <ul id="list-unmeasurable" class="text-xs text-slate-700 space-y-1.5 list-disc list-inside">
+              <li>مدى حبك لأخيك أو أمك</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Golden takeaway box -->
+        <div class="bg-amber-50 border-r-4 border-amber-500 p-4 rounded-xl flex items-start gap-3">
+          <i class="fa-solid fa-lightbulb text-amber-600 text-xl mt-1"></i>
+          <div>
+            <h5 class="font-bold text-amber-900 text-sm">القاعدة الذهبية المستنتجة:</h5>
+            <p class="text-amber-800 text-sm mt-0.5">
+              <strong>الكميات الفيزيائية:</strong> هي كل صفة قابلة للقياس، ويمكن التعبير عنها برقم يتبعه في معظم الحالات وحدة قياس.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Anatomy of a Physical Value -->
+    <section id="anatomy" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-mono font-bold text-blueprint-accent uppercase tracking-wider">التشريح العلمي</span>
+        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">تشريح القيمة الفيزيائية</h3>
+        <p class="text-slate-600 text-sm mt-2">
+          لا تكتمل القيمة الفيزيائية بدون ركيزتيها الأساسيتين. اضغط على أجزاء المثال لتشريحها:
+        </p>
+      </div>
+
+      <!-- Blueprint Anatomy Card -->
+      <div class="bg-white rounded-2xl p-6 md:p-8 border-2 border-slate-300 shadow-sm">
+        <div class="max-w-xl mx-auto bg-slate-50 border border-slate-200 rounded-2xl p-8 text-center relative overflow-hidden">
+          
+          <p class="text-xs font-mono text-slate-400 mb-4 tracking-widest uppercase">اضغط على أي جزء للتفكيك والشرح</p>
+
+          <!-- The Value Display -->
+          <div class="inline-flex items-center justify-center gap-6 py-4 px-8 rounded-2xl bg-white border-2 border-slate-300 shadow-md mb-6">
+            <!-- Magnitude -->
+            <button onclick="inspectPart('number')" id="btn-magnitude" class="group transition-all p-3 rounded-xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 flex flex-col items-center">
+              <span class="text-5xl md:text-6xl font-black text-sky-900 font-mono">5</span>
+              <span class="text-xs font-bold text-sky-700 mt-1">القيمة العددية (المقدار)</span>
+            </button>
+
+            <!-- Unit -->
+            <button onclick="inspectPart('unit')" id="btn-unit" class="group transition-all p-3 rounded-xl border-2 border-amber-400 bg-amber-50 hover:bg-amber-100 flex flex-col items-center">
+              <span class="text-4xl md:text-5xl font-black text-amber-900">كيلوجرام</span>
+              <span class="text-xs font-bold text-amber-700 mt-1">وحدة القياس</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Inspection details -->
+          <div id="anatomy-details" class="p-4 rounded-xl bg-white border border-slate-300 text-right transition-all">
+            <div class="flex items-center gap-2 text-blueprint-primary font-bold mb-1">
+              <i class="fa-solid fa-circle-info"></i>
+              <span id="anatomy-title">اختر جزءاً من الأعلى (الرقم أو الوحدة)</span>
+            </div>
+            <p id="anatomy-text" class="text-sm text-slate-600 leading-relaxed">
+              تتكون أي نتيجة قياس فيزيائي من <strong>مقدار عددي</strong> يعبر عن الكمية، و<strong>وحدة قياس</strong> تعطي الرقم معناه وتحدد معياره. كتابة "5" وحدها لا تعني شيئاً: هل هي 5 أمتار؟ 5 ثوانٍ؟ 5 كيلوجرامات؟
+            </p>
+          </div>
+
+          <!-- Interactive Value Generator -->
+          <div class="mt-6 pt-6 border-t border-slate-200 text-slate-700">
+            <h5 class="text-sm font-bold mb-3">جرب تركيب قيمتك الفيزيائية بنفسك:</h5>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              <input type="number" id="custom-num" value="25" class="w-24 px-3 py-2 border border-slate-300 rounded-lg text-center font-mono font-bold" placeholder="الرقم">
+              <select id="custom-unit" class="px-3 py-2 border border-slate-300 rounded-lg font-bold bg-white">
+                <option value="متر (m) - كمية طول">متر (m)</option>
+                <option value="ثانية (s) - كمية زمن">ثانية (s)</option>
+                <option value="نيوتن (N) - كمية قوة">نيوتن (N)</option>
+                <option value="جول (J) - كمية طاقة">جول (J)</option>
+              </select>
+              <button onclick="synthesizeValue()" class="px-4 py-2 bg-slate-800 text-white rounded-lg text-sm font-bold hover:bg-slate-700">ركّب الكمية</button>
+            </div>
+            <div id="custom-result" class="mt-3 text-sm font-bold text-blueprint-accent hidden"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: What is a Measurement Unit? The Standard Kilogram -->
+    <section id="standard" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-mono font-bold text-blueprint-accent uppercase tracking-wider">مفهوم المعيار</span>
+        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">وحدة القياس: المعيار الثابت</h3>
+        <p class="text-slate-600 text-sm mt-2">
+          كيف نتأكد أن كيلوجراماً في مصر أو الكويت أو فرنسا هو نفسه تماماً؟
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 bg-white rounded-2xl p-6 md:p-8 border-2 border-slate-300 shadow-sm">
+        <!-- Interactive Weight Standard simulation -->
+        <div class="md:col-span-6 flex flex-col items-center justify-center bg-slate-50 rounded-xl p-6 border border-slate-200">
+          <div class="relative w-48 h-56 flex flex-col items-center justify-end pb-4">
+            <!-- Glass Bell Jar -->
+            <div class="absolute inset-x-4 top-2 bottom-4 border-2 border-sky-300/80 bg-sky-100/30 rounded-t-full shadow-inner flex items-center justify-center pointer-events-none">
+              <span class="text-[10px] text-sky-600 font-mono tracking-tighter bg-white/70 px-2 py-0.5 rounded-full">ناقوس زجاجي مفرغ</span>
+            </div>
+            <!-- Platinum-Iridium Prototype Cylinder representation -->
+            <div id="standard-cylinder" class="relative z-10 w-20 h-24 bg-gradient-to-r from-slate-300 via-slate-100 to-slate-400 rounded-lg shadow-lg border border-slate-400 flex flex-col items-center justify-center">
+              <div class="w-8 h-2 bg-slate-400/50 rounded-full mb-1"></div>
+              <span class="text-xs font-mono font-black text-slate-700">1 kg</span>
+              <span class="text-[9px] text-slate-500 font-sans">العيار المعتمد</span>
+            </div>
+            <!-- Marble Pedestal -->
+            <div class="w-36 h-4 bg-gradient-to-r from-slate-200 to-slate-300 rounded-sm shadow border border-slate-400 mt-1"></div>
+          </div>
+
+          <div class="mt-4 text-center">
+            <p class="text-xs text-slate-500">اختر جسماً لمقارنته بالمعيار الدولي:</p>
+            <div class="flex gap-2 justify-center mt-2">
+              <button onclick="compareStandard('feather')" class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">🪶 ريشة</button>
+              <button onclick="compareStandard('apple')" class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">🍎 تفاحة</button>
+              <button onclick="compareStandard('iron')" class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg font-bold hover:bg-slate-100">🏋️ ثقل حديدي</button>
+            </div>
+            <div id="compare-text" class="mt-3 text-xs font-bold text-slate-700 bg-white p-2 rounded border border-slate-200">
+              اضغط لمقارنة الأجسام بالمعيار الثابت
+            </div>
+          </div>
+        </div>
+
+        <!-- Conceptual Explanation -->
+        <div class="md:col-span-6 flex flex-col justify-center space-y-4">
+          <div class="p-4 rounded-xl bg-sky-50 border-r-4 border-sky-600 text-sky-950">
+            <h4 class="font-black text-base mb-1">تعريف وحدة القياس:</h4>
+            <p class="text-sm leading-relaxed">
+              « هي <strong>مقدار محدد</strong> من كمية فيزيائية معينة، تُستخدم <strong>كمعيار ثابت</strong> لمقارنة الكميات الأخرى من النوع نفسه. »
+            </p>
+          </div>
+
+          <p class="text-slate-600 text-sm leading-relaxed">
+            عندما نقول أن كتلة حقيبة هي <strong>5 kg</strong>، فهذا يعني أن كتلتها تعادل <strong>5 أضعاف</strong> هذا المعيار الثابت المحفوظ!
+          </p>
+
+          <div class="space-y-2 text-xs text-slate-600">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-check-double text-emerald-500"></i>
+              <span><strong>الثبات:</strong> لا تتغير مع مرور الزمن أو تغير درجات الحرارة.</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-globe text-blueprint-accent"></i>
+              <span><strong>العمومية:</strong> متفق عليها دولياً ومتاحة للجميع لإجراء المقارنات.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Exceptions: Quantities with NO Unit -->
+    <section id="exceptions" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-mono font-bold text-blueprint-amber uppercase tracking-wider">سؤال التميز للثانوية</span>
+        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">استثناءات القاعدة: كميات ليس لها وحدة قياس!</h3>
+        <p class="text-slate-600 text-sm mt-2">
+          هل توجد كميات فيزيائية تكتب كرقم مجرد بدون أي وحدة قياس بجانبه؟ نعم! اكتشف السبب الفيزيائي:
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Example 1: Refractive Index -->
+        <div class="bg-white rounded-2xl p-6 border-2 border-slate-300 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 text-xs font-bold">مثال ضوئي</span>
+              <span class="text-xs font-mono text-slate-400">n = c / v</span>
+            </div>
+            <h4 class="text-xl font-bold text-slate-800 flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-gem text-indigo-500"></i> معامل الانكسار المطلق (n)
+            </h4>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              يقيس مدى انكسار الضوء عند انتقاله من الفراغ إلى وسط مادي كالزجاج أو الماء.
+            </p>
+
+            <!-- Interactive formula cancel-out -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center font-mono">
+              <div class="text-sm font-bold text-slate-700 mb-1">قانون معامل الانكسار:</div>
+              <div class="inline-block text-base font-bold">
+                $$ n = \frac{\text{سرعة الضوء في الفراغ (c)}}{\text{سرعة الضوء في الوسط (v)}} $$
+              </div>
+              <div class="mt-2 text-xs text-slate-500">
+                بالوحدات: 
+                <span class="inline-flex items-center gap-1 font-bold text-slate-800">
+                  <span class="text-rose-600 line-through">m/s</span> ÷ <span class="text-rose-600 line-through">m/s</span> = 
+                  <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">رقم مجرد بدون وحدة!</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">معامل انكسار الزجاج:</span>
+            <span class="font-mono font-extrabold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded">n ≈ 1.5</span>
+          </div>
+        </div>
+
+        <!-- Example 2: Efficiency -->
+        <div class="bg-white rounded-2xl p-6 border-2 border-slate-300 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-1 rounded bg-sky-100 text-sky-800 text-xs font-bold">مثال ميكانيكي</span>
+              <span class="text-xs font-mono text-slate-400">η = W_out / W_in</span>
+            </div>
+            <h4 class="text-xl font-bold text-slate-800 flex items-center gap-2 mb-2">
+              <i class="fa-solid fa-gears text-amber-500"></i> كفاءة الآلات (Efficiency - η)
+            </h4>
+            <p class="text-xs text-slate-600 leading-relaxed mb-4">
+              النسبة المئوية بين الشغل الناتج المفيد من الآلة إلى الشغل المبذول الكلي المدخل إليها.
+            </p>
+
+            <!-- Interactive formula cancel-out -->
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 text-center font-mono">
+              <div class="text-sm font-bold text-slate-700 mb-1">قانون كفاءة الآلة:</div>
+              <div class="inline-block text-base font-bold">
+                $$ \eta = \frac{\text{الشغل الناتج (Joule)}}{\text{الشغل المبذول (Joule)}} \times 100\% $$
+              </div>
+              <div class="mt-2 text-xs text-slate-500">
+                بالوحدات: 
+                <span class="inline-flex items-center gap-1 font-bold text-slate-800">
+                  <span class="text-rose-600 line-through">Joule</span> ÷ <span class="text-rose-600 line-through">Joule</span> = 
+                  <span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">نسبة مئوية بدون وحدة!</span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-600">كفاءة محرك سيارة مثالي:</span>
+            <span class="font-mono font-extrabold text-amber-600 bg-amber-50 px-2.5 py-1 rounded">η = 85% أو 0.85</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Critical thinking note -->
+      <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-start gap-3">
+        <i class="fa-solid fa-circle-question text-indigo-600 text-lg mt-0.5"></i>
+        <div class="text-xs text-indigo-950">
+          <strong class="font-bold">علل (سؤال امتحاني متكرر): لماذا ليس لمعامل الانكسار أو الكفاءة وحدة قياس؟</strong>
+          <p class="mt-1">
+            <strong>الإجابة النموذجية:</strong> لأنهما ناتجان عن قسمة كميتين فيزيائيتين لهما <strong>نفس وحدة القياس</strong>، فتختصر الوحدات معاً وتتبقى قيمة عددية مجردة (نسبة).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: SI International System & Base Matrix -->
+    <section id="si-system" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-mono font-bold text-blueprint-accent uppercase tracking-wider">لغة العلم العالمية</span>
+        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">النظام الدولي للوحدات (SI) والمصفوفة الأساسية</h3>
+        <p class="text-slate-600 text-sm mt-2">
+          لغة علمية موحدة يتحدث بها جميع علماء الأرض لضمان الدقة وتفادي أخطاء الحسابات.
+        </p>
+      </div>
+
+      <!-- Matrix Interactive Table -->
+      <div class="bg-white rounded-2xl p-6 md:p-8 border-2 border-slate-300 shadow-sm space-y-6">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right border-collapse">
+            <thead>
+              <tr class="bg-blueprint-primary text-white border-b-2 border-slate-700">
+                <th class="p-4 text-sm font-black rounded-tr-xl">الأداة التوضيحية</th>
+                <th class="p-4 text-sm font-black">الكمية الفيزيائية الأساسية</th>
+                <th class="p-4 text-sm font-black">رمز الكمية</th>
+                <th class="p-4 text-sm font-black">وحدة القياس الدولية</th>
+                <th class="p-4 text-sm font-black rounded-tl-xl">رمز الوحدة</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-sm">
+              <!-- Row 1: Length -->
+              <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="highlightQuantity('length')">
+                <td class="p-4 font-mono text-2xl">📏</td>
+                <td class="p-4 font-extrabold text-slate-800">الطول (Length)</td>
+                <td class="p-4 font-mono font-bold text-sky-700 text-base">L</td>
+                <td class="p-4 font-bold text-slate-700">متر</td>
+                <td class="p-4 font-mono font-black text-amber-600 text-base">m</td>
+              </tr>
+              <!-- Row 2: Mass -->
+              <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="highlightQuantity('mass')">
+                <td class="p-4 font-mono text-2xl">⚖️</td>
+                <td class="p-4 font-extrabold text-slate-800">الكتلة (Mass)</td>
+                <td class="p-4 font-mono font-bold text-sky-700 text-base">m</td>
+                <td class="p-4 font-bold text-slate-700">كيلوجرام</td>
+                <td class="p-4 font-mono font-black text-amber-600 text-base">kg</td>
+              </tr>
+              <!-- Row 3: Time -->
+              <tr class="hover:bg-slate-50 transition cursor-pointer" onclick="highlightQuantity('time')">
+                <td class="p-4 font-mono text-2xl">⏱️</td>
+                <td class="p-4 font-extrabold text-slate-800">الزمن (Time)</td>
+                <td class="p-4 font-mono font-bold text-sky-700 text-base">t</td>
+                <td class="p-4 font-bold text-slate-700">ثانية</td>
+                <td class="p-4 font-mono font-black text-amber-600 text-base">s</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="quantity-infobox" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600">
+          <span class="font-bold text-slate-800">تلميح تفاعلي:</span> اضغط على أي صف لعرض تفاصيل تعريفه القياسي وطرق التحويل.
+        </div>
+
+        <!-- Why SI is the most accepted worldwide? -->
+        <div class="pt-6 border-t border-slate-200">
+          <h4 class="text-base font-black text-slate-800 mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-circle-nodes text-blueprint-accent"></i> لماذا النظام الدولي هو الأكثر اعتماداً في البحث العلمي؟
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-earth-americas"></i>
+              </div>
+              <div>
+                <h5 class="font-bold text-sky-950 text-sm">1. معتمد لدى معظم دول العالم</h5>
+                <p class="text-xs text-sky-900/80 mt-1 leading-relaxed">
+                  يسمح للباحثين والمصانع بتبادل النتائج والمواصفات بدقة تامة دون فوضى اختلاف المعايير الإقليمية.
+                </p>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 flex items-start gap-3">
+              <div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-calculator"></i>
+              </div>
+              <div>
+                <h5 class="font-bold text-amber-950 text-sm">2. يعتمد على النظام العشري (قوى 10)</h5>
+                <p class="text-xs text-amber-900/80 mt-1 leading-relaxed">
+                  سهولة تامة في التحويل بين الوحدات بالضرب أو القسمة على مضاعفات العشرة (10، 100، 1000) بدلاً من الأرقام المعقدة.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Extreme Scales (Scale of the Universe) -->
+    <section id="scale-universe" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-mono font-bold text-blueprint-accent uppercase tracking-wider">السيطرة على المقاييس المتطرفة</span>
+        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">مستكشف مقاييس الكون: من الذرة إلى المجرة</h3>
+        <p class="text-slate-600 text-sm mt-2">
+          كيف نتغلب على كتابة أصفار لا نهائية؟ استخدم شريط التمرير لرؤية السحر الرياضي للصيغة المعيارية ($10^n$):
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 md:p-8 border-2 border-slate-300 shadow-sm space-y-8">
+        
+        <!-- Interactive Range Slider -->
+        <div class="space-y-3">
+          <div class="flex justify-between text-xs font-mono font-bold text-slate-500">
+            <span>🔬 مقاييس متناهية الصغر ($10^{-10}\text{ m}$)</span>
+            <span>بين النجوم والمجرات ($10^{16}\text{ m}$) 🔭</span>
+          </div>
+
+          <input 
+            type="range" 
+            id="universe-scale-slider" 
+            min="0" 
+            max="6" 
+            step="1" 
+            value="3" 
+            class="w-full h-3 bg-slate-200 rounded-lg appearance-none cursor-pointer custom-range-slider"
+            oninput="updateScaleView(this.value)"
+          >
+
+          <div class="flex justify-between text-[11px] font-mono text-slate-400">
+            <span>ذرة</span>
+            <span>نانو</span>
+            <span>إنسان</span>
+            <span>أرض</span>
+            <span>مجموعة شمسية</span>
+            <span>نجوم</span>
+            <span>مجرة</span>
+          </div>
+        </div>
+
+        <!-- Scale Display Box -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-slate-900 text-white p-6 rounded-2xl shadow-xl relative overflow-hidden">
+          <!-- Background glow -->
+          <div class="absolute -right-10 -bottom-10 w-48 h-48 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="md:col-span-5 text-center md:text-right space-y-2">
+            <span id="scale-category" class="inline-block px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 font-mono text-xs">
+              مقياس الإنسان اليومي
+            </span>
+            <h4 id="scale-name" class="text-2xl font-black text-white">طول قامة الإنسان</h4>
+            <p id="scale-description" class="text-slate-300 text-xs leading-relaxed">
+              المقياس المعتاد الذي نتعامل معه يومياً بوحدة المتر البسيطة.
+            </p>
+          </div>
+
+          <!-- Number representations comparison -->
+          <div class="md:col-span-7 space-y-4 font-mono">
+            <!-- Long decimal format -->
+            <div class="p-3 bg-slate-800/80 rounded-xl border border-slate-700">
+              <span class="text-[10px] text-slate-400 block mb-1">الرقم العادي الكامل (شديد الصعوبة في القراءة والعد):</span>
+              <div id="scale-expanded" class="text-sm sm:text-base font-bold text-rose-400 break-all">
+                1.7 m
+              </div>
+            </div>
+
+            <!-- Scientific Standard Notation format -->
+            <div class="p-3 bg-indigo-950/70 rounded-xl border border-indigo-500/50">
+              <span class="text-[10px] text-indigo-300 block mb-1">يكتب بالصيغة المعيارية المعتمدة (سهل وسلس):</span>
+              <div id="scale-scientific" class="text-lg sm:text-xl font-black text-emerald-400">
+                1.7 × 10⁰ m
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Practical summary comparison from slide -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+            <h5 class="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-sky-500"></span> المسافة بين الذرات (صغيرة جداً):
+            </h5>
+            <div class="text-xs font-mono text-slate-500 line-through">0.000000001 m</div>
+            <div class="text-sm font-mono font-bold text-blueprint-primary mt-0.5">تكتب: 1 × 10⁻⁹ m (نانوميتر)</div>
+          </div>
+
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50">
+            <h5 class="text-xs font-bold text-slate-700 mb-1 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> المسافة بين النجوم (كبيرة جداً):
+            </h5>
+            <div class="text-xs font-mono text-slate-500 line-through">100,000,000,000,000 m</div>
+            <div class="text-sm font-mono font-bold text-blueprint-primary mt-0.5">تكتب: 1 × 10¹⁴ m</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Section 8: Interactive High-School Knowledge Check -->
+    <section id="quiz" class="space-y-6">
+      <div class="text-center max-w-2xl mx-auto">
+        <span class="text-xs font-mono font-bold text-emerald-600 uppercase tracking-wider">تقييم الفهم الفوري</span>
+        <h3 class="text-2xl md:text-3xl font-extrabold text-slate-900 mt-1">تحدي بطل الفيزياء للثانوية</h3>
+        <p class="text-slate-600 text-sm mt-2">
+          أجب عن الأسئلة الخمسة التالية لتتأكد من إتقانك لكافة مخرجات الدرس:
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 md:p-8 border-2 border-slate-300 shadow-sm max-w-2xl mx-auto">
+        
+        <div id="quiz-container">
+          <!-- Quiz Header -->
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-6">
+            <span class="text-xs font-bold text-slate-500" id="quiz-progress">السؤال 1 من 5</span>
+            <span class="text-xs font-mono font-bold px-2 py-1 bg-sky-100 text-sky-800 rounded-md" id="quiz-score">الدرجة: 0</span>
+          </div>
+
+          <!-- Question Body -->
+          <div class="space-y-4">
+            <h4 id="question-text" class="text-lg font-bold text-slate-800 leading-snug">
+              نص السؤال هنا...
+            </h4>
+
+            <div id="options-container" class="space-y-2.5">
+              <!-- Options injected via JavaScript -->
+            </div>
+
+            <!-- Hint / Explanation box -->
+            <div id="explanation-box" class="p-3.5 rounded-xl text-xs font-medium hidden"></div>
+
+            <button id="next-question-btn" onclick="nextQuestion()" class="w-full py-2.5 rounded-xl bg-blueprint-primary hover:bg-slate-800 text-white font-bold text-sm hidden transition">
+              السؤال التالي <i class="fa-solid fa-arrow-left mr-1"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quiz Completion Certificate Card (Initially Hidden) -->
+        <div id="quiz-result-card" class="text-center space-y-4 hidden py-4">
+          <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center text-3xl">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <h4 class="text-2xl font-black text-slate-900">أحسنت صنعاً يا فيزيائي المستقبل!</h4>
+          <p id="final-score-text" class="text-sm text-slate-600 font-bold">
+            لقد حصلت على 5 من 5 في اختبار أساسيات القياس.
+          </p>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700 max-w-md mx-auto">
+            «الفيزياء ليست مجرد مادة علمية، بل هي عدستك الدقيقة لفهم أسرار الكون من أصغر ذرة حتى أبعد مجرة.»
+          </div>
+          <button onclick="restartQuiz()" class="px-6 py-2.5 rounded-xl bg-blueprint-primary text-white text-sm font-bold hover:bg-slate-800 transition">
+            <i class="fa-solid fa-rotate-right"></i> إعادة الاختبار
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 mt-12 text-sm">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-right">
+      <div>
+        <p class="font-bold text-white text-base">منصة شرح أساسيات القياس الفيزيائي</p>
+        <p class="text-xs text-slate-400 mt-0.5">مبني وفق خطة الدرس التفاعلية - إعداد الأستاذ محمد السيد عبدالله</p>
+      </div>
+      <div class="flex items-center gap-4 text-xs font-mono text-slate-400">
+        <span>SI System</span>
+        <span>•</span>
+        <span>Base Quantities</span>
+        <span>•</span>
+        <span>Powers of 10</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Notification Toast Container -->
+  <div id="toast" class="fixed bottom-5 left-5 bg-slate-900 text-white text-xs px-4 py-3 rounded-xl shadow-2xl border border-slate-700 transition-all duration-300 opacity-0 pointer-events-none z-50 flex items-center gap-2">
+    <i class="fa-solid fa-circle-info text-sky-400"></i>
+    <span id="toast-msg">تنبيه</span>
+  </div>
+
+  <script>
+    // Smooth scroll helper
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    // Toast message function (replaces alerts)
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    /* -------------------------------------------------------------
+       SECTION 1: HERO PULSE INTERACTION
+    ------------------------------------------------------------- */
+    function pulseUniverse(elem) {
+      elem.classList.add('scale-105');
+      setTimeout(() => elem.classList.remove('scale-105'), 300);
+      showToast("عين الفيزيائي ترصد الطبيعة بدقة القياس الرياضي!");
+    }
+
+    function playAudioQuote() {
+      showToast("«أن تكون فيزيائياً يعني أنك قادر على وصف الظواهر الكونية بدقة متناهية»");
+    }
+
+    /* -------------------------------------------------------------
+       SECTION 2: CLASSIFICATION GAME DATA & LOGIC
+    ------------------------------------------------------------- */
+    const cardData = [
+      {
+        title: "طول الكتاب المدرسي",
+        icon: "📖",
+        desc: "هل يمكن إيجاد قيمة رقمية ووحدة قياس له بدقة؟",
+        isMeasurable: true,
+        feedback: "صحيح! طول الكتاب كمية فيزيائية تقاس بالمسطرة بوحدة السنتيمتر أو المتر."
+      },
+      {
+        title: "مدى حبك لأخيك أو لوالديك",
+        icon: "❤️",
+        desc: "هل توجد أداة فيزيائية تقول 'حبك مقداره 7 درجات'؟",
+        isMeasurable: false,
+        feedback: "بالتأكيد! المشاعر والأحاسيس صفات معنوية لا يمكن قياسها بأداة أو رقم؛ لذا لا تعتبر كميات فيزيائية."
+      },
+      {
+        title: "زمن رحلتك إلى المدرسة",
+        icon: "⏱️",
+        desc: "هل يمكن لساعة الإيقاف قياس هذا التدفق؟",
+        isMeasurable: true,
+        feedback: "ممتاز! الزمن كمية فيزيائية أساسية تقاس بالثواني أو الدقائق."
+      },
+      {
+        title: "الشجاعة والجرأة",
+        icon: "🦁",
+        desc: "هل الشجاعة صفة مقاسة برقم؟",
+        isMeasurable: false,
+        feedback: "أحسنت! الشجاعة صفة أخلاقية وسلوكية لا تخضع لأجهزة القياس الفيزيائية."
+      },
+      {
+        title: "كتلة حقيبة المدرسة",
+        icon: "🎒",
+        desc: "هل يمكن وضعها على ميزان للحصول على رقم؟",
+        isMeasurable: true,
+        feedback: "رائع! الكتلة كمية فيزيائية أساسية تقاس بالميزان بوحدة الكيلوجرام."
+      },
+      {
+        title: "درجة حرارة الجو في الصيف",
+        icon: "🌡️",
+        desc: "هل يقيسها الترمومتر بوحدة الكلفن أو السيليزية؟",
+        isMeasurable: true,
+        feedback: "صحيح جداً! درجة الحرارة كمية فيزيائية تعبر عن طاقة حركة الجزيئات."
+      }
+    ];
+
+    let currentCardIndex = 0;
+
+    function renderCurrentCard() {
+      if (currentCardIndex >= cardData.length) {
+        document.getElementById('card-box').innerHTML = `
+          <div class="py-6">
+            <div class="text-4xl text-emerald-600 mb-2"><i class="fa-solid fa-circle-check"></i></div>
+            <h4 class="text-xl font-bold text-slate-800">أنهيت تدريب التصنيف بنجاح!</h4>
+            <p class="text-xs text-slate-600 mt-2">استنتجت الآن أن الفيزياء تهتم فقط بالصفات القابلة للقياس المادي.</p>
+            <button onclick="resetSortGame()" class="mt-4 px-4 py-2 bg-slate-800 text-white text-xs font-bold rounded-lg hover:bg-slate-700">إعادة التجربة</button>
+          </div>
+        `;
+        return;
+      }
+
+      const card = cardData[currentCardIndex];
+      document.getElementById('card-counter').textContent = `البطاقة ${currentCardIndex + 1} من ${cardData.length}`;
+      document.getElementById('card-icon').textContent = card.icon;
+      document.getElementById('card-title').textContent = card.title;
+      document.getElementById('card-desc').textContent = card.desc;
+      
+      const fb = document.getElementById('sort-feedback');
+      fb.className = 'mt-4 p-3 rounded-lg text-sm font-semibold hidden';
+      fb.textContent = '';
+    }
+
+    function classifyCurrent(userChoice) {
+      const card = cardData[currentCardIndex];
+      const fb = document.getElementById('sort-feedback');
+      fb.classList.remove('hidden');
+
+      const isCorrect = (userChoice === card.isMeasurable);
+
+      if (isCorrect) {
+        fb.className = 'mt-4 p-3 rounded-lg text-sm font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        fb.innerHTML = `<i class="fa-solid fa-check"></i> ${card.feedback}`;
+      } else {
+        fb.className = 'mt-4 p-3 rounded-lg text-sm font-semibold bg-rose-100 text-rose-800 border border-rose-300';
+        fb.innerHTML = `<i class="fa-solid fa-xmark"></i> انتبه: ${card.feedback}`;
+      }
+
+      // Add to lists on UI
+      if (card.isMeasurable) {
+        const list = document.getElementById('list-measurable');
+        if (!list.innerHTML.includes(card.title)) {
+          const li = document.createElement('li');
+          li.textContent = card.title;
+          list.appendChild(li);
+        }
+      } else {
+        const list = document.getElementById('list-unmeasurable');
+        if (!list.innerHTML.includes(card.title)) {
+          const li = document.createElement('li');
+          li.textContent = card.title;
+          list.appendChild(li);
+        }
+      }
+
+      setTimeout(() => {
+        currentCardIndex++;
+        renderCurrentCard();
+      }, 1500);
+    }
+
+    function resetSortGame() {
+      currentCardIndex = 0;
+      location.reload();
+    }
+
+    /* -------------------------------------------------------------
+       SECTION 3: VALUE ANATOMY INTERACTION
+    ------------------------------------------------------------- */
+    function inspectPart(part) {
+      const title = document.getElementById('anatomy-title');
+      const text = document.getElementById('anatomy-text');
+
+      if (part === 'number') {
+        title.innerHTML = '<span class="text-sky-600">الرقم 5:</span> القيمة العددية (المقدار - Magnitude)';
+        text.innerHTML = 'يمثل <strong>عدد مرات احتواء</strong> الكمية على وحدة القياس المعيارية. يوضح كمية الشيء بدقة رياضية.';
+      } else if (part === 'unit') {
+        title.innerHTML = '<span class="text-amber-600">كيلوجرام:</span> وحدة القياس (Unit of Measurement)';
+        text.innerHTML = 'هي المعيار المرجعي المعتمد دولياً الذي يمنح الرقم دلالته ومعناه الحقيقي في عالم الواقع والفيزياء.';
+      }
+    }
+
+    function synthesizeValue() {
+      const num = document.getElementById('custom-num').value;
+      const unit = document.getElementById('custom-unit').value;
+      const res = document.getElementById('custom-result');
+
+      if (!num) {
+        showToast("يرجى إدخال قيمة عددية أولاً");
+        return;
+      }
+
+      res.classList.remove('hidden');
+      res.innerHTML = `الكمية المكتملة هي: <span class="bg-slate-100 px-3 py-1 rounded border border-slate-300 font-mono text-slate-900">${num} ${unit}</span>`;
+    }
+
+    /* -------------------------------------------------------------
+       SECTION 4: STANDARD KILOGRAM COMPARISON
+    ------------------------------------------------------------- */
+    function compareStandard(item) {
+      const text = document.getElementById('compare-text');
+      const cyl = document.getElementById('standard-cylinder');
+
+      cyl.classList.add('scale-105');
+      setTimeout(() => cyl.classList.remove('scale-105'), 200);
+
+      if (item === 'feather') {
+        text.innerHTML = "🪶 كتلة الريشة حوالي <strong>0.000005 kg</strong> (أقل بكثير من المعيار الثابت، وتتطلب موازين حساسة جداً).";
+      } else if (item === 'apple') {
+        text.innerHTML = "🍎 كتلة التفاحة حوالي <strong>0.15 kg</strong> (أي تعادل حوالي 15% من المعيار الدولي للكيلوجرام).";
+      } else if (item === 'iron') {
+        text.innerHTML = "🏋️ الثقل الحديدي كتلته <strong>10 kg</strong> (أي يعادل بدقة 10 أضعاف كتلة هذا المعيار الأسطواني الثابت).";
+      }
+    }
+
+    /* -------------------------------------------------------------
+       SECTION 6: SI MATRIX HIGHLIGHTS
+    ------------------------------------------------------------- */
+    function highlightQuantity(q) {
+      const box = document.getElementById('quantity-infobox');
+      if (q === 'length') {
+        box.innerHTML = `<strong class="text-slate-900">الطول (L) - المتر (m):</strong> يُعرّف حالياً بالمسافة التي يقطعها الضوء في الفراغ خلال فاصل زمني مقداره 1 / 299,792,458 من الثانية.`;
+      } else if (q === 'mass') {
+        box.innerHTML = `<strong class="text-slate-900">الكتلة (m) - الكيلوجرام (kg):</strong> وحدة قياس كمية المادة والقصور الذاتي للجسم، واعتمدت تاريخياً على أسطوانة البلاتين الإيريديوم.`;
+      } else if (q === 'time') {
+        box.innerHTML = `<strong class="text-slate-900">الزمن (t) - الثانية (s):</strong> تعتمد على التردد الذري الناتج عن اهتزازات ذرة السيزيوم 133 بدقة متناهية.`;
+      }
+    }
+
+    /* -------------------------------------------------------------
+       SECTION 7: SCALE OF THE UNIVERSE SLIDER LOGIC
+    ------------------------------------------------------------- */
+    const scaleSteps = [
+      {
+        category: "عالم الذرات متناهي الصغر",
+        name: "المسافة بين ذرتين في البلورة",
+        desc: "مقياس مجهري دقيق لا يمكن رؤيته بالعين المجردة إطلاقاً.",
+        expanded: "0.000000001 m",
+        scientific: "1 × 10⁻⁹ m (1 نانوميتر)"
+      },
+      {
+        category: "عالم الأحياء الدقيقة",
+        name: "قطر البكتيريا وخلايا الدم",
+        desc: "مقياس ميكروسكوبي يسهل دراسته بالمجهر الضوئي والإلكتروني.",
+        expanded: "0.000001 m",
+        scientific: "1 × 10⁻⁶ m (1 ميكروميتر)"
+      },
+      {
+        category: "العالم المنظور",
+        name: "سمك كتاب الفيزياء المدرسي",
+        desc: "أبعاد الأجسام المادية العادية في معمل الفيزياء المدرسي.",
+        expanded: "0.02 m",
+        scientific: "2 × 10⁻² m (2 سنتيمتر)"
+      },
+      {
+        category: "مقياس الإنسان اليومي",
+        name: "طول قامة الإنسان",
+        desc: "المقياس المعتاد الذي نتعامل معه يومياً بوحدة المتر البسيطة.",
+        expanded: "1.7 m",
+        scientific: "1.7 × 10⁰ m (1.7 متر)"
+      },
+      {
+        category: "المقاييس الكوكبية",
+        name: "قطر كوكب الأرض",
+        desc: "المسافات الجغرافية والجيولوجية الكبيرة على سطح الأرض.",
+        expanded: "12,742,000 m",
+        scientific: "1.27 × 10⁷ m (12.7 ألف كيلومتر)"
+      },
+      {
+        category: "المقاييس الفلكية",
+        name: "المسافة من الأرض إلى الشمس",
+        desc: "الوحدة الفلكية المستخدمة لقياس أبعاد كواكب المجموعة الشمسية.",
+        expanded: "150,000,000,000 m",
+        scientific: "1.5 × 10¹¹ m (150 مليون كم)"
+      },
+      {
+        category: "أعماق الكون السحيق",
+        name: "المسافة بين النجوم والمجرات",
+        desc: "أرقام فلكية هائلة مستحيل كتابتها بالأصفار التقليدية دون خطأ.",
+        expanded: "100,000,000,000,000 m",
+        scientific: "1 × 10¹⁴ m وأكثر"
+      }
+    ];
+
+    function updateScaleView(val) {
+      const data = scaleSteps[val];
+      document.getElementById('scale-category').textContent = data.category;
+      document.getElementById('scale-name').textContent = data.name;
+      document.getElementById('scale-description').textContent = data.desc;
+      document.getElementById('scale-expanded').textContent = data.expanded;
+      document.getElementById('scale-scientific').textContent = data.scientific;
+    }
+
+    /* -------------------------------------------------------------
+       SECTION 8: HIGH SCHOOL COMPREHENSIVE QUIZ
+    ------------------------------------------------------------- */
+    const quizQuestions = [
+      {
+        question: "أي من الآتي يعتبر كمية فيزيائية وفقاً للمفهوم العلمي الصحيح؟",
+        options: [
+          "مدى حب المعلم لطلابه",
+          "كتلة الكتاب المدرسي",
+          "درجة وسامة الشخص",
+          "الشعور بالحزن"
+        ],
+        correct: 1,
+        explanation: "الكتلة كمية فيزيائية لأنه يمكن قياسها بميزان والتعبير عنها بقيمة عددية ووحدة قياس (kg)."
+      },
+      {
+        question: "ما المعنى الفيزيائي لكتابة: 'كتلة جسم = 7 كيلوجرام'؟",
+        options: [
+          "الرقم 7 هو وحدة القياس، وكيلوجرام هو المقدار",
+          "كتلة الجسم تعادل 7 أضعاف كتلة الكيلوجرام العياري المعتمد",
+          "الكيلوجرام كمية ليس لها معيار ثابت",
+          "الكتلة صفة غير قابلة للقياس"
+        ],
+        correct: 1,
+        explanation: "وحدة القياس معيار ثابت، ورقم 7 يعني أن كتلة الجسم تساوي 7 أضعاف هذا المعيار."
+      },
+      {
+        question: "لماذا لا توجد وحدة قياس لمعامل الانكسار المطلق (n) للضوء؟",
+        options: [
+          "لأن الضوء لا كتلة له",
+          "لأنه لم يتم اختراع وحدة له حتى الآن",
+          "لأنه ناتج عن قسمة سرعتين لهما نفس وحدة القياس (m/s ÷ m/s)",
+          "لأنه كمية متجهة"
+        ],
+        correct: 2,
+        explanation: "معامل الانكسار هو نسبة بين سرعتين، فتختصر وحدات السرعة ويبقى رقماً مجرداً بدون وحدة."
+      },
+      {
+        question: "في النظام الدولي للوحدات (SI)، ما هي الوحدة الأساسية لقياس الزمن ورمزها؟",
+        options: [
+          "الدقيقة (min)",
+          "الساعة (h)",
+          "الثانية (s)",
+          "اليوم (day)"
+        ],
+        correct: 2,
+        explanation: "الوحدة الدولية المعتمدة لقياس الزمن في نظام (SI) هي الثانية ورمزها (s)."
+      },
+      {
+        question: "المسافة بين الذرات تساوي 0.000000001 متر، كيف تكتب بالصيغة العلمية المعيارية للأسس؟",
+        options: [
+          "1 × 10⁻⁹ m",
+          "1 × 10⁹ m",
+          "1 × 10⁻⁸ m",
+          "10 × 10⁻¹⁰ m"
+        ],
+        correct: 0,
+        explanation: "بتحريك الفاصلة 9 خانات جهة اليمين تكون القيمة 1 × 10⁻⁹ متر (نانومتر)."
+      }
+    ];
+
+    let currentQIndex = 0;
+    let quizScore = 0;
+    let answered = false;
+
+    function renderQuestion() {
+      answered = false;
+      const q = quizQuestions[currentQIndex];
+      document.getElementById('quiz-progress').textContent = `السؤال ${currentQIndex + 1} من ${quizQuestions.length}`;
+      document.getElementById('question-text').textContent = q.question;
+
+      const optsBox = document.getElementById('options-container');
+      optsBox.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-right p-3.5 rounded-xl border-2 border-slate-200 hover:border-sky-500 hover:bg-sky-50/50 text-sm font-semibold transition flex items-center justify-between group';
+        btn.innerHTML = `
+          <span>${opt}</span>
+          <span class="w-5 h-5 rounded-full border border-slate-300 flex items-center justify-center text-xs group-hover:border-sky-500">
+            ${idx + 1}
+          </span>
+        `;
+        btn.onclick = () => selectOption(idx);
+        optsBox.appendChild(btn);
+      });
+
+      const expBox = document.getElementById('explanation-box');
+      expBox.className = 'p-3.5 rounded-xl text-xs font-medium hidden';
+      expBox.textContent = '';
+      document.getElementById('next-question-btn').classList.add('hidden');
+    }
+
+    function selectOption(index) {
+      if (answered) return;
+      answered = true;
+
+      const q = quizQuestions[currentQIndex];
+      const optButtons = document.querySelectorAll('#options-container button');
+      const expBox = document.getElementById('explanation-box');
+
+      if (index === q.correct) {
+        quizScore++;
+        optButtons[index].className = 'w-full text-right p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-bold flex items-center justify-between';
+        expBox.className = 'p-3.5 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 block';
+        expBox.innerHTML = `<i class="fa-solid fa-circle-check"></i> إجابة صحيحة! ${q.explanation}`;
+      } else {
+        optButtons[index].className = 'w-full text-right p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-rose-900 text-sm font-bold flex items-center justify-between';
+        optButtons[q.correct].className = 'w-full text-right p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-sm font-bold flex items-center justify-between';
+        expBox.className = 'p-3.5 rounded-xl text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-300 block';
+        expBox.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> إجابة غير صحيحة. ${q.explanation}`;
+      }
+
+      document.getElementById('quiz-score').textContent = `الدرجة: ${quizScore}`;
+      document.getElementById('next-question-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      currentQIndex++;
+      if (currentQIndex < quizQuestions.length) {
+        renderQuestion();
+      } else {
+        showQuizResults();
+      }
+    }
+
+    function showQuizResults() {
+      document.getElementById('quiz-container').classList.add('hidden');
+      const card = document.getElementById('quiz-result-card');
+      card.classList.remove('hidden');
+      document.getElementById('final-score-text').textContent = `لقد حققت نتيجة ${quizScore} من أصل ${quizQuestions.length} أسئلة في أساسيات القياس.`;
+    }
+
+    function restartQuiz() {
+      currentQIndex = 0;
+      quizScore = 0;
+      document.getElementById('quiz-score').textContent = `الدرجة: 0`;
+      document.getElementById('quiz-result-card').classList.add('hidden');
+      document.getElementById('quiz-container').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    // Initialize application on window load
+    window.onload = function() {
+      renderCurrentCard();
+      renderQuestion();
+    };
+  </script>
+</body>
+</html>

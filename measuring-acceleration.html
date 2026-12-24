@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نشاط عملي (1) : قياس تسارع جسم ما | تحقق مما تعلمت</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Tajawal', 'Amiri', serif, sans-serif;
+      background-color: #5d6778;
+      color: #2b2b2b;
+      -webkit-font-smoothing: antialiased;
+    }
+    .textbook-font {
+      font-family: 'Tajawal', sans-serif;
+    }
+    .serif-math {
+      font-family: 'Amiri', serif;
+    }
+    /* Paper simulation look */
+    .book-page {
+      background-color: #ffffff;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.25), 0 5px 15px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+      min-height: 1100px;
+    }
+    /* Dotted handwriting fill line */
+    .dotted-line {
+      border-bottom: 1.5px dotted #6b7280;
+      width: 100%;
+      height: 2.2rem;
+      display: flex;
+      align-items: flex-end;
+      padding-bottom: 2px;
+    }
+    /* Vector math arrows */
+    .vec {
+      position: relative;
+      display: inline-block;
+    }
+    .vec::after {
+      content: "→";
+      position: absolute;
+      top: -0.85em;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75em;
+      font-family: sans-serif;
+    }
+    /* Smooth transitions */
+    .smooth-cart {
+      transition: left 0.05s linear;
+    }
+  </style>
+</head>
+<body class="py-6 px-2 md:px-6">
+
+  <!-- Top Navigation / View switcher for mobile & desktop -->
+  <div class="max-w-6xl mx-auto mb-5 flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur px-5 py-3 rounded-2xl shadow-md border border-gray-200">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+      <h1 class="text-sm md:text-base font-bold text-gray-800">الكتاب المدرسي التفاعلي: فيزياء - الصف العاشر</h1>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="viewBothBtn" onclick="setViewMode('both')" class="px-3 py-1.5 text-xs md:text-sm font-semibold rounded-lg bg-purple-700 text-white shadow hover:bg-purple-800 transition">عرض الصفحتين معاً</button>
+      <button id="viewP44Btn" onclick="setViewMode('p44')" class="px-3 py-1.5 text-xs md:text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition">الصفحة 44 فقط</button>
+      <button id="viewP45Btn" onclick="setViewMode('p45')" class="px-3 py-1.5 text-xs md:text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition">الصفحة 45 فقط</button>
+      <button onclick="resetAll()" class="px-3 py-1.5 text-xs md:text-sm font-medium rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">إعادة ضبط</button>
+    </div>
+  </div>
+
+  <div id="pagesContainer" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+
+    <!-- ======================================================== -->
+    <!-- PAGE 1: صفحة 44 - نشاط عملي (1) : قياس تسارع جسم ما       -->
+    <!-- ======================================================== -->
+    <div id="page44" class="book-page rounded-sm p-6 md:p-8 flex flex-col justify-between border border-gray-300">
+      
+      <!-- Top Decorative Ribbon Graphics (Exact styling from textbook) -->
+      <div class="absolute top-0 right-0 w-80 h-32 pointer-events-none z-0">
+        <svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+          <path d="M320 0H70C150 15 220 50 320 120V0Z" fill="#755269" fill-opacity="0.9" />
+          <path d="M320 0H140C200 20 260 55 320 90V0Z" fill="#999f84" fill-opacity="0.85" />
+          <path d="M320 0H210C245 15 280 40 320 60V0Z" fill="#c49cae" fill-opacity="0.75" />
+        </svg>
+      </div>
+
+      <!-- Inner Content Container -->
+      <div class="relative z-10">
+        <!-- Header: [ 1-2 ] Lesson title -->
+        <div class="text-right text-xs md:text-sm font-bold text-gray-700 mb-6">
+          <span class="inline-block border-b-2 border-gray-400 pb-0.5 ml-2">[ 1-2 ]</span>
+          <span>الدرس الأول: الكميات الفيزيائية العددية والمتجهة</span>
+        </div>
+
+        <!-- Activity Title -->
+        <h2 class="text-lg md:text-xl font-bold text-[#623c54] mb-3 flex items-center gap-2">
+          <span>نشاط عملي (١) : قياس تسارع جسمٍ ما :</span>
+        </h2>
+
+        <!-- Tools Needed Box -->
+        <div class="bg-[#f0edf0] rounded-xl p-3.5 mb-4 border border-[#e2dbe0] text-sm md:text-base">
+          <div class="font-bold text-gray-800 mb-1 text-sm">تحتاج إلى الأدوات التالية:</div>
+          <p class="text-gray-700 leading-relaxed">
+            مضمار هوائي، عربة، بوابتان ضوئيتان ، خيط، بكرة، كتله، جهاز حاسوب.
+          </p>
+        </div>
+
+        <!-- Main Outer Box for Procedure and Diagram -->
+        <div class="border-2 border-[#836176] rounded-2xl p-4 md:p-5 bg-white mb-4 shadow-sm">
+          
+          <!-- Top Row inside the box: Simulation Diagram + Equation -->
+          <div class="flex flex-col md:flex-row items-stretch gap-4 pb-2 border-b border-gray-200">
+            
+            <!-- Left Side: Interactive Interactive Air Track & Laptop Setup (الشكل 6) -->
+            <div class="w-full md:w-3/5 bg-slate-50 border border-slate-200 rounded-xl p-3 relative flex flex-col items-center">
+              <div class="w-full flex items-center justify-between text-xs text-gray-500 mb-1 px-1">
+                <span class="font-bold text-[#755269]">المحاكاة التفاعلية (الشكل ٦)</span>
+                <span id="expStatus" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]">جاهز للإطلاق</span>
+              </div>
+
+              <!-- SVG Apparatus Stage -->
+              <div class="w-full relative h-48 bg-gradient-to-b from-slate-100 to-slate-200 rounded-lg overflow-hidden border border-slate-300">
+                <svg id="trackSvg" viewBox="0 0 450 180" class="w-full h-full select-none">
+                  <!-- Air Track Base Legs -->
+                  <polygon points="40,135 50,135 45,165 35,165" fill="#374151" />
+                  <polygon points="340,135 350,135 355,165 345,165" fill="#374151" />
+                  
+                  <!-- Air Track Main Beam (مضمار هوائي) -->
+                  <rect x="20" y="115" width="350" height="20" rx="3" fill="#9ca3af" stroke="#4b5563" stroke-width="1.5" />
+                  <rect x="25" y="119" width="340" height="4" fill="#d1d5db" />
+                  <!-- Air holes -->
+                  <g fill="#4b5563" opacity="0.6">
+                    <circle cx="50" cy="125" r="1"/><circle cx="70" cy="125" r="1"/><circle cx="90" cy="125" r="1"/>
+                    <circle cx="110" cy="125" r="1"/><circle cx="130" cy="125" r="1"/><circle cx="150" cy="125" r="1"/>
+                    <circle cx="170" cy="125" r="1"/><circle cx="190" cy="125" r="1"/><circle cx="210" cy="125" r="1"/>
+                    <circle cx="230" cy="125" r="1"/><circle cx="250" cy="125" r="1"/><circle cx="270" cy="125" r="1"/>
+                    <circle cx="290" cy="125" r="1"/><circle cx="310" cy="125" r="1"/><circle cx="330" cy="125" r="1"/>
+                  </g>
+
+                  <!-- Photogate 1 (البوابة الأولى) at X = 130 -->
+                  <g id="gate1Group" transform="translate(130, 60)">
+                    <rect x="0" y="20" width="8" height="40" fill="#475569" rx="2"/>
+                    <rect x="-10" y="10" width="28" height="14" fill="#334155" rx="3"/>
+                    <circle id="gate1Sensor" cx="4" cy="40" r="3.5" fill="#ef4444" />
+                    <!-- Laser beam -->
+                    <line id="gate1Beam" x1="4" y1="20" x2="4" y2="55" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.8"/>
+                    <!-- Gate label -->
+                    <text x="4" y="6" font-size="8" fill="#1e293b" text-anchor="middle" font-weight="bold">بوابة ١</text>
+                  </g>
+
+                  <!-- Photogate 2 (البوابة الثانية) at X = 250 -->
+                  <g id="gate2Group" transform="translate(250, 60)">
+                    <rect x="0" y="20" width="8" height="40" fill="#475569" rx="2"/>
+                    <rect x="-10" y="10" width="28" height="14" fill="#334155" rx="3"/>
+                    <circle id="gate2Sensor" cx="4" cy="40" r="3.5" fill="#ef4444" />
+                    <!-- Laser beam -->
+                    <line id="gate2Beam" x1="4" y1="20" x2="4" y2="55" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="2 2" opacity="0.8"/>
+                    <!-- Gate label -->
+                    <text x="4" y="6" font-size="8" fill="#1e293b" text-anchor="middle" font-weight="bold">بوابة ٢</text>
+                  </g>
+
+                  <!-- Pulley (البكرة) at end of track -->
+                  <circle cx="372" cy="125" r="9" fill="#64748b" stroke="#334155" stroke-width="1.5" />
+                  <circle cx="372" cy="125" r="3" fill="#1e293b" />
+                  <rect x="367" y="125" width="4" height="25" fill="#475569" />
+
+                  <!-- Interactive Glider Cart (العربة) -->
+                  <!-- Initial X = 45; Travel distance approx 220px -->
+                  <g id="gliderGroup" transform="translate(45, 95)">
+                    <!-- Glider body -->
+                    <rect x="0" y="8" width="45" height="15" rx="3" fill="#1f2937" stroke="#111827" stroke-width="1" />
+                    <!-- Wheels / Air cushion base -->
+                    <circle cx="8" cy="22" r="3" fill="#9ca3af" />
+                    <circle cx="37" cy="22" r="3" fill="#9ca3af" />
+                    <!-- Flag / Interrupter on top for photogate -->
+                    <rect x="20" y="-8" width="5" height="18" fill="#3b82f6" />
+                    <!-- Label -->
+                    <text x="22" y="19" font-size="7" fill="#ffffff" text-anchor="middle" font-weight="bold">عربة</text>
+                  </g>
+
+                  <!-- String from cart to pulley and hanging weight -->
+                  <line id="stringHoriz" x1="90" y1="108" x2="372" y2="116" stroke="#f59e0b" stroke-width="1.5" />
+                  <line id="stringVert" x1="381" y1="125" x2="381" y2="150" stroke="#f59e0b" stroke-width="1.5" />
+                  
+                  <!-- Hanging Mass (الكتلة المعلقة) -->
+                  <g id="hangingMass" transform="translate(376, 150)">
+                    <rect x="0" y="0" width="10" height="14" rx="1.5" fill="#b45309" stroke="#78350f" stroke-width="1" />
+                    <text x="5" y="10" font-size="6" fill="#ffffff" text-anchor="middle" font-weight="bold">m</text>
+                  </g>
+
+                  <!-- Laptop Computer Drawing on the right side behind track -->
+                  <g id="laptopDrawn" transform="translate(275, 12)">
+                    <!-- Laptop screen frame -->
+                    <rect x="0" y="0" width="85" height="62" rx="4" fill="#111827" stroke="#374151" stroke-width="1.5"/>
+                    <!-- Laptop active LCD Display (Results screen) -->
+                    <rect id="laptopLcdBg" x="4" y="4" width="77" height="54" rx="2" fill="#0f172a" />
+                    
+                    <!-- Computer internal display content: Live Chart & Numbers -->
+                    <text x="8" y="14" font-size="6" fill="#38bdf8" font-weight="bold">DataStudio - LIVE</text>
+                    <line x1="8" y1="16" x2="77" y2="16" stroke="#1e293b" stroke-width="0.8"/>
+                    
+                    <!-- Screen v0, v, time display -->
+                    <text x="8" y="24" font-size="5" fill="#94a3b8">v₀:</text>
+                    <text id="lcdV0" x="22" y="24" font-size="5.5" fill="#4ade80" font-weight="bold">-- m/s</text>
+                    
+                    <text x="44" y="24" font-size="5" fill="#94a3b8">v:</text>
+                    <text id="lcdV" x="53" y="24" font-size="5.5" fill="#4ade80" font-weight="bold">-- m/s</text>
+                    
+                    <text x="8" y="32" font-size="5" fill="#94a3b8">Δt:</text>
+                    <text id="lcdDt" x="22" y="32" font-size="5.5" fill="#38bdf8" font-weight="bold">-- s</text>
+                    
+                    <text x="44" y="32" font-size="5" fill="#94a3b8">a:</text>
+                    <text id="lcdAcc" x="53" y="32" font-size="5.5" fill="#facc15" font-weight="bold">-- m/s²</text>
+
+                    <!-- Mini Live Graph Grid on Screen -->
+                    <rect x="8" y="35" width="69" height="20" fill="#030712" stroke="#1e293b" stroke-width="0.5"/>
+                    <!-- Graph axes -->
+                    <line x1="12" y1="52" x2="74" y2="52" stroke="#475569" stroke-width="0.6"/>
+                    <line x1="12" y1="37" x2="12" y2="52" stroke="#475569" stroke-width="0.6"/>
+                    <!-- Graph line that animates -->
+                    <path id="laptopGraphLine" d="M 12 52 L 72 52" stroke="#38bdf8" stroke-width="1.2" fill="none"/>
+
+                    <!-- Laptop keyboard base -->
+                    <polygon points="-6,62 91,62 99,73 -14,73" fill="#1f2937" stroke="#374151" stroke-width="1"/>
+                    <rect x="25" y="65" width="35" height="5" rx="1" fill="#374151"/>
+                  </g>
+
+                  <!-- Photogate Cable wires linking sensors to laptop -->
+                  <path d="M 134 60 C 134 40, 200 45, 275 55" stroke="#94a3b8" stroke-width="1" fill="none" stroke-dasharray="1 1"/>
+                  <path d="M 254 60 C 254 45, 265 48, 275 57" stroke="#94a3b8" stroke-width="1" fill="none" stroke-dasharray="1 1"/>
+                </svg>
+              </div>
+
+              <!-- Lab Action Buttons -->
+              <div class="w-full mt-3 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <button id="startExpBtn" onclick="runExperiment()" class="px-4 py-1.5 bg-[#755269] hover:bg-[#5f4054] text-white text-xs font-bold rounded-lg shadow transition flex items-center gap-1">
+                    <span>🚀</span> إطلاق العربة
+                  </button>
+                  <button onclick="resetExperiment()" class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-semibold rounded-lg transition">
+                    إعادة العربة
+                  </button>
+                </div>
+                
+                <button id="logTrialBtn" onclick="recordToTable()" disabled class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:pointer-events-none text-white text-xs font-bold rounded-lg shadow transition">
+                  📥 تدوين بالجدول
+                </button>
+              </div>
+              <div class="text-[11px] text-gray-500 mt-2 text-center">
+                الشكل (٦): تظهر النتائج لحظياً على شاشة الحاسوب المحاكي بالأعلى
+              </div>
+            </div>
+
+            <!-- Right Side: Prior Knowledge & Formula Box -->
+            <div class="w-full md:w-2/5 flex flex-col justify-start">
+              <div class="text-sm font-bold text-gray-800 mb-1">قبل إجراء النشاط :</div>
+              <div class="text-sm text-gray-700 leading-relaxed mb-3">
+                تذكر المعادلة التالية لحساب تسارع جسمٍ ما :
+              </div>
+              
+              <!-- Acceleration Equation Display -->
+              <div class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 my-auto text-center">
+                <div class="text-xl md:text-2xl font-bold text-purple-900 serif-math flex items-center justify-center gap-2">
+                  <span class="vec">a</span>
+                  <span>=</span>
+                  <div class="inline-flex flex-col items-center justify-center mx-1 text-base md:text-xl">
+                    <span class="border-b-2 border-purple-900 px-2 pb-0.5">v - v₀</span>
+                    <span class="pt-0.5">Δt</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-xs text-gray-500 mt-3 italic text-right">
+                * حيث v السرعة النهائية عند البوابة 2، و v₀ السرعة الابتدائية عند البوابة 1، و Δt زمن المرور بينهما.
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Row inside Box: Steps of Activity -->
+          <div class="mt-4 pt-2">
+            <h3 class="text-sm md:text-base font-bold text-gray-800 mb-2">خطوات إجراء النشاط :</h3>
+            <ol class="space-y-1.5 text-xs md:text-sm text-gray-700 leading-relaxed list-none pr-1">
+              <li class="flex items-start gap-1.5">
+                <span class="font-bold text-[#755269] min-w-[1.2rem]">١-</span>
+                <span>ثبّت المضمار الهوائي أفقيًا وشغّل مضخة الهواء.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="font-bold text-[#755269] min-w-[1.2rem]">٢-</span>
+                <span>ضع البوابتين الضوئيتين واترك بينهما مسافة مناسبة.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="font-bold text-[#755269] min-w-[1.2rem]">٣-</span>
+                <span>ضع العربة على المضمار، واربطها بخيط يمر فوق البكرة.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="font-bold text-[#755269] min-w-[1.2rem]">٤-</span>
+                <span>علّق كتلة صغيرة في طرف الخيط، وزن هذه الكتلة يمثل القوة التي تسبب التسارع <span class="serif-math font-bold">(<span class="vec">F</span> = m<span class="vec">g</span>)</span>.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="font-bold text-[#755269] min-w-[1.2rem]">٥-</span>
+                <span>اترك العربة تتحرك ، وسجّل السرعة عند البوابة الأولى والبوابة الثانية والزمن الكلي للحركة.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="font-bold text-[#755269] min-w-[1.2rem]">٦-</span>
+                <span>احسب مقدار التسارع للعربة من العلاقة الرياضية <span class="serif-math font-bold">(<span class="vec">a</span> = <span class="border-b border-gray-700">v - v₀</span> / Δt)</span>.</span>
+              </li>
+              <li class="flex items-start gap-1.5">
+                <span class="font-bold text-[#755269] min-w-[1.2rem]">٧-</span>
+                <span>كرر التجربة ثلاث مرات، لحساب التسارع.</span>
+              </li>
+            </ol>
+          </div>
+
+        </div>
+
+        <!-- Results Section (النتائج) -->
+        <div class="mt-4">
+          <div class="text-sm md:text-base font-bold text-[#623c54] mb-2">النتائج :</div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-center border-collapse border border-gray-400 text-xs md:text-sm">
+              <thead>
+                <tr class="bg-[#f2eff2] text-gray-800">
+                  <th class="border border-gray-400 p-2 font-bold w-16">التكرار</th>
+                  <th class="border border-gray-400 p-2 font-bold serif-math">v₀ (m/s)</th>
+                  <th class="border border-gray-400 p-2 font-bold serif-math">v (m/s)</th>
+                  <th class="border border-gray-400 p-2 font-bold serif-math">Δt (s)</th>
+                  <th class="border border-gray-400 p-2 font-bold serif-math">a⃗ (m/s²)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- Trial 1 -->
+                <tr class="hover:bg-purple-50/50">
+                  <td class="border border-gray-400 p-2 font-bold">١</td>
+                  <td class="border border-gray-400 p-1"><input id="t1_v0" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t1_v" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t1_dt" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t1_a" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono font-bold text-[#755269]" placeholder="-" /></td>
+                </tr>
+                <!-- Trial 2 -->
+                <tr class="hover:bg-purple-50/50">
+                  <td class="border border-gray-400 p-2 font-bold">٢</td>
+                  <td class="border border-gray-400 p-1"><input id="t2_v0" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t2_v" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t2_dt" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t2_a" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono font-bold text-[#755269]" placeholder="-" /></td>
+                </tr>
+                <!-- Trial 3 -->
+                <tr class="hover:bg-purple-50/50">
+                  <td class="border border-gray-400 p-2 font-bold">٣</td>
+                  <td class="border border-gray-400 p-1"><input id="t3_v0" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t3_v" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t3_dt" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono" placeholder="-" /></td>
+                  <td class="border border-gray-400 p-1"><input id="t3_a" type="number" step="0.01" class="w-full text-center bg-transparent focus:bg-white rounded p-1 outline-none font-mono font-bold text-[#755269]" placeholder="-" /></td>
+                </tr>
+                <!-- Average Row -->
+                <tr class="bg-[#e9e3e7] font-bold">
+                  <td colspan="4" class="border border-gray-400 p-2 text-center text-gray-800">المتوسط الحسابي لمقدار التسارع</td>
+                  <td class="border border-gray-400 p-2">
+                    <span id="avgAcceleration" class="font-mono text-purple-900 text-sm md:text-base">-</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Conclusion Section (الاستنتاج) -->
+        <div class="mt-4 mb-8">
+          <div class="text-sm md:text-base font-bold text-[#623c54] mb-1">الاستنتاج :</div>
+          <div class="relative">
+            <input type="text" placeholder="اكتب استنتاجك هنا (مثال: يتحرك الجسم بتسارع ثابت منتظم نتيجة ثبات القوة المحصلة المؤثرة عليه)..." class="dotted-line w-full bg-transparent outline-none text-xs md:text-sm text-gray-800 px-1 focus:border-purple-600 transition" />
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Decorative Corner with Page Number 44 -->
+      <div class="relative w-full h-14 mt-4">
+        <!-- Exact corner geometry shapes -->
+        <div class="absolute -bottom-6 -left-8 md:-bottom-8 md:-left-8 w-32 h-32 pointer-events-none">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <polygon points="0,100 100,100 0,0" fill="#755269" />
+            <polygon points="0,100 70,100 0,30" fill="#623c54" />
+            <polygon points="0,100 40,100 0,60" fill="#4d2f42" />
+          </svg>
+          <span class="absolute bottom-4 left-6 text-white font-bold text-sm md:text-base select-none">٤٤</span>
+        </div>
+      </div>
+
+    </div>
+
+
+    <!-- ======================================================== -->
+    <!-- PAGE 2: صفحة 45 - تحقق مما تعلمت ..                      -->
+    <!-- ======================================================== -->
+    <div id="page45" class="book-page rounded-sm p-6 md:p-8 flex flex-col justify-between border border-gray-300">
+      
+      <!-- Top Decorative Ribbon Graphics (Exact styling from textbook) -->
+      <div class="absolute top-0 right-0 w-80 h-32 pointer-events-none z-0">
+        <svg viewBox="0 0 320 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+          <path d="M320 0H70C150 15 220 50 320 120V0Z" fill="#755269" fill-opacity="0.9" />
+          <path d="M320 0H140C200 20 260 55 320 90V0Z" fill="#999f84" fill-opacity="0.85" />
+          <path d="M320 0H210C245 15 280 40 320 60V0Z" fill="#c49cae" fill-opacity="0.75" />
+        </svg>
+      </div>
+
+      <!-- Inner Content Container -->
+      <div class="relative z-10">
+        <!-- Header: [ 1-2 ] Lesson title -->
+        <div class="text-right text-xs md:text-sm font-bold text-gray-700 mb-6">
+          <span class="inline-block border-b-2 border-gray-400 pb-0.5 ml-2">[ 1-2 ]</span>
+          <span>الدرس الأول: الكميات الفيزيائية العددية والمتجهة</span>
+        </div>
+
+        <!-- Section Title: تحقق مما تعلمت .. -->
+        <h2 class="text-lg md:text-xl font-bold text-gray-700 mb-4 flex items-center gap-2">
+          <span>تحقق مما تعلمت ..</span>
+        </h2>
+
+        <!-- Rounded Container holding the exercise and graph -->
+        <div class="border-2 border-[#836176] rounded-2xl p-4 md:p-6 bg-white shadow-sm space-y-4">
+          
+          <!-- Problem Statement -->
+          <div class="flex items-start gap-2 text-xs md:text-sm text-gray-800 leading-relaxed font-semibold">
+            <span class="text-black text-lg leading-none mt-0.5">•</span>
+            <span>انطلق راكب على دراجة هوائية بدءًا من السكون، تغيرت سرعتها حتى وصلت وجهتها فتوقفت، كما في الجدول التالي:</span>
+          </div>
+
+          <!-- Motion Data Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse border border-gray-400 text-center text-xs md:text-sm font-mono">
+              <tbody>
+                <tr class="bg-gray-50">
+                  <td class="border border-gray-400 p-2 font-bold font-sans bg-gray-100 w-24 text-gray-800">
+                    السرعة
+                    <div class="text-[11px] font-normal text-gray-600 font-mono">m/s</div>
+                  </td>
+                  <td class="border border-gray-400 p-2">0</td>
+                  <td class="border border-gray-400 p-2">6</td>
+                  <td class="border border-gray-400 p-2">12</td>
+                  <td class="border border-gray-400 p-2">12</td>
+                  <td class="border border-gray-400 p-2">12</td>
+                  <td class="border border-gray-400 p-2">12</td>
+                  <td class="border border-gray-400 p-2">0</td>
+                </tr>
+                <tr class="bg-white">
+                  <td class="border border-gray-400 p-2 font-bold font-sans bg-gray-100 text-gray-800">
+                    الزمن
+                    <div class="text-[11px] font-normal text-gray-600 font-mono">s</div>
+                  </td>
+                  <td class="border border-gray-400 p-2">0</td>
+                  <td class="border border-gray-400 p-2">3</td>
+                  <td class="border border-gray-400 p-2">6</td>
+                  <td class="border border-gray-400 p-2">9</td>
+                  <td class="border border-gray-400 p-2">12</td>
+                  <td class="border border-gray-400 p-2">15</td>
+                  <td class="border border-gray-400 p-2">18</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Prompt 1: Draw graph -->
+          <div class="flex items-start gap-2 text-xs md:text-sm text-gray-800 font-semibold pt-1">
+            <span class="text-black text-lg leading-none mt-0.5">•</span>
+            <span>ارسم المنحنى البياني لحركة الدراجة الهوائية (السرعة – الزمن) مستخدمًا البيانات في الجدول :</span>
+          </div>
+
+          <!-- Interactive Velocity-Time Coordinate Plane (المنحنى البياني) -->
+          <div class="flex flex-col items-center justify-center p-2">
+            <div class="border border-gray-400 p-3 rounded-lg bg-white shadow-inner max-w-sm w-full relative">
+              
+              <!-- Plot helper controls -->
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] text-gray-500">انقر لرسم النقاط أو اضغط رسم تلقائي:</span>
+                <div class="flex gap-1.5">
+                  <button onclick="plotAllPoints()" class="px-2 py-0.5 bg-[#755269] text-white text-[11px] rounded hover:bg-[#5a3e50] transition">رسم المنحنى</button>
+                  <button onclick="clearGraphPlot()" class="px-2 py-0.5 bg-gray-200 text-gray-700 text-[11px] rounded hover:bg-gray-300 transition">مسح</button>
+                </div>
+              </div>
+
+              <!-- SVG Graph Grid -->
+              <svg id="vtGraphSvg" viewBox="0 0 340 260" class="w-full select-none cursor-crosshair">
+                <defs>
+                  <pattern id="gridPattern" width="35" height="35" patternUnits="userSpaceOnUse">
+                    <path d="M 35 0 L 0 0 0 35" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+                  </pattern>
+                </defs>
+
+                <!-- Axis Labels & Units -->
+                <text x="50" y="24" font-size="12" font-style="italic" font-weight="bold" fill="#000">v (m/s)</text>
+                <text x="300" y="215" font-size="11" font-style="italic" font-weight="bold" fill="#000">t (s)</text>
+
+                <!-- Rotated Velocity Title -->
+                <text transform="translate(26, 130) rotate(-90)" text-anchor="middle" font-size="16" font-weight="900" fill="#111827">Velocity</text>
+
+                <!-- Bottom Time Title -->
+                <text x="180" y="250" text-anchor="middle" font-size="16" font-weight="900" fill="#111827">Time</text>
+
+                <!-- Grid Box: Origin (x=70, y=200) | X-span: 210px (18s) | Y-span: 160px (12m/s) -->
+                <rect x="70" y="40" width="210" height="160" fill="none" stroke="#000" stroke-width="2"/>
+                
+                <!-- Internal Grid Lines -->
+                <!-- Horizontal Grid Lines for v = 3, 6, 9, 12 -->
+                <line x1="70" y1="160" x2="280" y2="160" stroke="#94a3b8" stroke-width="1"/>
+                <line x1="70" y1="120" x2="280" y2="120" stroke="#94a3b8" stroke-width="1"/>
+                <line x1="70" y1="80" x2="280" y2="80" stroke="#94a3b8" stroke-width="1"/>
+                
+                <!-- Vertical Grid Lines for t = 3, 6, 9, 12, 15, 18 -->
+                <line x1="105" y1="40" x2="105" y2="200" stroke="#94a3b8" stroke-width="1"/>
+                <line x1="140" y1="40" x2="140" y2="200" stroke="#94a3b8" stroke-width="1"/>
+                <line x1="175" y1="40" x2="175" y2="200" stroke="#94a3b8" stroke-width="1"/>
+                <line x1="210" y1="40" x2="210" y2="200" stroke="#94a3b8" stroke-width="1"/>
+                <line x1="245" y1="40" x2="245" y2="200" stroke="#94a3b8" stroke-width="1"/>
+
+                <!-- Y-Axis Tick Marks and Numbers -->
+                <text x="62" y="204" font-size="11" font-weight="bold" text-anchor="end">0</text>
+                <line x1="66" y1="160" x2="70" y2="160" stroke="#000" stroke-width="2"/>
+                <text x="62" y="164" font-size="11" font-weight="bold" text-anchor="end">3</text>
+                <line x1="66" y1="120" x2="70" y2="120" stroke="#000" stroke-width="2"/>
+                <text x="62" y="124" font-size="11" font-weight="bold" text-anchor="end">6</text>
+                <line x1="66" y1="80" x2="70" y2="80" stroke="#000" stroke-width="2"/>
+                <text x="62" y="84" font-size="11" font-weight="bold" text-anchor="end">9</text>
+                <line x1="66" y1="40" x2="70" y2="40" stroke="#000" stroke-width="2"/>
+                <text x="62" y="44" font-size="11" font-weight="bold" text-anchor="end">12</text>
+
+                <!-- X-Axis Tick Marks and Numbers -->
+                <text x="70" y="215" font-size="11" font-weight="bold" text-anchor="middle">0</text>
+                <line x1="105" y1="200" x2="105" y2="205" stroke="#000" stroke-width="2"/>
+                <text x="105" y="215" font-size="11" font-weight="bold" text-anchor="middle">3</text>
+                <line x1="140" y1="200" x2="140" y2="205" stroke="#000" stroke-width="2"/>
+                <text x="140" y="215" font-size="11" font-weight="bold" text-anchor="middle">6</text>
+                <line x1="175" y1="200" x2="175" y2="205" stroke="#000" stroke-width="2"/>
+                <text x="175" y="215" font-size="11" font-weight="bold" text-anchor="middle">9</text>
+                <line x1="210" y1="200" x2="210" y2="205" stroke="#000" stroke-width="2"/>
+                <text x="210" y="215" font-size="11" font-weight="bold" text-anchor="middle">12</text>
+                <line x1="245" y1="200" x2="245" y2="205" stroke="#000" stroke-width="2"/>
+                <text x="245" y="215" font-size="11" font-weight="bold" text-anchor="middle">15</text>
+                <line x1="280" y1="200" x2="280" y2="205" stroke="#000" stroke-width="2"/>
+                <text x="280" y="215" font-size="11" font-weight="bold" text-anchor="middle">18</text>
+
+                <!-- Drawn Motion Path Layer -->
+                <polyline id="motionPathLine" points="70,200 70,200" fill="none" stroke="#755269" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                
+                <!-- Interactive Plotted Points Group -->
+                <g id="plottedPointsGroup"></g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Question 1: صف حركة الدراجة -->
+          <div class="space-y-1 pt-1">
+            <div class="flex items-start gap-2 text-xs md:text-sm text-gray-800 font-semibold">
+              <span class="text-black text-lg leading-none mt-0.5">•</span>
+              <span>صف حركة الدراجة الهوائية على طول المسار.</span>
+            </div>
+            <div class="relative pr-4">
+              <input type="text" id="q1_input" placeholder="اكتب وصف الحركة هنا..." class="dotted-line w-full bg-transparent outline-none text-xs md:text-sm text-gray-800 px-1 focus:border-purple-600 transition" />
+              <div id="q1_model" class="hidden text-xs text-emerald-700 mt-1 font-medium bg-emerald-50 p-2 rounded border border-emerald-200">
+                الإجابة النموذجية: تتسارع الدراجة بانتظام في أول 6 ثوانٍ، ثم تتحرك بسرعة منتظمة (تسارع صفر) من (6s إلى 15s)، ثم تتباطأ بانتظام حتى تتوقف عند (18s).
+              </div>
+            </div>
+          </div>
+
+          <!-- Question 2: تسارع الفترة 0s - 6s -->
+          <div class="space-y-1 pt-1">
+            <div class="flex items-start gap-2 text-xs md:text-sm text-gray-800 font-semibold">
+              <span class="text-black text-lg leading-none mt-0.5">•</span>
+              <span>احسب التسارع خلال الفترة الزمنية من <span class="font-mono dir-ltr inline-block">(0s – 6s)</span>.</span>
+            </div>
+            <div class="relative pr-4 flex flex-col md:flex-row items-center gap-2">
+              <input type="text" id="q2_input" placeholder="اكتب القانون والحل هنا..." class="dotted-line w-full bg-transparent outline-none text-xs md:text-sm text-gray-800 px-1 focus:border-purple-600 transition" />
+              <div class="flex items-center gap-1.5 w-full md:w-auto">
+                <input type="number" id="q2_val" placeholder="القيمة" class="w-20 text-center border border-gray-300 rounded px-2 py-1 text-xs font-mono" />
+                <span class="text-xs text-gray-600 font-mono">m/s²</span>
+                <span id="q2_badge" class="text-xs"></span>
+              </div>
+            </div>
+            <div id="q2_model" class="hidden text-xs text-emerald-700 mt-1 font-medium bg-emerald-50 p-2 rounded border border-emerald-200">
+              a = (v₂ - v₁) / Δt = (12 - 0) / (6 - 0) = 12 / 6 = 2 m/s² (تسارع موجب منتظم)
+            </div>
+          </div>
+
+          <!-- Question 3: تسارع الفترة 6s - 15s -->
+          <div class="space-y-1 pt-1">
+            <div class="flex items-start gap-2 text-xs md:text-sm text-gray-800 font-semibold">
+              <span class="text-black text-lg leading-none mt-0.5">•</span>
+              <span>احسب التسارع خلال الفترة الزمنية من <span class="font-mono dir-ltr inline-block">(6s – 15s)</span>.</span>
+            </div>
+            <div class="relative pr-4 flex flex-col md:flex-row items-center gap-2">
+              <input type="text" id="q3_input" placeholder="اكتب القانون والحل هنا..." class="dotted-line w-full bg-transparent outline-none text-xs md:text-sm text-gray-800 px-1 focus:border-purple-600 transition" />
+              <div class="flex items-center gap-1.5 w-full md:w-auto">
+                <input type="number" id="q3_val" placeholder="القيمة" class="w-20 text-center border border-gray-300 rounded px-2 py-1 text-xs font-mono" />
+                <span class="text-xs text-gray-600 font-mono">m/s²</span>
+                <span id="q3_badge" class="text-xs"></span>
+              </div>
+            </div>
+            <div id="q3_model" class="hidden text-xs text-emerald-700 mt-1 font-medium bg-emerald-50 p-2 rounded border border-emerald-200">
+              a = (v₂ - v₁) / Δt = (12 - 12) / (15 - 6) = 0 / 9 = 0 m/s² (سرعة ثابتة منتظمة)
+            </div>
+          </div>
+
+          <!-- Question 4: تسارع الفترة 15s - 18s -->
+          <div class="space-y-1 pt-1">
+            <div class="flex items-start gap-2 text-xs md:text-sm text-gray-800 font-semibold">
+              <span class="text-black text-lg leading-none mt-0.5">•</span>
+              <span>احسب التسارع خلال الفترة الزمنية من <span class="font-mono dir-ltr inline-block">(15s – 18s)</span>.</span>
+            </div>
+            <div class="relative pr-4 flex flex-col md:flex-row items-center gap-2">
+              <input type="text" id="q4_input" placeholder="اكتب القانون والحل هنا..." class="dotted-line w-full bg-transparent outline-none text-xs md:text-sm text-gray-800 px-1 focus:border-purple-600 transition" />
+              <div class="flex items-center gap-1.5 w-full md:w-auto">
+                <input type="number" id="q4_val" placeholder="القيمة" class="w-20 text-center border border-gray-300 rounded px-2 py-1 text-xs font-mono" />
+                <span class="text-xs text-gray-600 font-mono">m/s²</span>
+                <span id="q4_badge" class="text-xs"></span>
+              </div>
+            </div>
+            <div id="q4_model" class="hidden text-xs text-emerald-700 mt-1 font-medium bg-emerald-50 p-2 rounded border border-emerald-200">
+              a = (v₂ - v₁) / Δt = (0 - 12) / (18 - 15) = -12 / 3 = -4 m/s² (تباطؤ منتظم)
+            </div>
+          </div>
+
+          <!-- Check Answers Action Button -->
+          <div class="pt-3 flex items-center justify-between border-t border-gray-200">
+            <button onclick="checkAnswers()" class="px-4 py-2 bg-[#755269] hover:bg-[#5f4054] text-white text-xs md:text-sm font-bold rounded-lg shadow transition flex items-center gap-1">
+              <span>✓</span> تحقق من الحلول النموذجية
+            </button>
+            <span id="scoreMessage" class="text-xs font-bold text-gray-700"></span>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Bottom Decorative Corner with Page Number 45 -->
+      <div class="relative w-full h-14 mt-4">
+        <!-- Exact corner geometry shapes -->
+        <div class="absolute -bottom-6 -left-8 md:-bottom-8 md:-left-8 w-32 h-32 pointer-events-none">
+          <svg viewBox="0 0 100 100" class="w-full h-full">
+            <polygon points="0,100 100,100 0,0" fill="#755269" />
+            <polygon points="0,100 70,100 0,30" fill="#623c54" />
+            <polygon points="0,100 40,100 0,60" fill="#4d2f42" />
+          </svg>
+          <span class="absolute bottom-4 left-6 text-white font-bold text-sm md:text-base select-none">٤٥</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Notification Toast message -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-gray-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs md:text-sm flex items-center gap-2">
+    <span id="toastIcon">✨</span>
+    <span id="toastMsg">تم تسجيل البيانات بنجاح</span>
+  </div>
+
+  <script>
+    /* ========================================================
+       1. View Mode Toggling (Responsive & Desktop tabs)
+       ======================================================== */
+    function setViewMode(mode) {
+      const p44 = document.getElementById('page44');
+      const p45 = document.getElementById('page45');
+      const container = document.getElementById('pagesContainer');
+      const btnBoth = document.getElementById('viewBothBtn');
+      const btn44 = document.getElementById('viewP44Btn');
+      const btn45 = document.getElementById('viewP45Btn');
+
+      // Reset button styles
+      [btnBoth, btn44, btn45].forEach(b => {
+        b.className = "px-3 py-1.5 text-xs md:text-sm font-semibold rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 transition";
+      });
+
+      if (mode === 'both') {
+        p44.classList.remove('hidden');
+        p45.classList.remove('hidden');
+        container.className = "max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start";
+        btnBoth.className = "px-3 py-1.5 text-xs md:text-sm font-semibold rounded-lg bg-purple-700 text-white shadow hover:bg-purple-800 transition";
+      } else if (mode === 'p44') {
+        p44.classList.remove('hidden');
+        p45.classList.add('hidden');
+        container.className = "max-w-3xl mx-auto";
+        btn44.className = "px-3 py-1.5 text-xs md:text-sm font-semibold rounded-lg bg-purple-700 text-white shadow hover:bg-purple-800 transition";
+      } else if (mode === 'p45') {
+        p44.classList.add('hidden');
+        p45.classList.remove('hidden');
+        container.className = "max-w-3xl mx-auto";
+        btn45.className = "px-3 py-1.5 text-xs md:text-sm font-semibold rounded-lg bg-purple-700 text-white shadow hover:bg-purple-800 transition";
+      }
+    }
+
+    function showToast(msg, icon = 'ℹ️') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMsg');
+      const toastIcon = document.getElementById('toastIcon');
+      toastMsg.innerText = msg;
+      toastIcon.innerText = icon;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3200);
+    }
+
+    /* ========================================================
+       2. Page 44: Air Track & Photogates Experiment Simulation
+       ======================================================== */
+    let animFrame = null;
+    let isRunning = false;
+    let cartPos = 45; // Start X position in SVG units
+    let cartVel = 0;
+    const startX = 45;
+    const gate1X = 130;
+    const gate2X = 250;
+    const endX = 330;
+
+    // Measurement variables
+    let tGate1 = null;
+    let tGate2 = null;
+    let speed1 = null;
+    let speed2 = null;
+    let measuredDt = null;
+    let measuredAcc = null;
+    let currentTrial = 1;
+
+    // Audio effects using Web Audio API synthesis (no external files)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq = 600, duration = 0.08) {
+      try {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch(e) {}
+    }
+
+    function runExperiment() {
+      if (isRunning) return;
+      resetExperiment(false);
+      isRunning = true;
+      document.getElementById('startExpBtn').disabled = true;
+      document.getElementById('logTrialBtn').disabled = true;
+      document.getElementById('expStatus').innerText = "العربة تتحرك...";
+      document.getElementById('expStatus').className = "px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold text-[11px]";
+
+      // Randomize realistic physics parameters slightly for each trial
+      const massGlider = 0.200; // 200g
+      const massHanging = 0.030 + (currentTrial * 0.005); // ~35g hanging mass
+      const g = 9.81;
+      const trueAcc = (massHanging * g) / (massGlider + massHanging); // a = F / M_total ≈ 1.25 m/s²
+      
+      let simTime = 0;
+      let lastTimestamp = performance.now();
+
+      // Gate crossing flags
+      let crossedGate1 = false;
+      let crossedGate2 = false;
+
+      function step(now) {
+        const dt = (now - lastTimestamp) / 1000;
+        lastTimestamp = now;
+        simTime += dt;
+
+        // Kinematics in SVG coordinate units (scale factor: 1 meter = 100px)
+        const scale = 90;
+        cartVel += trueAcc * dt;
+        cartPos += cartVel * scale * dt;
+
+        // Check Gate 1 encounter (X = 130)
+        if (!crossedGate1 && (cartPos + 22) >= gate1X) {
+          crossedGate1 = true;
+          tGate1 = simTime;
+          // Sensor measures instantaneous speed with slight micro experimental variation
+          speed1 = Math.sqrt(2 * trueAcc * ((gate1X - startX) / scale)) + (Math.random() * 0.02 - 0.01);
+          playBeep(880, 0.1);
+          // Highlight gate sensor LED
+          document.getElementById('gate1Sensor').setAttribute('fill', '#22c55e');
+          document.getElementById('lcdV0').textContent = speed1.toFixed(2) + " m/s";
+        }
+
+        // Check Gate 2 encounter (X = 250)
+        if (!crossedGate2 && (cartPos + 22) >= gate2X) {
+          crossedGate2 = true;
+          tGate2 = simTime;
+          speed2 = Math.sqrt(2 * trueAcc * ((gate2X - startX) / scale)) + (Math.random() * 0.02 - 0.01);
+          measuredDt = tGate2 - tGate1;
+          measuredAcc = (speed2 - speed1) / measuredDt;
+          playBeep(1046, 0.12);
+          // Highlight gate 2 sensor LED
+          document.getElementById('gate2Sensor').setAttribute('fill', '#22c55e');
+          document.getElementById('lcdV').textContent = speed2.toFixed(2) + " m/s";
+          document.getElementById('lcdDt').textContent = measuredDt.toFixed(2) + " s";
+          document.getElementById('lcdAcc').textContent = measuredAcc.toFixed(2) + " m/s²";
+          
+          // Render animated mini graph on laptop monitor screen!
+          renderLaptopGraph(speed1, speed2);
+        }
+
+        // Update Cart SVG Position
+        const gliderEl = document.getElementById('gliderGroup');
+        gliderEl.setAttribute('transform', `translate(${cartPos}, 95)`);
+
+        // Update String and Hanging weight
+        const stringHoriz = document.getElementById('stringHoriz');
+        stringHoriz.setAttribute('x1', cartPos + 45);
+        const massY = Math.min(170, 150 + (cartPos - startX) * 0.15);
+        const hangingMass = document.getElementById('hangingMass');
+        hangingMass.setAttribute('transform', `translate(376, ${massY})`);
+        const stringVert = document.getElementById('stringVert');
+        stringVert.setAttribute('y2', massY);
+
+        if (cartPos < endX && simTime < 4.0) {
+          animFrame = requestAnimationFrame(step);
+        } else {
+          // Finished run
+          isRunning = false;
+          document.getElementById('startExpBtn').disabled = false;
+          document.getElementById('logTrialBtn').disabled = false;
+          document.getElementById('expStatus').innerText = "اكتملت التجربة";
+          document.getElementById('expStatus').className = "px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold text-[11px]";
+          showToast(`تم قياس: v₀=${speed1.toFixed(2)}, v=${speed2.toFixed(2)}, التسارع a=${measuredAcc.toFixed(2)} م/ث²`, '💻');
+        }
+      }
+
+      animFrame = requestAnimationFrame(step);
+    }
+
+    function renderLaptopGraph(v1, v2) {
+      const line = document.getElementById('laptopGraphLine');
+      // Origin on laptop screen graph: x:12, y:52 (0,0) -> top y:37
+      const y1 = 52 - (v1 * 8);
+      const y2 = 52 - (v2 * 8);
+      line.setAttribute('d', `M 12 52 L 35 ${y1.toFixed(1)} L 68 ${y2.toFixed(1)}`);
+      line.setAttribute('stroke', '#38bdf8');
+    }
+
+    function resetExperiment(clearLcd = true) {
+      if (animFrame) cancelAnimationFrame(animFrame);
+      isRunning = false;
+      cartPos = startX;
+      cartVel = 0;
+      
+      const gliderEl = document.getElementById('gliderGroup');
+      gliderEl.setAttribute('transform', `translate(${startX}, 95)`);
+      document.getElementById('stringHoriz').setAttribute('x1', startX + 45);
+      document.getElementById('hangingMass').setAttribute('transform', `translate(376, 150)`);
+      document.getElementById('stringVert').setAttribute('y2', 150);
+      
+      document.getElementById('gate1Sensor').setAttribute('fill', '#ef4444');
+      document.getElementById('gate2Sensor').setAttribute('fill', '#ef4444');
+      
+      document.getElementById('startExpBtn').disabled = false;
+      document.getElementById('expStatus').innerText = "جاهز للإطلاق";
+      document.getElementById('expStatus').className = "px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold text-[11px]";
+
+      if (clearLcd) {
+        document.getElementById('lcdV0').textContent = "-- m/s";
+        document.getElementById('lcdV').textContent = "-- m/s";
+        document.getElementById('lcdDt').textContent = "-- s";
+        document.getElementById('lcdAcc').textContent = "-- m/s²";
+        document.getElementById('laptopGraphLine').setAttribute('d', 'M 12 52 L 72 52');
+      }
+    }
+
+    function recordToTable() {
+      if (speed1 === null || speed2 === null || measuredDt === null) {
+        showToast("قم بإطلاق العربة أولاً لتسجيل القراءات!", "⚠️");
+        return;
+      }
+
+      if (currentTrial > 3) {
+        currentTrial = 1; // loop back or overwrite
+      }
+
+      document.getElementById(`t${currentTrial}_v0`).value = speed1.toFixed(2);
+      document.getElementById(`t${currentTrial}_v`).value = speed2.toFixed(2);
+      document.getElementById(`t${currentTrial}_dt`).value = measuredDt.toFixed(2);
+      document.getElementById(`t${currentTrial}_a`).value = measuredAcc.toFixed(2);
+
+      showToast(`تم تدوين قراءة التكرار (${currentTrial}) في جدول النتائج!`, '✅');
+      
+      currentTrial++;
+      calcAverageAcceleration();
+      document.getElementById('logTrialBtn').disabled = true;
+    }
+
+    function calcAverageAcceleration() {
+      const a1 = parseFloat(document.getElementById('t1_a').value);
+      const a2 = parseFloat(document.getElementById('t2_a').value);
+      const a3 = parseFloat(document.getElementById('t3_a').value);
+
+      const validValues = [a1, a2, a3].filter(v => !isNaN(v));
+      if (validValues.length > 0) {
+        const sum = validValues.reduce((acc, curr) => acc + curr, 0);
+        const avg = sum / validValues.length;
+        document.getElementById('avgAcceleration').textContent = avg.toFixed(2) + " m/s²";
+      } else {
+        document.getElementById('avgAcceleration').textContent = "-";
+      }
+    }
+
+    // Attach listeners to manual edits in table to recalculate acceleration
+    for (let i = 1; i <= 3; i++) {
+      ['v0', 'v', 'dt'].forEach(field => {
+        document.getElementById(`t${i}_${field}`).addEventListener('input', () => {
+          const v0 = parseFloat(document.getElementById(`t${i}_v0`).value);
+          const v = parseFloat(document.getElementById(`t${i}_v`).value);
+          const dt = parseFloat(document.getElementById(`t${i}_dt`).value);
+          if (!isNaN(v0) && !isNaN(v) && !isNaN(dt) && dt > 0) {
+            const acc = (v - v0) / dt;
+            document.getElementById(`t${i}_a`).value = acc.toFixed(2);
+          }
+          calcAverageAcceleration();
+        });
+      });
+      document.getElementById(`t${i}_a`).addEventListener('input', calcAverageAcceleration);
+    }
+
+
+    /* ========================================================
+       3. Page 45: Velocity-Time Graph Plotter & Verification
+       ======================================================== */
+    const bikeData = [
+      { t: 0, v: 0 },
+      { t: 3, v: 6 },
+      { t: 6, v: 12 },
+      { t: 9, v: 12 },
+      { t: 12, v: 12 },
+      { t: 15, v: 12 },
+      { t: 18, v: 0 }
+    ];
+
+    // SVG coordinates mapper:
+    // Origin (0,0) -> SVG (70, 200)
+    // t = 18s -> SVG x = 280 (dx = 210px for 18s => 35px per 3s)
+    // v = 12m/s -> SVG y = 40 (dy = 160px for 12m/s => 40px per 3m/s)
+    function mapTtoX(t) {
+      return 70 + (t / 18) * 210;
+    }
+    function mapVtoY(v) {
+      return 200 - (v / 12) * 160;
+    }
+
+    function plotAllPoints() {
+      const group = document.getElementById('plottedPointsGroup');
+      const polyline = document.getElementById('motionPathLine');
+      group.innerHTML = '';
+
+      let pointsStr = '';
+      bikeData.forEach((pt, idx) => {
+        const cx = mapTtoX(pt.t);
+        const cy = mapVtoY(pt.v);
+        pointsStr += `${cx},${cy} `;
+
+        // Add circle marker
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', cx);
+        circle.setAttribute('cy', cy);
+        circle.setAttribute('r', '5');
+        circle.setAttribute('fill', '#dc2626');
+        circle.setAttribute('stroke', '#ffffff');
+        circle.setAttribute('stroke-width', '1.5');
+        
+        // Add tooltip / coordinate text
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', cx);
+        text.setAttribute('y', cy - 8);
+        text.setAttribute('font-size', '8');
+        text.setAttribute('font-weight', 'bold');
+        text.setAttribute('fill', '#1e293b');
+        text.setAttribute('text-anchor', 'middle');
+        text.textContent = `(${pt.t},${pt.v})`;
+
+        group.appendChild(circle);
+        group.appendChild(text);
+      });
+
+      polyline.setAttribute('points', pointsStr.trim());
+      showToast('تم رسم المنحنى البياني (السرعة - الزمن) بنجاح!', '📈');
+    }
+
+    function clearGraphPlot() {
+      document.getElementById('plottedPointsGroup').innerHTML = '';
+      document.getElementById('motionPathLine').setAttribute('points', '70,200 70,200');
+    }
+
+    // Allow clicking directly on graph to place points
+    document.getElementById('vtGraphSvg').addEventListener('click', (e) => {
+      const svg = document.getElementById('vtGraphSvg');
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const cursorPt = pt.matrixTransform(svg.getScreenCTM().inverse());
+      
+      // If clicked inside grid boundary (70..280, 40..200)
+      if (cursorPt.x >= 65 && cursorPt.x <= 285 && cursorPt.y >= 35 && cursorPt.y <= 205) {
+        // Snap to nearest 3s and 3m/s
+        const tApprox = Math.round(((cursorPt.x - 70) / 210) * 18 / 3) * 3;
+        const vApprox = Math.round(((200 - cursorPt.y) / 160) * 12 / 3) * 3;
+        
+        const clampedT = Math.max(0, Math.min(18, tApprox));
+        const clampedV = Math.max(0, Math.min(12, vApprox));
+        
+        const snapX = mapTtoX(clampedT);
+        const snapY = mapVtoY(clampedV);
+
+        const group = document.getElementById('plottedPointsGroup');
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', snapX);
+        circle.setAttribute('cy', snapY);
+        circle.setAttribute('r', '5');
+        circle.setAttribute('fill', '#9333ea');
+        circle.setAttribute('stroke', '#fff');
+        circle.setAttribute('stroke-width', '1.5');
+        group.appendChild(circle);
+      }
+    });
+
+    /* ========================================================
+       4. Self-Assessment & Answers Checking
+       ======================================================== */
+    function checkAnswers() {
+      // Reveal model explanations
+      ['q1_model', 'q2_model', 'q3_model', 'q4_model'].forEach(id => {
+        document.getElementById(id).classList.remove('hidden');
+      });
+
+      // Grade numerical answers
+      const q2 = parseFloat(document.getElementById('q2_val').value);
+      const q3 = parseFloat(document.getElementById('q3_val').value);
+      const q4 = parseFloat(document.getElementById('q4_val').value);
+
+      let correctCount = 0;
+
+      // Q2 check: 2 m/s²
+      const q2Badge = document.getElementById('q2_badge');
+      if (!isNaN(q2) && Math.abs(q2 - 2) < 0.1) {
+        q2Badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ صحيح</span>';
+        correctCount++;
+      } else {
+        q2Badge.innerHTML = '<span class="text-rose-600 font-bold">✗ الإجابة: 2</span>';
+      }
+
+      // Q3 check: 0 m/s²
+      const q3Badge = document.getElementById('q3_badge');
+      if (!isNaN(q3) && Math.abs(q3 - 0) < 0.1) {
+        q3Badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ صحيح</span>';
+        correctCount++;
+      } else {
+        q3Badge.innerHTML = '<span class="text-rose-600 font-bold">✗ الإجابة: 0</span>';
+      }
+
+      // Q4 check: -4 m/s²
+      const q4Badge = document.getElementById('q4_badge');
+      if (!isNaN(q4) && Math.abs(q4 - (-4)) < 0.1) {
+        q4Badge.innerHTML = '<span class="text-emerald-600 font-bold">✓ صحيح</span>';
+        correctCount++;
+      } else {
+        q4Badge.innerHTML = '<span class="text-rose-600 font-bold">✗ الإجابة: -4</span>';
+      }
+
+      const scoreMsg = document.getElementById('scoreMessage');
+      scoreMsg.textContent = `تم التحقق! أظهرت النماذج بالأسفل وتصحيح الحسابات (${correctCount} من 3).`;
+      showToast('تم عرض الحلول النموذجية وتصحيح القيم!', '🌟');
+    }
+
+    function resetAll() {
+      resetExperiment(true);
+      clearGraphPlot();
+      
+      // Clear table
+      for (let i = 1; i <= 3; i++) {
+        ['v0', 'v', 'dt', 'a'].forEach(f => {
+          document.getElementById(`t${i}_${f}`).value = '';
+        });
+      }
+      document.getElementById('avgAcceleration').textContent = '-';
+      
+      // Clear questions
+      ['q1_input', 'q2_input', 'q3_input', 'q4_input'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      ['q2_val', 'q3_val', 'q4_val'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      ['q2_badge', 'q3_badge', 'q4_badge'].forEach(id => {
+        document.getElementById(id).innerHTML = '';
+      });
+      ['q1_model', 'q2_model', 'q3_model', 'q4_model'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById('scoreMessage').textContent = '';
+      
+      showToast('تمت إعادة ضبط الصفحة والتجربة بنجاح', '🔄');
+    }
+
+    // Run automatically on load
+    window.onload = function() {
+      resetExperiment(true);
+    };
+  </script>
+</body>
+</html>

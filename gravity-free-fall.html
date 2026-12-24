@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نشاط عملي (٣): قياس تسارع الجاذبية الأرضية - السقوط الحر</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- MathJax for crystal clear scientific equations matching the textbook -->
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']]
+      },
+      svg: {
+        fontCache: 'global'
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <!-- Google Fonts: Traditional Arabic Textbook Style Font (Amiri & Cairo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800&family=Alexandria:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Cairo', 'Amiri', sans-serif;
+      background-color: #525659; /* PDF viewer / desktop backdrop */
+      color: #2b2b2b;
+    }
+    .serif-math {
+      font-family: 'Amiri', 'Times New Roman', serif;
+    }
+    /* Textbook Palette */
+    :root {
+      --book-purple: #78526d;
+      --book-purple-dark: #623f58;
+      --book-purple-light: #f7eff4;
+      --book-border: #7f5271;
+      --book-soft-gray: #f5f3f4;
+      --book-table-header: #dbcfd7;
+      --book-curve-olive: #84937e;
+      --book-curve-purple: #7a506e;
+      --book-curve-accent: #c4b5c1;
+    }
+
+    /* Page replica sizing */
+    .page-sheet {
+      width: 100%;
+      max-width: 860px;
+      min-height: 1120px;
+      background-color: #ffffff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Dotted handwriting line styling */
+    .dotted-line {
+      border-bottom: 2px dotted #888;
+      height: 28px;
+      width: 100%;
+      background: transparent;
+      outline: none;
+      font-family: 'Alexandria', sans-serif;
+      font-size: 15px;
+      color: #1e3a8a;
+      padding: 0 8px;
+    }
+    .dotted-line:focus {
+      border-bottom-color: var(--book-purple);
+      background-color: rgba(120, 82, 109, 0.04);
+    }
+
+    /* Graph paper background */
+    .graph-grid-bg {
+      background-color: #ffffff;
+      background-image: 
+        linear-gradient(to right, rgba(100, 116, 139, 0.2) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(100, 116, 139, 0.2) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+  </style>
+</head>
+<body class="py-8 px-2 sm:px-4 flex flex-col items-center gap-10 select-none">
+
+  <!-- Interactive Control Bar -->
+  <div class="w-full max-w-[860px] bg-white rounded-xl shadow-md p-4 flex flex-wrap items-center justify-between gap-3 border-r-4 border-[#78526d] text-sm">
+    <div class="flex items-center gap-2">
+      <span class="inline-block w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span class="font-bold text-gray-800 text-base">المختبر التفاعلي الذكي: السقوط الحر</span>
+      <span class="text-xs bg-purple-100 text-purple-900 px-2 py-0.5 rounded-full font-semibold">تفاعلي بالكامل</span>
+    </div>
+    <div class="flex items-center gap-2 text-xs text-gray-600">
+      <span>💡 يمكنك إسقاط الكرة من جهاز السقوط الحر وتسجيل البيانات والرسم تلقائياً!</span>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- ==================== الصفحة الأولى (٦٤) ==================== -->
+  <!-- ======================================================== -->
+  <div class="page-sheet rounded-md px-10 pt-10 pb-16 flex flex-col justify-between" id="page-1">
+    
+    <!-- Top Content Area -->
+    <div>
+      <!-- Top header with الشكل (١٣) -->
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-gray-600 text-sm font-semibold">(الشكل ١٣)</span>
+        <h1 class="text-2xl font-black text-[#78526d] tracking-normal font-sans">
+          نشاط عملي (٣): قياس تسارع الجاذبية الأرضية
+        </h1>
+      </div>
+
+      <!-- Tools Box (الأدوات المطلوبة) -->
+      <div class="bg-[#f7f5f7] border border-[#d6cad2] rounded-md p-3.5 mb-6 text-gray-800 text-[15px] leading-relaxed">
+        <div class="font-bold text-black mb-1">تحتاج إلى الأدوات التالية:</div>
+        <p class="pr-2 leading-relaxed">
+          جهاز السقوط الحُر المكوّن من : (ساعة إلكترونية، قاعدة لسقوط الكرات، محرر الكرات، كرة معدنية، مسطرة)، جهاز حاسوب.
+        </p>
+      </div>
+
+      <!-- Main Activity Purple Box -->
+      <div class="border-2 border-[#7a506e] rounded-2xl p-6 relative bg-white shadow-sm">
+        
+        <!-- Formula Section (قبل إجراء النشاط) -->
+        <div class="mb-5 text-[15px] leading-loose">
+          <div class="font-bold text-gray-900 text-base mb-1">قبل إجراء النشاط:</div>
+          <div class="space-y-1.5 pr-2">
+            <div class="flex items-center flex-wrap gap-2 text-gray-800">
+              <span>تذكر المعادلة التالية من معادلات الحركة المتسارعة</span>
+              <span class="inline-block px-2 py-0.5 bg-purple-50 rounded border border-purple-100 font-mono text-base font-semibold">
+                $\Delta x = v_0 t + \frac{1}{2} at^2$
+              </span>
+            </div>
+            <div class="flex items-center flex-wrap gap-2 text-gray-800">
+              <span>في السقوط الحُر $v_0 = 0$، بالتالي يمكن كتابة المعادلة السابقة كالتالي:</span>
+              <span class="inline-block px-2 py-0.5 bg-purple-50 rounded border border-purple-100 font-mono text-base font-semibold">
+                $\Delta x = \frac{1}{2} at^2$
+              </span>
+            </div>
+            <div class="flex items-center gap-2 text-gray-800">
+              <span>و يُحسب التسارع من العلاقة</span>
+              <span class="inline-block px-2 py-0.5 bg-purple-50 rounded border border-purple-100 font-mono text-base font-bold text-[#7a506e]">
+                $a = 2\Delta x / t^2$
+              </span>
+              <span>.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle: Two Columns (Steps on Right, Interactive Apparatus on Left) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start mt-4 pt-4 border-t border-purple-100">
+          
+          <!-- Interactive Apparatus Canvas & Controls (الشكل ١٤) -->
+          <div class="md:col-span-6 flex flex-col items-center order-2 md:order-1 bg-gradient-to-b from-gray-50 to-purple-50/40 p-3 rounded-xl border border-purple-100">
+            <div class="text-xs font-bold text-purple-900 mb-2 flex items-center justify-between w-full">
+              <span class="bg-purple-200/70 text-purple-900 px-2 py-0.5 rounded text-[11px]">مختبر السقوط الحر التفاعلي</span>
+              <span class="text-gray-500 font-mono text-[11px]">g = 9.80 m/s²</span>
+            </div>
+
+            <!-- Stand Simulation Canvas Container with Free Drag Support -->
+            <div id="apparatus-container" class="relative w-full max-w-[280px] h-[330px] bg-white rounded-lg shadow-inner border border-gray-200 overflow-hidden flex justify-center select-none" style="touch-action: none;">
+              
+              <!-- Ruler scale markings -->
+              <div class="absolute left-3 top-4 bottom-8 w-6 border-r border-gray-400 flex flex-col justify-between text-[9px] font-mono text-gray-500 select-none pointer-events-none">
+                <span class="text-right pr-1">1.0m-</span>
+                <span class="text-right pr-1">0.8m-</span>
+                <span class="text-right pr-1">0.6m-</span>
+                <span class="text-right pr-1">0.4m-</span>
+                <span class="text-right pr-1">0.2m-</span>
+                <span class="text-right pr-1">0.0m-</span>
+              </div>
+
+              <!-- Stand Pole (Clickable track for direct positioning) -->
+              <div id="stand-pole" class="absolute top-4 bottom-6 w-3 bg-gradient-to-r from-gray-300 via-gray-100 to-gray-400 rounded-sm shadow cursor-pointer"></div>
+
+              <!-- Real-time Height Guideline -->
+              <div id="height-guide-line" class="absolute left-9 right-4 border-b-2 border-dashed border-purple-400 opacity-60 pointer-events-none z-0 transition-opacity" style="top: 57px;"></div>
+
+              <!-- Top Electromagnet Ball Releaser (Freely Draggable) -->
+              <div id="releaser-head" class="absolute w-28 h-9 bg-zinc-800 rounded-lg shadow-lg flex items-center justify-between px-2 cursor-grab active:cursor-grabbing select-none z-20 border border-zinc-600 hover:border-purple-400 transition-colors group" style="top: 25px;">
+                <div class="flex items-center gap-1">
+                  <span class="text-[11px] text-amber-400 font-bold">↕</span>
+                  <span class="text-[9px] bg-zinc-700 text-purple-200 px-1.5 py-0.5 rounded font-mono group-hover:bg-purple-800 transition">سحب حر</span>
+                </div>
+                <div class="w-3.5 h-3 bg-amber-500 rounded-b flex items-center justify-center shadow-inner">
+                  <div class="w-1.5 h-1.5 bg-amber-200 rounded-full animate-pulse"></div>
+                </div>
+              </div>
+
+              <!-- Metallic Free Fall Ball -->
+              <div id="metal-ball" class="absolute w-5 h-5 rounded-full bg-gradient-to-br from-slate-100 via-slate-400 to-slate-800 shadow-md border border-slate-300 z-10 pointer-events-none" style="top: 57px;"></div>
+
+              <!-- Target Base / Impact Switch Plate -->
+              <div class="absolute bottom-6 w-24 h-5 bg-gradient-to-t from-gray-900 to-gray-700 rounded shadow-lg flex items-center justify-center">
+                <div class="w-16 h-1.5 bg-emerald-400/90 rounded-full animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.8)]"></div>
+              </div>
+
+              <!-- Digital Timer Display Mounted on Apparatus -->
+              <div class="absolute bottom-1 right-2 left-2 bg-zinc-900 text-emerald-400 border border-zinc-700 rounded px-2 py-1 flex items-center justify-between text-xs font-mono shadow-md">
+                <span class="text-[10px] text-zinc-400">الساعة الإلكترونية:</span>
+                <span id="digital-timer-val" class="font-bold text-sm tracking-wider text-emerald-300">0.000 s</span>
+              </div>
+            </div>
+
+            <!-- Apparatus Controls & Continuous Drag Slider -->
+            <div class="w-full mt-3 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <label for="height-slider" class="font-semibold text-gray-700 flex items-center gap-1">
+                  <span>ارتفاع السقوط ($\Delta x$):</span>
+                  <span class="text-[10px] text-purple-700 font-normal">اسحب المحرر مباشرة ↕</span>
+                </label>
+                <span id="height-display" class="font-bold font-mono text-purple-900 bg-purple-100 px-2 py-0.5 rounded">0.80 m</span>
+              </div>
+              <input type="range" id="height-slider" min="0.20" max="1.00" step="any" value="0.80" 
+                     class="w-full accent-[#7a506e] cursor-pointer" oninput="updateApparatusHeight(parseFloat(this.value), false)">
+
+              <div class="flex gap-2 pt-1">
+                <button onclick="releaseBall()" id="drop-btn" 
+                        class="flex-1 bg-[#7a506e] hover:bg-[#623f58] active:scale-95 text-white font-bold py-1.5 px-3 rounded shadow transition flex items-center justify-center gap-1">
+                  <span>⚡ إسقاط الكرة</span>
+                </button>
+                <button onclick="resetBall()" 
+                        class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-1.5 px-3 rounded transition">
+                  إعادة ضبط
+                </button>
+              </div>
+              <div id="drop-status" class="text-[11px] text-center text-gray-500 h-4 transition">جاهز للإسقاط...</div>
+            </div>
+
+            <div class="mt-2 text-gray-600 text-sm font-semibold tracking-wide">(الشكل ١٤)</div>
+          </div>
+
+          <!-- Activity Steps (خطوات إجراء النشاط) -->
+          <div class="md:col-span-6 order-1 md:order-2 text-[15px] text-gray-800 space-y-2.5 leading-relaxed">
+            <div class="font-bold text-black text-base mb-2">خطوات إجراء النشاط:</div>
+            
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-[#7a506e] min-w-[20px]">١.</span>
+              <p>ركّب جهاز السقوط الحُر المتوفر في مختبر المدرسة.</p>
+            </div>
+            
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-[#7a506e] min-w-[20px]">٢.</span>
+              <p>سجل ارتفاع مكان سقوط الكرة.</p>
+            </div>
+            
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-[#7a506e] min-w-[20px]">٣.</span>
+              <p>اسقط الكرة من هذا الارتفاع وسجل الزمن.</p>
+            </div>
+            
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-[#7a506e] min-w-[20px]">٤.</span>
+              <p>أعد التجربة على ارتفاعات مختلفة.</p>
+            </div>
+            
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-[#7a506e] min-w-[20px]">٥.</span>
+              <p>أكمل جدول البيانات.</p>
+            </div>
+            
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-[#7a506e] min-w-[20px]">٦.</span>
+              <p>ارسم العلاقة بين ضعف الإزاحة ومربع الزمن.</p>
+            </div>
+            
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-[#7a506e] min-w-[20px]">٧.</span>
+              <p>احسب ميل المنحنى وحدد ماذا يمثل هذا الميل.</p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom Page Corner Curves & Page Number 64 -->
+    <div class="absolute bottom-0 left-0 w-80 h-36 pointer-events-none overflow-hidden">
+      <!-- Curved graphic layers matching textbook footer -->
+      <svg viewBox="0 0 320 144" class="w-full h-full" preserveAspectRatio="none">
+        <path d="M 0,144 L 0,10 C 90,8 180,50 320,144 Z" fill="#eae4e8" />
+        <path d="M 0,144 L 0,45 C 100,40 210,80 320,144 Z" fill="#84937e" opacity="0.8" />
+        <path d="M 0,144 L 0,75 C 110,70 230,105 320,144 Z" fill="#78526d" />
+      </svg>
+      <!-- Page Number ٦٤ in Arabic -->
+      <div class="absolute bottom-4 left-8 text-white font-bold text-2xl font-serif tracking-wider drop-shadow">
+        ٦٤
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- ==================== الصفحة الثانية ===================== -->
+  <!-- ======================================================== -->
+  <div class="page-sheet rounded-md px-10 pt-10 pb-16 flex flex-col justify-between" id="page-2">
+    
+    <!-- Top Curved Graphic Header -->
+    <div class="absolute top-0 right-0 w-80 h-28 pointer-events-none overflow-hidden">
+      <svg viewBox="0 0 320 112" class="w-full h-full" preserveAspectRatio="none">
+        <path d="M 320,0 L 0,0 C 120,40 220,70 320,85 Z" fill="#7a506e" />
+        <path d="M 320,0 L 80,0 C 180,45 260,70 320,55 Z" fill="#84937e" opacity="0.85" />
+      </svg>
+    </div>
+
+    <!-- Top Lesson Header -->
+    <div class="text-center pt-2 pb-4">
+      <div class="text-sm font-bold text-gray-500 font-mono tracking-widest">[ 3-2 ]</div>
+      <h2 class="text-xl font-black text-gray-800">
+        الدرس الثالث: السقوط الحُر
+      </h2>
+    </div>
+
+    <!-- Main Card on Page 2 -->
+    <div class="border-2 border-[#7a506e] rounded-2xl p-6 relative bg-white shadow-sm flex-1 flex flex-col justify-between">
+      
+      <!-- Results Table Header & Table -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-bold text-black text-lg">النتائج :</span>
+          <div class="flex items-center gap-2">
+            <button onclick="fillSampleData()" class="text-xs bg-purple-50 text-[#7a506e] hover:bg-purple-100 border border-purple-200 px-3 py-1 rounded font-semibold transition">
+              ✨ ملء بيانات نموذجية
+            </button>
+            <button onclick="clearTable()" class="text-xs bg-gray-100 text-gray-600 hover:bg-gray-200 px-2 py-1 rounded transition">
+              مسح الجدول
+            </button>
+          </div>
+        </div>
+
+        <!-- Data Table matching exact columns RTL -->
+        <div class="overflow-x-auto rounded border border-gray-400">
+          <table class="w-full text-center border-collapse text-sm" id="results-table">
+            <thead>
+              <tr class="bg-[#dcd1d8] text-gray-900 border-b border-gray-400 font-semibold">
+                <th class="py-2.5 px-3 border-l border-gray-400 w-16">التكرار</th>
+                <th class="py-2.5 px-3 border-l border-gray-400">$\Delta x(m)$</th>
+                <th class="py-2.5 px-3 border-l border-gray-400 font-bold text-[#643f5a]">$2\Delta x(m)$</th>
+                <th class="py-2.5 px-3 border-l border-gray-400">$t(s)$</th>
+                <th class="py-2.5 px-3 border-l border-gray-400 font-bold text-[#643f5a]">$t^2(s^2)$</th>
+                <th class="py-2.5 px-3 font-black text-[#562f4c]">$a=2\ \Delta x / t^2\ (m/s^2)$</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-300">
+              <!-- Row 1 -->
+              <tr class="hover:bg-purple-50/40">
+                <td class="py-2.5 px-3 border-l border-gray-300 font-bold bg-[#eae3e7]">1</td>
+                <td class="py-1 px-2 border-l border-gray-300">
+                  <input type="number" step="0.01" id="dx-1" class="w-full text-center font-mono py-1 rounded border border-transparent hover:border-gray-300 focus:border-purple-500 focus:outline-none" placeholder="0.45" oninput="calculateRow(1)">
+                </td>
+                <td class="py-1 px-2 border-l border-gray-300 font-mono font-semibold text-gray-700 bg-gray-50/50" id="twodx-1">-</td>
+                <td class="py-1 px-2 border-l border-gray-300">
+                  <input type="number" step="0.001" id="t-1" class="w-full text-center font-mono py-1 rounded border border-transparent hover:border-gray-300 focus:border-purple-500 focus:outline-none" placeholder="0.303" oninput="calculateRow(1)">
+                </td>
+                <td class="py-1 px-2 border-l border-gray-300 font-mono font-semibold text-gray-700 bg-gray-50/50" id="tsq-1">-</td>
+                <td class="py-1 px-2 font-mono font-bold text-[#7a506e] bg-purple-50/30" id="a-1">-</td>
+              </tr>
+              <!-- Row 2 -->
+              <tr class="hover:bg-purple-50/40">
+                <td class="py-2.5 px-3 border-l border-gray-300 font-bold bg-[#eae3e7]">2</td>
+                <td class="py-1 px-2 border-l border-gray-300">
+                  <input type="number" step="0.01" id="dx-2" class="w-full text-center font-mono py-1 rounded border border-transparent hover:border-gray-300 focus:border-purple-500 focus:outline-none" placeholder="0.65" oninput="calculateRow(2)">
+                </td>
+                <td class="py-1 px-2 border-l border-gray-300 font-mono font-semibold text-gray-700 bg-gray-50/50" id="twodx-2">-</td>
+                <td class="py-1 px-2 border-l border-gray-300">
+                  <input type="number" step="0.001" id="t-2" class="w-full text-center font-mono py-1 rounded border border-transparent hover:border-gray-300 focus:border-purple-500 focus:outline-none" placeholder="0.364" oninput="calculateRow(2)">
+                </td>
+                <td class="py-1 px-2 border-l border-gray-300 font-mono font-semibold text-gray-700 bg-gray-50/50" id="tsq-2">-</td>
+                <td class="py-1 px-2 font-mono font-bold text-[#7a506e] bg-purple-50/30" id="a-2">-</td>
+              </tr>
+              <!-- Row 3 -->
+              <tr class="hover:bg-purple-50/40">
+                <td class="py-2.5 px-3 border-l border-gray-300 font-bold bg-[#eae3e7]">3</td>
+                <td class="py-1 px-2 border-l border-gray-300">
+                  <input type="number" step="0.01" id="dx-3" class="w-full text-center font-mono py-1 rounded border border-transparent hover:border-gray-300 focus:border-purple-500 focus:outline-none" placeholder="0.80" oninput="calculateRow(3)">
+                </td>
+                <td class="py-1 px-2 border-l border-gray-300 font-mono font-semibold text-gray-700 bg-gray-50/50" id="twodx-3">-</td>
+                <td class="py-1 px-2 border-l border-gray-300">
+                  <input type="number" step="0.001" id="t-3" class="w-full text-center font-mono py-1 rounded border border-transparent hover:border-gray-300 focus:border-purple-500 focus:outline-none" placeholder="0.404" oninput="calculateRow(3)">
+                </td>
+                <td class="py-1 px-2 border-l border-gray-300 font-mono font-semibold text-gray-700 bg-gray-50/50" id="tsq-3">-</td>
+                <td class="py-1 px-2 font-mono font-bold text-[#7a506e] bg-purple-50/30" id="a-3">-</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Graph Grid and Calculations / Conclusions -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start mt-6">
+        
+        <!-- Interactive Graph Area (Left side in LTR, Right side in RTL) -->
+        <div class="md:col-span-6 flex flex-col items-center">
+          <div class="relative w-full max-w-[320px] p-2.5 bg-gray-50/70 rounded-xl border border-gray-200 shadow-sm">
+            <div class="flex justify-between items-center mb-1 text-[11px] font-semibold text-gray-600 px-1">
+              <span class="flex items-center gap-1 font-bold text-gray-700">
+                <span>رسم بياني تفاعلي ومثلث الميل</span>
+                <span class="text-[10px] bg-purple-100 text-purple-800 px-1.5 py-0.2 rounded">Δy / Δx</span>
+              </span>
+              <button onclick="plotDataPoints()" class="text-purple-700 hover:text-purple-900 bg-purple-100 px-2 py-0.5 rounded text-[10px] font-bold transition">
+                تحديث الرسم 📈
+              </button>
+            </div>
+            <!-- Canvas Graph -->
+            <canvas id="graphCanvas" width="300" height="260" class="w-full h-auto bg-white rounded border border-gray-400"></canvas>
+            
+            <div class="flex justify-between text-[11px] text-gray-600 mt-1.5 px-2 font-mono font-semibold">
+              <span>المحور السيني: $t^2(s^2)$</span>
+              <span>المحور الصادي: $2\Delta x(m)$</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Slope and Conclusion handwriting fields -->
+        <div class="md:col-span-6 space-y-4 text-gray-900">
+          
+          <!-- Slope calculation section with explicit Numerator & Denominator -->
+          <div class="bg-purple-50/40 border border-purple-200/80 rounded-xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-bold text-base text-gray-900 flex items-center gap-1.5">
+                <span>حساب ميل المنحنى:</span>
+                <span class="text-xs font-normal text-purple-700 font-sans">(بسط ومقام)</span>
+              </span>
+              <span id="calculated-slope-badge" class="text-xs bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded font-mono hidden font-bold">
+                الميل ≈ 9.80 m/s²
+              </span>
+            </div>
+
+            <!-- Mathematical Fraction Card (البسط والمقام) -->
+            <div id="fraction-box" class="bg-white border border-purple-200 rounded-lg p-3 text-center shadow-xs mb-3">
+              <div class="text-xs text-gray-500 mb-1.5 font-medium">قانون الميل الفيزيائي من مثلث الميل:</div>
+              <div class="flex items-center justify-center gap-2 text-sm md:text-base font-mono">
+                <span class="font-bold text-gray-800 font-sans">الميل $(Slope) =$</span>
+                <div class="inline-flex flex-col items-center">
+                  <span id="formula-numerator" class="border-b-2 border-gray-800 px-2 py-0.5 text-purple-900 font-bold text-xs sm:text-sm">
+                    $\Delta(2\Delta x) = y_2 - y_1$
+                  </span>
+                  <span id="formula-denominator" class="px-2 py-0.5 text-indigo-900 font-bold text-xs sm:text-sm">
+                    $\Delta(t^2) = x_2 - x_1$
+                  </span>
+                </div>
+                <span class="font-bold text-gray-800 font-sans">=</span>
+                <div class="inline-flex flex-col items-center">
+                  <span id="num-val-display" class="border-b-2 border-[#7a506e] px-2 text-purple-900 font-bold text-sm">البسط</span>
+                  <span id="den-val-display" class="px-2 text-[#7a506e] font-bold text-sm">المقام</span>
+                </div>
+                <span class="font-bold text-gray-800 font-sans">=</span>
+                <span id="slope-result-display" class="font-black text-[#7a506e] text-base px-2 py-0.5 bg-purple-50 rounded border border-purple-200">
+                  -
+                </span>
+              </div>
+            </div>
+
+            <!-- Handwritten Simulation Lines matching textbook -->
+            <div class="space-y-2">
+              <input type="text" id="slope-input-1" class="dotted-line" placeholder="الميل = فرق الصادات / فرق السينات = Δ(2Δx) / Δ(t²)...">
+              <input type="text" id="slope-input-2" class="dotted-line" placeholder="الميل = (1.60 - 0.90) / (0.163 - 0.092) = 0.70 / 0.071 ≈ 9.80 m/s²">
+            </div>
+          </div>
+
+          <!-- Conclusion section -->
+          <div>
+            <div class="font-bold text-base text-gray-900 mb-1">الاستنتاج :</div>
+            <input type="text" id="conclusion-input-1" class="dotted-line" placeholder="يمثل ميل المنحنى تسارع السقوط الحر للأجسام (تسارع الجاذبية الأرضية g)...">
+            <input type="text" id="conclusion-input-2" class="dotted-line mt-2" placeholder="وهو ثابت لجميع الكتل وقيمته التجريبية تقارب 9.8 m/s².">
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // ==========================================
+    // Interactive Free Fall Apparatus Physics Logic
+    // ==========================================
+    const g = 9.80; // Acceleration due to gravity (m/s^2)
+    let currentHeight = 0.80; // in meters (free continuous float)
+    let isDropping = false;
+    let isDragging = false;
+    let animationId = null;
+
+    const containerElem = document.getElementById('apparatus-container');
+    const standPoleElem = document.getElementById('stand-pole');
+    const ballElem = document.getElementById('metal-ball');
+    const releaserElem = document.getElementById('releaser-head');
+    const guideLineElem = document.getElementById('height-guide-line');
+    const heightSlider = document.getElementById('height-slider');
+    const heightDisplay = document.getElementById('height-display');
+    const timerDisplay = document.getElementById('digital-timer-val');
+    const dropBtn = document.getElementById('drop-btn');
+    const dropStatus = document.getElementById('drop-status');
+
+    // Height limits and coordinates mapping inside apparatus
+    const minH = 0.20; // min height in meters
+    const maxH = 1.00; // max height in meters
+    const topAtMax = 20;  // Pixel top position for 1.00m
+    const topAtMin = 205; // Pixel top position for 0.20m
+    const groundY = 278;  // Impact switch top position
+
+    function heightToPixels(h) {
+      const norm = (h - minH) / (maxH - minH);
+      return topAtMin - norm * (topAtMin - topAtMax);
+    }
+
+    function pixelsToHeight(pixelY) {
+      const clampedY = Math.max(topAtMax, Math.min(topAtMin, pixelY));
+      const norm = (topAtMin - clampedY) / (topAtMin - topAtMax);
+      return minH + norm * (maxH - minH);
+    }
+
+    function updateApparatusHeight(val, syncSlider = true) {
+      if (isDropping) return;
+      currentHeight = Math.max(minH, Math.min(maxH, val));
+      heightDisplay.textContent = currentHeight.toFixed(2) + ' m';
+      
+      if (syncSlider && heightSlider) {
+        heightSlider.value = currentHeight.toFixed(3);
+      }
+      
+      const releaserY = heightToPixels(currentHeight);
+      releaserElem.style.top = releaserY + 'px';
+      ballElem.style.top = (releaserY + 28) + 'px';
+      if (guideLineElem) {
+        guideLineElem.style.top = (releaserY + 38) + 'px';
+      }
+      
+      timerDisplay.textContent = '0.000 s';
+      dropStatus.textContent = `الارتفاع الحالي: ${currentHeight.toFixed(2)} متر`;
+      dropStatus.className = 'text-[11px] text-center text-purple-800 font-medium h-4';
+    }
+
+    // Free Drag Event Handlers (Mouse & Touch)
+    function startDrag(e) {
+      if (isDropping) return;
+      isDragging = true;
+      releaserElem.classList.remove('cursor-grab');
+      releaserElem.classList.add('cursor-grabbing', 'ring-2', 'ring-purple-400');
+      if (guideLineElem) {
+        guideLineElem.classList.remove('opacity-60');
+        guideLineElem.classList.add('opacity-100', 'border-purple-600');
+      }
+      onDragMove(e);
+    }
+
+    function onDragMove(e) {
+      if (!isDragging || isDropping) return;
+      const rect = containerElem.getBoundingClientRect();
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const relativeY = clientY - rect.top;
+      
+      // Compute height smoothly without stepping
+      const newHeight = pixelsToHeight(relativeY - 16);
+      updateApparatusHeight(newHeight, true);
+    }
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      releaserElem.classList.remove('cursor-grabbing', 'ring-2', 'ring-purple-400');
+      releaserElem.classList.add('cursor-grab');
+      if (guideLineElem) {
+        guideLineElem.classList.remove('opacity-100', 'border-purple-600');
+        guideLineElem.classList.add('opacity-60');
+      }
+    }
+
+    // Attach dragging listeners to releaser & stand pole
+    releaserElem.addEventListener('mousedown', startDrag);
+    standPoleElem.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', onDragMove);
+    window.addEventListener('mouseup', endDrag);
+
+    // Touch support for mobile devices
+    releaserElem.addEventListener('touchstart', startDrag, { passive: false });
+    standPoleElem.addEventListener('touchstart', startDrag, { passive: false });
+    window.addEventListener('touchmove', (e) => {
+      if (isDragging) {
+        e.preventDefault();
+        onDragMove(e);
+      }
+    }, { passive: false });
+    window.addEventListener('touchend', endDrag);
+
+    function releaseBall() {
+      if (isDropping || isDragging) return;
+      isDropping = true;
+      dropBtn.disabled = true;
+      dropBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+      const startY = heightToPixels(currentHeight) + 28;
+      const distancePx = groundY - startY;
+
+      // Real theoretical physics time with slight real-world random variance (±0.003s)
+      const exactTime = Math.sqrt((2 * currentHeight) / g);
+      const experimentalTime = exactTime + (Math.random() * 0.006 - 0.003);
+      
+      dropStatus.textContent = 'الكرة تسقط بتسارع الجاذبية الأرضية...';
+      dropStatus.className = 'text-[11px] text-center text-amber-600 font-semibold h-4';
+
+      let startTime = null;
+      const durationMs = experimentalTime * 1000;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / durationMs, 1);
+
+        // Kinematics: y = 1/2 * a * t^2 => quadratic progression
+        const currentPx = startY + distancePx * (progress * progress);
+        ballElem.style.top = currentPx + 'px';
+
+        // Update electronic digital timer
+        const currentElapsedSec = (progress * experimentalTime).toFixed(3);
+        timerDisplay.textContent = `${currentElapsedSec} s`;
+
+        if (progress < 1) {
+          animationId = requestAnimationFrame(step);
+        } else {
+          // Impact reached!
+          timerDisplay.textContent = `${experimentalTime.toFixed(3)} s`;
+          dropStatus.textContent = `وصلت الكرة! الزمن المسجل: ${experimentalTime.toFixed(3)} ثانية`;
+          dropStatus.className = 'text-[11px] text-center text-emerald-700 font-bold h-4';
+          isDropping = false;
+          dropBtn.disabled = false;
+          dropBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+          // Auto transfer measurement to table
+          autoTransferMeasurement(currentHeight, experimentalTime);
+        }
+      }
+
+      animationId = requestAnimationFrame(step);
+    }
+
+    function resetBall() {
+      if (animationId) cancelAnimationFrame(animationId);
+      isDropping = false;
+      dropBtn.disabled = false;
+      dropBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      updateApparatusHeight(currentHeight, true);
+    }
+
+    function updateApparatusHeight(val) {
+      if (isDropping) return;
+      currentHeight = parseFloat(val);
+      heightDisplay.textContent = currentHeight.toFixed(2) + ' m';
+      
+      const releaserY = heightToPixels(currentHeight);
+      releaserElem.style.top = releaserY + 'px';
+      ballElem.style.top = (releaserY + 28) + 'px';
+      
+      timerDisplay.textContent = '0.000 s';
+      dropStatus.textContent = `تم ضبط الارتفاع على ${currentHeight.toFixed(2)} متر`;
+      dropStatus.className = 'text-[11px] text-center text-gray-500 h-4';
+    }
+
+    function releaseBall() {
+      if (isDropping) return;
+      isDropping = true;
+      dropBtn.disabled = true;
+      dropBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+      const startY = heightToPixels(currentHeight) + 28;
+      const groundY = 278; // Impact switch top position
+      const distancePx = groundY - startY;
+
+      // Real theoretical physics time with slight real-world random variance (±0.003s)
+      const exactTime = Math.sqrt((2 * currentHeight) / g);
+      const experimentalTime = exactTime + (Math.random() * 0.006 - 0.003);
+      
+      dropStatus.textContent = 'الكرة تسقط بتسارع الجاذبية الأرضية...';
+      dropStatus.className = 'text-[11px] text-center text-amber-600 font-semibold h-4';
+
+      let startTime = null;
+      const durationMs = experimentalTime * 1000;
+
+      function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const elapsed = timestamp - startTime;
+        const progress = Math.min(elapsed / durationMs, 1);
+
+        // Kinematics: y = 1/2 * a * t^2 => quadratic progression
+        const currentPx = startY + distancePx * (progress * progress);
+        ballElem.style.top = currentPx + 'px';
+
+        // Update electronic digital timer
+        const currentElapsedSec = (progress * experimentalTime).toFixed(3);
+        timerDisplay.textContent = `${currentElapsedSec} s`;
+
+        if (progress < 1) {
+          animationId = requestAnimationFrame(step);
+        } else {
+          // Impact reached!
+          timerDisplay.textContent = `${experimentalTime.toFixed(3)} s`;
+          dropStatus.textContent = `وصلت الكرة! الزمن المسجل: ${experimentalTime.toFixed(3)} ثانية`;
+          dropStatus.className = 'text-[11px] text-center text-emerald-700 font-bold h-4';
+          isDropping = false;
+          dropBtn.disabled = false;
+          dropBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+
+          // Suggest to transfer measurement to the first empty row
+          autoTransferMeasurement(currentHeight, experimentalTime);
+        }
+      }
+
+      animationId = requestAnimationFrame(step);
+    }
+
+    function resetBall() {
+      if (animationId) cancelAnimationFrame(animationId);
+      isDropping = false;
+      dropBtn.disabled = false;
+      dropBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      updateApparatusHeight(currentHeight);
+    }
+
+    function autoTransferMeasurement(h, t) {
+      for (let i = 1; i <= 3; i++) {
+        const dxInput = document.getElementById(`dx-${i}`);
+        const tInput = document.getElementById(`t-${i}`);
+        if (!dxInput.value) {
+          dxInput.value = h.toFixed(2);
+          tInput.value = t.toFixed(3);
+          calculateRow(i);
+          break;
+        }
+      }
+    }
+
+    // ==========================================
+    // Table Calculations & Data Processing
+    // ==========================================
+    function calculateRow(rowIndex) {
+      const dxVal = parseFloat(document.getElementById(`dx-${rowIndex}`).value);
+      const tVal = parseFloat(document.getElementById(`t-${rowIndex}`).value);
+
+      const twoDxCell = document.getElementById(`twodx-${rowIndex}`);
+      const tsqCell = document.getElementById(`tsq-${rowIndex}`);
+      const aCell = document.getElementById(`a-${rowIndex}`);
+
+      if (!isNaN(dxVal) && dxVal > 0) {
+        twoDxCell.textContent = (2 * dxVal).toFixed(2);
+      } else {
+        twoDxCell.textContent = '-';
+      }
+
+      if (!isNaN(tVal) && tVal > 0) {
+        tsqCell.textContent = (tVal * tVal).toFixed(3);
+      } else {
+        tsqCell.textContent = '-';
+      }
+
+      if (!isNaN(dxVal) && !isNaN(tVal) && tVal > 0) {
+        const a = (2 * dxVal) / (tVal * tVal);
+        aCell.textContent = a.toFixed(2);
+      } else {
+        aCell.textContent = '-';
+      }
+
+      // Re-plot graph whenever table updates
+      plotDataPoints();
+    }
+
+    function fillSampleData() {
+      const samples = [
+        { dx: 0.45, t: 0.303 },
+        { dx: 0.65, t: 0.364 },
+        { dx: 0.80, t: 0.404 }
+      ];
+
+      samples.forEach((data, index) => {
+        const row = index + 1;
+        document.getElementById(`dx-${row}`).value = data.dx;
+        document.getElementById(`t-${row}`).value = data.t;
+        calculateRow(row);
+      });
+
+      document.getElementById('calculated-slope-badge').classList.remove('hidden');
+    }
+
+    function clearTable() {
+      for (let i = 1; i <= 3; i++) {
+        document.getElementById(`dx-${i}`).value = '';
+        document.getElementById(`t-${i}`).value = '';
+        document.getElementById(`twodx-${i}`).textContent = '-';
+        document.getElementById(`tsq-${i}`).textContent = '-';
+        document.getElementById(`a-${i}`).textContent = '-';
+      }
+      document.getElementById('calculated-slope-badge').classList.add('hidden');
+      drawBlankGrid();
+    }
+
+    // ==========================================
+    // Interactive Canvas Graph ($2\Delta x$ vs $t^2$)
+    // ==========================================
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function drawBlankGrid() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const w = canvas.width;
+      const h = canvas.height;
+      const padLeft = 40;
+      const padBottom = 35;
+      const padTop = 20;
+      const padRight = 20;
+
+      // Subtle background grid
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+
+      const plotW = w - padLeft - padRight;
+      const plotH = h - padTop - padBottom;
+      const steps = 5;
+      const xStep = plotW / steps;
+      const yStep = plotH / steps;
+
+      for (let i = 0; i <= steps; i++) {
+        // Vertical grid lines
+        ctx.beginPath();
+        ctx.moveTo(padLeft + i * xStep, padTop);
+        ctx.lineTo(padLeft + i * xStep, h - padBottom);
+        ctx.stroke();
+
+        // Horizontal grid lines
+        ctx.beginPath();
+        ctx.moveTo(padLeft, h - padBottom - i * yStep);
+        ctx.lineTo(w - padRight, h - padBottom - i * yStep);
+        ctx.stroke();
+      }
+
+      // Main Axes
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      // Y axis
+      ctx.moveTo(padLeft, padTop);
+      ctx.lineTo(padLeft, h - padBottom);
+      // X axis
+      ctx.lineTo(w - padRight, h - padBottom);
+      ctx.stroke();
+
+      // Axis Arrows
+      ctx.fillStyle = '#334155';
+      // Y arrow
+      ctx.beginPath();
+      ctx.moveTo(padLeft - 4, padTop + 4);
+      ctx.lineTo(padLeft + 4, padTop + 4);
+      ctx.lineTo(padLeft, padTop - 6);
+      ctx.fill();
+      // X arrow
+      ctx.beginPath();
+      ctx.moveTo(w - padRight - 4, h - padBottom - 4);
+      ctx.lineTo(w - padRight - 4, h - padBottom + 4);
+      ctx.lineTo(w - padRight + 6, h - padBottom);
+      ctx.fill();
+
+      // Labels
+      ctx.font = '10px Alexandria, Cairo, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      
+      // X values (0 to 0.20 s^2)
+      for (let i = 0; i <= steps; i++) {
+        const val = (i * 0.04).toFixed(2);
+        ctx.fillText(val, padLeft + i * xStep, h - padBottom + 16);
+      }
+
+      // Y values (0 to 2.0 m)
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= steps; i++) {
+        const val = (i * 0.4).toFixed(1);
+        ctx.fillText(val, padLeft - 6, h - padBottom - i * yStep + 4);
+      }
+    }
+
+    function plotDataPoints() {
+      drawBlankGrid();
+      const points = [];
+
+      for (let i = 1; i <= 3; i++) {
+        const twoDx = parseFloat(document.getElementById(`twodx-${i}`).textContent);
+        const tsq = parseFloat(document.getElementById(`tsq-${i}`).textContent);
+
+        if (!isNaN(twoDx) && !isNaN(tsq)) {
+          points.push({ x: tsq, y: twoDx, row: i });
+        }
+      }
+
+      if (points.length === 0) return;
+
+      const padLeft = 40;
+      const padBottom = 35;
+      const padTop = 20;
+      const padRight = 20;
+      const maxX = 0.20; // 0.20 s^2
+      const maxY = 2.0;  // 2.0 m
+      const plotW = canvas.width - padLeft - padRight;
+      const plotH = canvas.height - padTop - padBottom;
+
+      function toCanvasX(xVal) {
+        return padLeft + (xVal / maxX) * plotW;
+      }
+      function toCanvasY(yVal) {
+        return (canvas.height - padBottom) - (yVal / maxY) * plotH;
+      }
+
+      // Sort points by x ascending
+      points.sort((a, b) => a.x - b.x);
+
+      // Plot Best Fit Line through origin if at least 2 points exist
+      if (points.length >= 2) {
+        // Average slope through origin
+        let sumSlope = 0;
+        points.forEach(p => { sumSlope += p.y / p.x; });
+        const avgSlope = sumSlope / points.length;
+
+        const lineEndX = 0.19;
+        const lineEndY = Math.min(avgSlope * lineEndX, 1.95);
+
+        // Draw Line
+        ctx.strokeStyle = '#7a506e';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(toCanvasX(0), toCanvasY(0));
+        ctx.lineTo(toCanvasX(lineEndX), toCanvasY(lineEndY));
+        ctx.stroke();
+
+        // ==============================================
+        // DRAW THE SLOPE TRIANGLE (مثلث الميل)
+        // Using first and last point on the plotted set
+        // ==============================================
+        const p1 = points[0];
+        const p2 = points[points.length - 1];
+
+        const x1Pix = toCanvasX(p1.x);
+        const y1Pix = toCanvasY(p1.y);
+        const x2Pix = toCanvasX(p2.x);
+        const y2Pix = toCanvasY(p2.y);
+        const cornerXPix = x2Pix;
+        const cornerYPix = y1Pix;
+
+        // 1. Shaded Triangle Area
+        ctx.fillStyle = 'rgba(122, 80, 110, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(x1Pix, y1Pix);
+        ctx.lineTo(cornerXPix, cornerYPix);
+        ctx.lineTo(x2Pix, y2Pix);
+        ctx.closePath();
+        ctx.fill();
+
+        // 2. Dashed Triangle Legs
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.8;
+
+        // Horizontal leg: Base = Δ(t^2) = x2 - x1 (المقام)
+        ctx.strokeStyle = '#2563eb'; // Blue for denominator
+        ctx.beginPath();
+        ctx.moveTo(x1Pix, y1Pix);
+        ctx.lineTo(cornerXPix, cornerYPix);
+        ctx.stroke();
+
+        // Vertical leg: Height = Δ(2Δx) = y2 - y1 (البسط)
+        ctx.strokeStyle = '#b91c1c'; // Red for numerator
+        ctx.beginPath();
+        ctx.moveTo(cornerXPix, cornerYPix);
+        ctx.lineTo(x2Pix, y2Pix);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. Right Angle Indicator at corner
+        const raSize = 7;
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cornerXPix - raSize, cornerYPix);
+        ctx.lineTo(cornerXPix - raSize, cornerYPix - raSize);
+        ctx.lineTo(cornerXPix, cornerYPix - raSize);
+        ctx.stroke();
+
+        // 4. Triangle Dimension Labels on Canvas
+        ctx.font = 'bold 9px Alexandria, Cairo, sans-serif';
+
+        // Numerator label: Δy on the right of vertical leg
+        ctx.fillStyle = '#b91c1c';
+        ctx.textAlign = 'left';
+        const deltaY = p2.y - p1.y;
+        ctx.fillText(`Δy=${deltaY.toFixed(2)}m`, cornerXPix + 4, (y1Pix + y2Pix) / 2 + 3);
+
+        // Denominator label: Δx below horizontal leg
+        ctx.fillStyle = '#2563eb';
+        ctx.textAlign = 'center';
+        const deltaX = p2.x - p1.x;
+        ctx.fillText(`Δx=${deltaX.toFixed(3)}s²`, (x1Pix + cornerXPix) / 2, cornerYPix + 13);
+
+        // ==============================================
+        // UPDATE FRACTION DISPLAY (بسط ومقام)
+        // ==============================================
+        const calculatedSlope = deltaY / deltaX;
+
+        // Update numerator & denominator formula box
+        const numElem = document.getElementById('num-val-display');
+        const denElem = document.getElementById('den-val-display');
+        const resElem = document.getElementById('slope-result-display');
+        const badge = document.getElementById('calculated-slope-badge');
+
+        if (numElem && denElem && resElem) {
+          numElem.textContent = `${deltaY.toFixed(2)}`;
+          denElem.textContent = `${deltaX.toFixed(3)}`;
+          resElem.textContent = `${calculatedSlope.toFixed(2)} m/s²`;
+        }
+
+        if (badge) {
+          badge.textContent = `الميل المحسوب ≈ ${calculatedSlope.toFixed(2)} m/s²`;
+          badge.classList.remove('hidden');
+        }
+
+        // Fill dotted lines with complete fraction breakdown
+        const slopeInput1 = document.getElementById('slope-input-1');
+        const slopeInput2 = document.getElementById('slope-input-2');
+        if (slopeInput1 && slopeInput2) {
+          slopeInput1.value = `الميل = فرق الصادات / فرق السينات = (${p2.y.toFixed(2)} - ${p1.y.toFixed(2)}) / (${p2.x.toFixed(3)} - ${p1.x.toFixed(3)})`;
+          slopeInput2.value = `الميل = [البسط: ${deltaY.toFixed(2)}] ÷ [المقام: ${deltaX.toFixed(3)}] ≈ ${calculatedSlope.toFixed(2)} m/s²`;
+        }
+      }
+
+      // Draw experimental points (red dots with white outline)
+      points.forEach(p => {
+        const cx = toCanvasX(p.x);
+        const cy = toCanvasY(p.y);
+
+        ctx.fillStyle = '#7a506e';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Point label
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '8px Cairo, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`P${p.row}`, cx - 6, cy - 4);
+      });
+    }
+
+    // Initialize apparatus and blank graph canvas on load
+    window.addEventListener('load', () => {
+      updateApparatusHeight(0.80);
+      drawBlankGrid();
+    });
+  </script>
+</body>
+</html>
