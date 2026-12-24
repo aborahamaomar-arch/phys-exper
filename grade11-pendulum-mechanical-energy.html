@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فيديو MP4: حفظ الطاقة الميكانيكية في البندول البسيط (3 دقائق HD)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            pe: '#0284c7',   // طاقة الوضع
+                            ke: '#059669',   // طاقة الحركة
+                            me: '#d97706',   // الطاقة الميكانيكية
+                            paper: '#faf8f2'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #faf8f2;
+            background-image: 
+                linear-gradient(to left, transparent 54px, rgba(244, 63, 94, 0.35) 54px, rgba(244, 63, 94, 0.35) 56px, transparent 56px),
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 29px,
+                    rgba(96, 165, 250, 0.30) 29px,
+                    rgba(96, 165, 250, 0.30) 30px
+                );
+            background-size: 100% 100%, 100% 30px;
+            background-attachment: local;
+            color: #0f172a;
+            min-height: 100vh;
+        }
+
+        .notebook-paper {
+            background-color: #fdfcf7;
+            background-image: 
+                linear-gradient(to left, transparent 46px, rgba(244, 63, 94, 0.28) 46px, rgba(244, 63, 94, 0.28) 48px, transparent 48px),
+                repeating-linear-gradient(
+                    to bottom,
+                    transparent,
+                    transparent 27px,
+                    rgba(147, 197, 253, 0.35) 27px,
+                    rgba(147, 197, 253, 0.35) 28px
+                );
+            background-size: 100% 100%, 100% 28px;
+        }
+
+        .video-shadow {
+            box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(148, 163, 184, 0.35);
+        }
+
+        /* تحسين مظهر شريط التمرير الزمني */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6 text-slate-800 flex flex-col items-center">
+
+    <!-- شريط العنوان الرئيسي المرجعي -->
+    <header class="w-full max-w-5xl mb-3 text-center">
+        <h1 class="text-xl md:text-3xl font-black text-slate-900 tracking-tight flex items-center justify-center gap-2">
+            <span>فيديو: حفظ الطاقة الميكانيكية في البندول البسيط (3 دقائق)</span>
+        </h1>
+        <p class="text-slate-600 text-xs md:text-sm mt-1 max-w-2xl mx-auto font-medium">
+            عرض سينمائي تعليمي متكامل على ورقة مسطرة يوضح تبادل طاقتي الوضع والحركة وقانون حفظ الطاقة (انقر على الفيديو للإيقاف المؤقت أو المتابعة)
+        </p>
+    </header>
+
+    <!-- الحاوية الرئيسية المباشرة للفيديو (خالية من أدوات التحكم والمربعات المشوشة) -->
+    <main class="w-full max-w-5xl flex flex-col items-center">
+
+        <!-- إطار الفيديو السينمائي النقي بنمط الورقة المسطرة -->
+        <div id="videoContainer" class="w-full bg-white rounded-2xl overflow-hidden video-shadow border border-slate-300 relative cursor-pointer select-none" title="انقر للإيقاف المؤقت أو المتابعة">
+            <!-- الكانفاس الرئيسي الموحد للفيديو (1280x720) -->
+            <div class="relative w-full aspect-video notebook-paper overflow-hidden">
+                <canvas id="videoCanvas" width="1280" height="720" class="w-full h-full block bg-transparent"></canvas>
+
+                <!-- وميض أيقونة التشغيل/الإيقاف المؤقت عند النقر -->
+                <div id="playPauseOverlay" class="absolute inset-0 flex items-center justify-center bg-black/15 opacity-0 transition-opacity duration-300 pointer-events-none">
+                    <div class="w-16 h-16 rounded-full bg-slate-900/80 text-white flex items-center justify-center text-2xl shadow-xl backdrop-blur-sm">
+                        <i id="overlayIcon" class="fa-solid fa-play"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+    <script>
+        /* سيناريو ومخطط فيديو الـ 3 دقائق (180 ثانية) */
+        const VIDEO_DURATION = 180; // 3 دقائق = 180 ثانية
+
+        // فصول السيناريو الستة مع النصوص والتعليق الصوتي والخصائص الفيزيائية اللحظية
+        const chapters = [
+            {
+                start: 0,
+                end: 25,
+                title: "الفصل 1: المقدمة ومفهوم النظام المعزول",
+                subtitle: "مرحباً بكم. ندرس اليوم حفظ الطاقة الميكانيكية في البندول البسيط في غياب الاحتكاك كنظام ميكانيكي معزول (الشكل 34).",
+                setup: { phase: 'intro', thetaMax: 45, L: 1.5, m: 1.0, g: 9.8 }
+            },
+            {
+                start: 25,
+                end: 55,
+                title: "الفصل 2: سحب البندول وتحديد الارتفاع الرأسي h",
+                subtitle: "عند سحب كرة البندول بزاوية θm، ترتفع مسافة h عن المستوى الأفقي المار بموضع الاستقرار G₀، حيث h = L(1 - cos θm).",
+                setup: { phase: 'pulling', thetaMax: 45, L: 1.5, m: 1.0, g: 9.8 }
+            },
+            {
+                start: 55,
+                end: 85,
+                title: "الفصل 3: أقصى ارتفاع واختفاء طاقة الحركة (KE = 0)",
+                subtitle: "عند أقصى ارتفاع، تكون السرعة صفراً (v = 0) فتختفي طاقة الحركة ويكتب مكانها صفر: ME = PE + 0 = mgL(1 - cos θm).",
+                setup: { phase: 'max_height', thetaMax: 45, L: 1.5, m: 1.0, g: 9.8 }
+            },
+            {
+                start: 85,
+                end: 125,
+                title: "الفصل 4: لحظة الإفلات وموضع الاتزان G₀ (PE = 0)",
+                subtitle: "عند الإفلات تتحول طاقة الوضع لطاقة حركة. وعند G₀ ينعدم الارتفاع فتختفي طاقة الوضع (PE = 0) وتبلغ السرعة أقصاها: ME = 0 + ½mv².",
+                setup: { phase: 'swinging_equil', thetaMax: 45, L: 1.5, m: 1.0, g: 9.8 }
+            },
+            {
+                start: 125,
+                end: 155,
+                title: "الفصل 5: منحنى تبادل الطاقة المستمر (الشكل 35)",
+                subtitle: "يوضح المنحنى البياني القطعي التبادل التام والمتناظر بين PE و KE، مع بقاء الطاقة الميكانيكية ME خطاً أفقياً ثابتاً لا ينقص.",
+                setup: { phase: 'curve_analysis', thetaMax: 45, L: 1.5, m: 1.0, g: 9.8 }
+            },
+            {
+                start: 155,
+                end: 180,
+                title: "الفصل 6: الاستنتاج النهائي لقانون حفظ الطاقة",
+                subtitle: "الخلاصة: الطاقة الميكانيكية في النظام المعزول تظل محفوظة دوماً: ME = PE + KE = ثابت في كل نقطة وزاوية.",
+                setup: { phase: 'conclusion', thetaMax: 45, L: 1.5, m: 1.0, g: 9.8 }
+            }
+        ];
+
+        // حالة الفيديو والمشغل
+        const player = {
+            currentTime: 0,
+            isPlaying: false,
+            playbackRate: 1.0,
+            voiceEnabled: true,
+            lastFrameTime: performance.now(),
+            currentChapterIndex: 0,
+            lastSpokenChapter: -1
+        };
+
+        // المتغيرات الفيزيائية اللحظية
+        const physics = {
+            theta: 0,
+            thetaMaxRad: 45 * Math.PI / 180,
+            L: 1.5,
+            m: 1.0,
+            g: 9.8,
+            omega: 0,
+            v: 0,
+            h: 0,
+            pe: 0,
+            ke: 0,
+            me: 0
+        };
+
+        // عناصر الكانفاس والتحكم المبسط الخالي من الأدوات
+        const canvas = document.getElementById('videoCanvas');
+        const ctx = canvas.getContext('2d');
+        const videoContainer = document.getElementById('videoContainer');
+        const playPauseOverlay = document.getElementById('playPauseOverlay');
+        const overlayIcon = document.getElementById('overlayIcon');
+
+        // نظام صوتي مدمج (Web Audio API) لتزويد فيديو MP4 بمسار صوتي ستيريو عالي النقاء
+        let audioCtx = null;
+        let audioDestinationNode = null;
+
+        function initAudioEngine() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                    audioDestinationNode = audioCtx.createMediaStreamDestination();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // تشغيل نغمة عند مواضع الاتزان أو الفصول لدمجها في فيديو MP4
+        function playChime(freq = 520, duration = 0.15, type = 'sine') {
+            if (!audioCtx || !audioDestinationNode) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                gain.connect(audioDestinationNode); // تمرير الصوت لمسار تسجيل الفيديو
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                console.debug('Audio chime issue:', err);
+            }
+        }
+
+        // محرك التعليق الصوتي المدمج (Web Speech Synthesis)
+        function speakNarrator(text) {
+            if (!player.voiceEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ar-SA';
+                utterance.rate = 0.95 * player.playbackRate;
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                console.debug('SpeechSynthesis issue', err);
+            }
+        }
+        // حساب المتغيرات الفيزيائية بدقة مرتبطة بلحظة الفيديو currentTime
+        function updatePhysicsAtTime(t) {
+            const currentChap = chapters.find(c => t >= c.start && t < c.end) || chapters[chapters.length - 1];
+            player.currentChapterIndex = chapters.indexOf(currentChap);
+
+            const maxRad = (45 * Math.PI) / 180;
+            physics.thetaMaxRad = maxRad;
+            physics.L = 1.5;
+            physics.m = 1.0;
+            physics.g = 9.8;
+
+            const hMax = physics.L * (1 - Math.cos(maxRad));
+            physics.me = physics.m * physics.g * hMax;
+
+            // حساب التردد الطبيعي للبندول: T = 2π√(L/g)
+            const naturalPeriod = 2 * Math.PI * Math.sqrt(physics.L / physics.g); // حوالي 2.45 ثانية
+            const omegaNatural = (2 * Math.PI) / naturalPeriod;
+
+            if (t < 25) {
+                // الفصل 1: في موضع الاستقرار (G0) مع اهتزاز خفيف استعراضي
+                physics.theta = 0.04 * maxRad * Math.sin(t * 3);
+                physics.omega = 0.04 * maxRad * 3 * Math.cos(t * 3);
+            } else if (t >= 25 && t < 55) {
+                // الفصل 2: حركة سحب تدريجية بطيئة لرفع الكرة حتى أقصى زاوية -45 درجة
+                const progress = Math.min(1, (t - 25) / 20);
+                const eased = 0.5 - 0.5 * Math.cos(progress * Math.PI);
+                physics.theta = -maxRad * eased;
+                physics.omega = 0;
+            } else if (t >= 55 && t < 85) {
+                // الفصل 3: ثبات تام عند أقصى ارتفاع لإيضاح KE = 0
+                physics.theta = -maxRad;
+                physics.omega = 0;
+            } else {
+                // الفصول 4 و 5 و 6: إفلات البندول واهتزازه المستمر
+                const swingTime = (t - 85);
+                physics.theta = -maxRad * Math.cos(omegaNatural * swingTime);
+                physics.omega = maxRad * omegaNatural * Math.sin(omegaNatural * swingTime);
+            }
+
+            // حساب الارتفاع والسرعة والطاقتين اللحظيتين
+            physics.h = physics.L * (1 - Math.cos(physics.theta));
+            physics.pe = physics.m * physics.g * physics.h;
+            physics.v = physics.L * physics.omega;
+            physics.ke = Math.max(0, physics.me - physics.pe);
+
+            // نطق التعليق الصوتي عند دخول فصل جديد
+            if (player.currentChapterIndex !== player.lastSpokenChapter) {
+                player.lastSpokenChapter = player.currentChapterIndex;
+                speakNarrator(currentChap.subtitle);
+                playChime(660, 0.25, 'triangle'); // نغمة انتقال الفصل في الفيديو
+            }
+        }
+
+        // تنسيق الوقت بصيغة (MM:SS)
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = Math.floor(seconds % 60);
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+        // رسم إطار الفيديو الكامل بجودة 1280x720 على الكانفاس
+        function renderVideoFrame() {
+            const w = canvas.width;
+            const h = canvas.height;
+
+            // 1. مسح الكانفاس ورسم خلفية الورقة المسطرة المدرسية
+            ctx.fillStyle = '#faf8f2';
+            ctx.fillRect(0, 0, w, h);
+
+            // خطوط أفقية زرقاء (سطور الدفتر المدرسي)
+            ctx.strokeStyle = 'rgba(147, 197, 253, 0.45)';
+            ctx.lineWidth = 1.2;
+            for (let y = 30; y < h; y += 30) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(w, y);
+                ctx.stroke();
+            }
+
+            // خط الهامش الأيمن الوردي
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.40)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(w - 70, 0);
+            ctx.lineTo(w - 70, h);
+            ctx.stroke();
+
+            // ترويسة الفيديو الداخلية والشارات العلوية
+            ctx.fillStyle = '#1e293b';
+            ctx.font = 'bold 22px Cairo';
+            ctx.textAlign = 'right';
+            ctx.fillText('حفظ الطاقة الميكانيكية في البندول البسيط • دراسة تفاعلية', w - 90, 42);
+
+            // شارة الفصل الحالي
+            const curChap = chapters[player.currentChapterIndex];
+            ctx.font = 'bold 15px Cairo';
+            ctx.fillStyle = '#4338ca';
+            ctx.fillText(curChap.title, w - 90, 68);
+
+            // تايم كود وشارة MP4 في الزاوية اليسرى
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.beginPath();
+            ctx.roundRect(40, 20, 215, 42, 8);
+            ctx.fill();
+            ctx.fillStyle = '#34d399';
+            ctx.font = 'bold 16px monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(`MP4  ${formatTime(player.currentTime)} / 03:00`, 147, 47);
+
+            // ==========================================
+            // 3. الجزء الأيمن: محاكاة البندول البسيط (الشكل 34)
+            // ==========================================
+            const pivotX = 420;
+            const pivotY = 120;
+            const visualL = 290; // مقياس رسم طول الخيط
+
+            const bobX = pivotX + visualL * Math.sin(physics.theta);
+            const bobY = pivotY + visualL * Math.cos(physics.theta);
+            const restX = pivotX;
+            const restY = pivotY + visualL;
+            const projY = pivotY + visualL * Math.cos(physics.theta);
+
+            // السقف وحامل التعليق
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(pivotX - 70, pivotY - 16, 140, 16);
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(pivotX - 70, pivotY - 16, 140, 16);
+
+            for (let i = -60; i <= 50; i += 12) {
+                ctx.beginPath();
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 1.5;
+                ctx.moveTo(pivotX + i, pivotY - 16);
+                ctx.lineTo(pivotX + i + 12, pivotY);
+                ctx.stroke();
+            }
+
+            // مسار حركة الثقل المتقطع
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.8)';
+            ctx.lineWidth = 1.5;
+            ctx.arc(pivotX, pivotY, visualL, Math.PI / 2 - physics.thetaMaxRad, Math.PI / 2 + physics.thetaMaxRad);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // خط موضع الاستقرار الرأسي المتقطع
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(pivotX, pivotY);
+            ctx.lineTo(pivotX, restY + 25);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // المستوى المرجعي لقياس h (PE = 0)
+            ctx.beginPath();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = 'rgba(2, 132, 199, 0.6)';
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(pivotX - 220, restY);
+            ctx.lineTo(pivotX + 220, restY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = 'bold 13px Cairo';
+            ctx.fillStyle = '#0284c7';
+            ctx.textAlign = 'right';
+            ctx.fillText('المستوى المرجعي (PE = 0)', pivotX - 80, restY - 8);
+
+            // موضع الاستقرار G0
+            ctx.beginPath();
+            ctx.arc(restX, restY, 13, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.5)';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.fill();
+            ctx.stroke();
+            ctx.font = 'bold 12px Cairo';
+            ctx.fillStyle = '#334155';
+            ctx.textAlign = 'center';
+            ctx.fillText('G₀', restX, restY + 22);
+
+            // المسقط الأفقي L'
+            ctx.beginPath();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = 'rgba(225, 29, 72, 0.8)';
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(pivotX, projY);
+            ctx.lineTo(bobX, projY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // سهم الارتفاع الرأسي h
+            if (Math.abs(restY - projY) > 8) {
+                const arrowX = pivotX + (bobX >= pivotX ? 1 : -1) * (visualL * Math.sin(physics.thetaMaxRad) + 24);
+                
+                ctx.beginPath();
+                ctx.setLineDash([2, 2]);
+                ctx.strokeStyle = 'rgba(15, 23, 42, 0.25)';
+                ctx.moveTo(bobX, bobY);
+                ctx.lineTo(arrowX, bobY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.beginPath();
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2;
+                ctx.moveTo(arrowX, restY);
+                ctx.lineTo(arrowX, projY);
+                ctx.stroke();
+
+                // رؤوس سهم h
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.moveTo(arrowX, restY);
+                ctx.lineTo(arrowX - 4, restY - 6);
+                ctx.lineTo(arrowX + 4, restY - 6);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(arrowX, projY);
+                ctx.lineTo(arrowX - 4, projY + 6);
+                ctx.lineTo(arrowX + 4, projY + 6);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.font = 'bold 12px Cairo';
+                ctx.textAlign = 'center';
+                ctx.fillText('h = L(1 - cos θ)', arrowX + (bobX >= pivotX ? 52 : -52), (restY + projY) / 2 + 4);
+            }
+            // زاوية الاهتزاز θ عند النقطة O'
+            const arcRadius = 45;
+            ctx.beginPath();
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2.5;
+            const startAng = Math.PI / 2;
+            const endAng = Math.PI / 2 + physics.theta;
+            ctx.arc(pivotX, pivotY, arcRadius, Math.min(startAng, endAng), Math.max(startAng, endAng));
+            ctx.stroke();
+
+            ctx.font = 'bold 14px Cairo';
+            ctx.fillStyle = '#b45309';
+            ctx.textAlign = 'center';
+            const midA = startAng + physics.theta / 2;
+            ctx.fillText('θ', pivotX + (arcRadius + 18) * Math.cos(midA), pivotY + (arcRadius + 18) * Math.sin(midA));
+
+            // توضيح المسقط L' والطول L
+            ctx.font = 'bold 12px Cairo';
+            ctx.fillStyle = '#334155';
+            ctx.textAlign = 'right';
+            ctx.fillText("L' = L cos θ", pivotX - 18, (pivotY + projY) / 2 + 4);
+
+            // خيط البندول المعلق L
+            ctx.beginPath();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 3;
+            ctx.moveTo(pivotX, pivotY);
+            ctx.lineTo(bobX, bobY);
+            ctx.stroke();
+
+            ctx.font = 'bold 15px Cairo';
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('L', (pivotX + bobX) / 2 - 16, (pivotY + bobY) / 2);
+
+            // ثقل البندول m
+            const bobRadius = 18;
+            const grad = ctx.createRadialGradient(bobX - 4, bobY - 4, 3, bobX, bobY, bobRadius);
+            grad.addColorStop(0, '#e0f2fe');
+            grad.addColorStop(0.4, '#38bdf8');
+            grad.addColorStop(1, '#0284c7');
+
+            ctx.beginPath();
+            ctx.arc(bobX, bobY, bobRadius, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.font = 'bold 13px Cairo';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.fillText('m', bobX, bobY + 5);
+
+            // متجه السرعة v
+            if (Math.abs(physics.v) > 0.08) {
+                const vLen = Math.min(65, Math.abs(physics.v) * 20) * Math.sign(physics.v);
+                const vx = bobX + vLen * Math.cos(physics.theta);
+                const vy = bobY - vLen * Math.sin(physics.theta);
+
+                ctx.beginPath();
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 3;
+                ctx.moveTo(bobX, bobY);
+                ctx.lineTo(vx, vy);
+                ctx.stroke();
+
+                // رأس سهم السرعة
+                ctx.fillStyle = '#059669';
+                ctx.beginPath();
+                const hAngle = Math.atan2(vy - bobY, vx - bobX);
+                ctx.moveTo(vx, vy);
+                ctx.lineTo(vx - 10 * Math.cos(hAngle - Math.PI / 6), vy - 10 * Math.sin(hAngle - Math.PI / 6));
+                ctx.lineTo(vx - 10 * Math.cos(hAngle + Math.PI / 6), vy - 10 * Math.sin(hAngle + Math.PI / 6));
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.font = 'bold 14px Cairo';
+                ctx.fillStyle = '#047857';
+                ctx.fillText('v', vx + (vx > bobX ? 12 : -12), vy);
+            }
+
+            // نقطة التعليق O'
+            ctx.beginPath();
+            ctx.arc(pivotX, pivotY, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#d97706';
+            ctx.fill();
+            ctx.font = 'bold 14px Cairo';
+            ctx.fillStyle = '#b45309';
+            ctx.textAlign = 'right';
+            ctx.fillText("O'", pivotX - 10, pivotY - 4);
+
+            // ==========================================
+            // 4. بطاقة قانون حفظ الطاقة المهتزة مع البندول
+            // ==========================================
+            const isAtMax = (physics.me > 0.001) && (physics.ke / physics.me < 0.05 || Math.abs(physics.theta) / physics.thetaMaxRad > 0.94);
+            const isAtEquil = (physics.me > 0.001) && !isAtMax && (physics.pe / physics.me < 0.06 || Math.abs(physics.theta) / physics.thetaMaxRad < 0.12);
+
+            const cardW = 280;
+            const cardH = 75;
+            let cardX = bobX - cardW / 2;
+            let cardY = bobY + bobRadius + 18;
+
+            // حماية البطاقة من الخروج من الكانفاس
+            if (cardX < 20) cardX = 20;
+            if (cardX + cardW > 760) cardX = 760 - cardW;
+            if (cardY + cardH > 580) cardY = bobY - bobRadius - cardH - 14;
+
+            // خيط إرشادي للبطاقة
+            const cardBorderColor = isAtMax ? '#0284c7' : (isAtEquil ? '#059669' : '#d97706');
+            ctx.beginPath();
+            ctx.setLineDash([2, 2]);
+            ctx.strokeStyle = cardBorderColor;
+            ctx.lineWidth = 1.5;
+            ctx.moveTo(bobX, bobY + bobRadius);
+            ctx.lineTo(cardX + cardW / 2, cardY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // خلفية البطاقة
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.97)';
+            ctx.strokeStyle = cardBorderColor;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(cardX, cardY, cardW, cardH, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            const cMidX = cardX + cardW / 2;
+            ctx.font = 'bold 11px Cairo';
+            ctx.textAlign = 'center';
+
+            if (isAtMax) {
+                ctx.fillStyle = '#dc2626';
+                ctx.fillText('⚡ أقصى ارتفاع: السرعة = 0 وتختفي طاقة الحركة (KE = 0)', cMidX, cardY + 18);
+                ctx.font = 'bold 15px Cairo';
+                ctx.fillStyle = '#0369a1';
+                ctx.fillText('ME = PE + 0 (صفر)', cMidX, cardY + 42);
+                ctx.font = 'bold 12px Cairo';
+                ctx.fillStyle = '#475569';
+                ctx.fillText('ME = mgL(1 - cos θₘ) + 0', cMidX, cardY + 62);
+            } else if (isAtEquil) {
+                ctx.fillStyle = '#dc2626';
+                ctx.fillText('⚡ موضع الاتزان: الارتفاع h = 0 وتختفي طاقة الوضع (PE = 0)', cMidX, cardY + 18);
+                ctx.font = 'bold 15px Cairo';
+                ctx.fillStyle = '#047857';
+                ctx.fillText('ME = 0 (صفر) + KE', cMidX, cardY + 42);
+                ctx.font = 'bold 12px Cairo';
+                ctx.fillStyle = '#475569';
+                ctx.fillText('ME = 0 + ½mv²', cMidX, cardY + 62);
+            } else {
+                ctx.fillStyle = '#d97706';
+                ctx.fillText('🔄 أثناء التأرجح: تبادل لحظي مستمر (PE ⇄ KE)', cMidX, cardY + 18);
+                ctx.font = 'bold 15px Cairo';
+                ctx.fillStyle = '#b45309';
+                ctx.fillText('ME = PE + KE', cMidX, cardY + 42);
+                ctx.font = 'bold 12px Cairo';
+                ctx.fillStyle = '#475569';
+                ctx.fillText('ME = mgL(1 - cos θ) + ½mv²', cMidX, cardY + 62);
+            }
+            // ==========================================
+            // 5. الجزء الأيسر العلوي: أعمدة الطاقة الثلاثة الرأسية
+            // ==========================================
+            const panelX = 810;
+            const panelY = 90;
+            const panelW = 430;
+
+            // إطار لوحة موازين الطاقة
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(panelX, panelY, panelW, 190, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = 'bold 14px Cairo';
+            ctx.fillStyle = '#1e293b';
+            ctx.textAlign = 'right';
+            ctx.fillText('موازين الطاقة اللحظية (أعمدة المقارنة)', panelX + panelW - 16, panelY + 26);
+
+            const peH = (physics.pe / physics.me) * 110;
+            const keH = (physics.ke / physics.me) * 110;
+            const meH = 110;
+
+            // عمود 1: طاقة الوضع PE
+            const col1X = panelX + 70;
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(col1X - 18, panelY + 45, 36, 110);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillRect(col1X - 18, panelY + 45 + (110 - peH), 36, peH);
+            ctx.strokeStyle = '#0369a1';
+            ctx.strokeRect(col1X - 18, panelY + 45, 36, 110);
+            ctx.font = 'bold 12px Cairo';
+            ctx.textAlign = 'center';
+            ctx.fillText('طاقة الوضع', col1X, panelY + 170);
+            ctx.fillStyle = '#0284c7';
+            ctx.fillText('PE (J)', col1X, panelY + 185);
+
+            // عمود 2: طاقة الحركة KE
+            const col2X = panelX + 215;
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(col2X - 18, panelY + 45, 36, 110);
+            ctx.fillStyle = '#059669';
+            ctx.fillRect(col2X - 18, panelY + 45 + (110 - keH), 36, keH);
+            ctx.strokeStyle = '#047857';
+            ctx.strokeRect(col2X - 18, panelY + 45, 36, 110);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('طاقة الحركة', col2X, panelY + 170);
+            ctx.fillStyle = '#059669';
+            ctx.fillText('KE (J)', col2X, panelY + 185);
+
+            // عمود 3: الطاقة الميكانيكية ME (ثابتة 100%)
+            const col3X = panelX + 360;
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(col3X - 18, panelY + 45, 36, 110);
+            ctx.fillStyle = '#d97706';
+            ctx.fillRect(col3X - 18, panelY + 45, 36, meH);
+            ctx.strokeStyle = '#b45309';
+            ctx.strokeRect(col3X - 18, panelY + 45, 36, 110);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillText('الكلية ME', col3X, panelY + 170);
+            ctx.fillStyle = '#d97706';
+            ctx.fillText('(ثابتة)', col3X, panelY + 185);
+
+            // ==========================================
+            // 6. الجزء الأيسر السفلي: منحنى الطاقة (الشكل 35)
+            // ==========================================
+            const curveY = 295;
+            const curveH = 270;
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(panelX, curveY, panelW, curveH, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = 'bold 14px Cairo';
+            ctx.fillStyle = '#1e293b';
+            ctx.textAlign = 'right';
+            ctx.fillText('منحنى تبادل الطاقة مع الزاوية (شكل 35)', panelX + panelW - 16, curveY + 26);
+
+            const cOriginX = panelX + panelW / 2;
+            const cOriginY = curveY + curveH - 45;
+            const cPlotW = panelW - 80;
+            const cPlotH = 170;
+
+            // المحاور الإحداثية للمنحنى
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cOriginX, cOriginY);
+            ctx.lineTo(cOriginX, curveY + 45); // محور E
+            ctx.moveTo(panelX + 35, cOriginY);
+            ctx.lineTo(panelX + panelW - 35, cOriginY); // محور θ
+            ctx.stroke();
+
+            ctx.font = 'bold 12px Cairo';
+            ctx.fillStyle = '#334155';
+            ctx.textAlign = 'right';
+            ctx.fillText('E (الطاقة)', cOriginX - 8, curveY + 52);
+            ctx.textAlign = 'left';
+            ctx.fillText('θ (الزاوية)', panelX + panelW - 30, cOriginY + 16);
+
+            // خط الطاقة الكلية الأفقي ME (ثابت)
+            const meLineY = cOriginY - cPlotH * 0.85;
+            ctx.beginPath();
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 3;
+            ctx.moveTo(panelX + 45, meLineY);
+            ctx.lineTo(panelX + panelW - 45, meLineY);
+            ctx.stroke();
+            ctx.fillStyle = '#b45309';
+            ctx.fillText('ME', panelX + panelW - 40, meLineY + 4);
+
+            // رسم منحنى PE(θ) ومنحنى KE(θ)
+            const curveSteps = 50;
+            const xSpread = cPlotW / 2;
+
+            // 1. رسم منحنى الوضع PE
+            ctx.beginPath();
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 2.5;
+            for (let i = 0; i <= curveSteps; i++) {
+                const ratio = (i / curveSteps) * 2 - 1;
+                const thVal = ratio * physics.thetaMaxRad;
+                const peVal = physics.m * physics.g * (physics.L * (1 - Math.cos(thVal)));
+                const px = cOriginX + ratio * xSpread;
+                const py = cOriginY - (peVal / physics.me) * (cPlotH * 0.85);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // 2. رسم منحنى الحركة KE
+            ctx.beginPath();
+            ctx.strokeStyle = '#059669';
+            ctx.lineWidth = 2.5;
+            for (let i = 0; i <= curveSteps; i++) {
+                const ratio = (i / curveSteps) * 2 - 1;
+                const thVal = ratio * physics.thetaMaxRad;
+                const peVal = physics.m * physics.g * (physics.L * (1 - Math.cos(thVal)));
+                const keVal = Math.max(0, physics.me - peVal);
+                const px = cOriginX + ratio * xSpread;
+                const py = cOriginY - (keVal / physics.me) * (cPlotH * 0.85);
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+
+            // النقطتان اللحظيتان المتزامنتان على المنحنى البياني
+            const curRatio = Math.max(-1, Math.min(1, physics.theta / physics.thetaMaxRad));
+            const livePlotX = cOriginX + curRatio * xSpread;
+            const livePeY = cOriginY - (physics.pe / physics.me) * (cPlotH * 0.85);
+            const liveKeY = cOriginY - (physics.ke / physics.me) * (cPlotH * 0.85);
+
+            // نقطة الوضع الحالية
+            ctx.beginPath();
+            ctx.arc(livePlotX, livePeY, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#0284c7';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // نقطة الحركة الحالية
+            ctx.beginPath();
+            ctx.arc(livePlotX, liveKeY, 6, 0, Math.PI * 2);
+            ctx.fillStyle = '#059669';
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // خط رأسي واصل يوضح أن ME = PE + KE
+            ctx.beginPath();
+            ctx.setLineDash([2, 3]);
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.5)';
+            ctx.moveTo(livePlotX, cOriginY);
+            ctx.lineTo(livePlotX, meLineY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            // ==========================================
+            // 7. شريط الترجمة والتعليق الإيضاحي أسفل إطار الفيديو
+            // ==========================================
+            const subBarH = 80;
+            const subBarY = h - subBarH - 15;
+            const subBarW = w - 80;
+
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.93)';
+            ctx.beginPath();
+            ctx.roundRect(40, subBarY, subBarW, subBarH, 12);
+            ctx.fill();
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+
+            // أيقونة الشرح والتعليق
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 15px Cairo';
+            ctx.textAlign = 'right';
+            ctx.fillText('🎙️ الشرح الصوتي والمفاهيم العلمية:', w - 70, subBarY + 28);
+
+            // نص الترجمة والشرح المتزامن للفصل الحالي
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 16px Cairo';
+            ctx.fillText(curChap.subtitle, w - 70, subBarY + 56);
+        }
+
+        // حلقة المشغل الرئيسية (Player Loop)
+        function playerLoop(timestamp) {
+            const dt = (timestamp - player.lastFrameTime) / 1000;
+            player.lastFrameTime = timestamp;
+
+            if (player.isPlaying) {
+                player.currentTime += dt * player.playbackRate;
+                if (player.currentTime >= VIDEO_DURATION) {
+                    player.currentTime = VIDEO_DURATION;
+                    player.isPlaying = false;
+                }
+            }
+
+            // تحديث الحسابات الفيزيائية ورسم إطار الفيديو المتكامل
+            updatePhysicsAtTime(player.currentTime);
+            renderVideoFrame();
+
+            requestAnimationFrame(playerLoop);
+        }
+
+        // التحكم البسيط: النقر المباشر على الفيديو للتشغيل أو الإيقاف المؤقت بدون أي أدوات مشوشة
+        function togglePlayback() {
+            initAudioEngine();
+            player.isPlaying = !player.isPlaying;
+            if (player.isPlaying && player.currentTime >= VIDEO_DURATION) {
+                player.currentTime = 0;
+                player.lastSpokenChapter = -1;
+            }
+
+            if (overlayIcon && playPauseOverlay) {
+                overlayIcon.className = player.isPlaying ? 'fa-solid fa-play' : 'fa-solid fa-pause';
+                playPauseOverlay.style.opacity = '1';
+                setTimeout(() => {
+                    playPauseOverlay.style.opacity = '0';
+                }, 400);
+            }
+
+            if (player.isPlaying) {
+                speakNarrator(chapters[player.currentChapterIndex].subtitle);
+            } else if ('speechSynthesis' in window) {
+                window.speechSynthesis.pause();
+            }
+        }
+
+        if (videoContainer) {
+            videoContainer.addEventListener('click', togglePlayback);
+        }
+
+        // بدء تشغيل الفيديو تلقائياً عند تحميل الصفحة
+        window.onload = function() {
+            initAudioEngine();
+            player.isPlaying = true;
+            requestAnimationFrame(playerLoop);
+        };
+    </script>
+</body>
+</html>

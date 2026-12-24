@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد فيديو شورت: عزم القوة والأبواب</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0b0f19;
+            color: #f8fafc;
+        }
+        /* نسبة الشورت 9:16 */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 380px;
+            aspect-ratio: 9 / 16;
+            background: #000;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.7), 0 0 20px rgba(99, 102, 241, 0.2);
+            border: 2px solid #334155;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .progress-bar {
+            transition: width 0.1s linear;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-6 flex flex-col items-center justify-center">
+
+    <!-- شريط الرأس -->
+    <header class="text-center mb-5 max-w-xl">
+        <div class="inline-flex items-center gap-2 bg-indigo-950/80 border border-indigo-700/50 px-3 py-1 rounded-full text-indigo-300 text-xs font-bold mb-2">
+            <span>🎬 مولد فيديو شورتس دقيقة واحدة (60 ثانية)</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            حالات عزم القوة على الباب (Torque Shorts)
+        </h1>
+        <div class="inline-block mt-2 px-3 py-1 bg-amber-400/10 border border-amber-400/30 rounded-lg text-amber-300 font-bold text-xs sm:text-sm">
+            👨‍🏫 إعداد: معلّم الفيزياء أ. محمد السيد عبدالله
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 mt-2">
+            شاهد العرض التوضيحي بالرسوم الفيزيائية المتحركة والحالات الأربع بالخلفية المسطرة والدوران الأفقي، ثم قم بتنزيل الفيديو مباشرة بصيغة MP4/WebM.
+        </p>
+    </header>
+
+    <div class="flex flex-col lg:flex-row items-center justify-center gap-6 w-full max-w-5xl">
+        
+        <!-- شاشة الهاتف الذكي التي تعرض الشورت -->
+        <div class="video-wrapper relative flex-shrink-0">
+            <!-- الكانفاس الحقيقي لرسم الفيديو بجودة 1080x1920 -->
+            <canvas id="shortsCanvas" width="1080" height="1920"></canvas>
+
+            <!-- طبقة شريط تقدم الفيديو العلوي -->
+            <div class="absolute top-3 left-3 right-3 h-1.5 bg-white/20 rounded-full overflow-hidden z-20">
+                <div id="videoProgress" class="h-full bg-red-600 rounded-full w-0"></div>
+            </div>
+
+            <!-- علامة الشورت والوقت المتبقي -->
+            <div class="absolute top-7 left-4 right-4 flex items-center justify-between text-xs font-bold z-20 pointer-events-none">
+                <span class="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md text-red-500 flex items-center gap-1.5 border border-white/10">
+                    <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> SHORTS
+                </span>
+                <span id="timeBadge" class="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md text-white font-mono border border-white/10">
+                    00:00 / 01:00
+                </span>
+            </div>
+
+            <!-- مؤشر التسجيل النشط -->
+            <div id="recIndicator" class="hidden absolute top-7 left-1/2 -translate-x-1/2 bg-red-600 text-white text-[11px] font-black px-3 py-0.5 rounded-full z-30 uppercase tracking-widest animate-pulse shadow-lg">
+                ● جارٍ التسجيل والتصدير
+            </div>
+        </div>
+
+        <!-- لوحة التحكم وتفاصيل الفيديو -->
+        <div class="w-full max-w-md bg-slate-900/90 border border-slate-800 p-5 rounded-2xl shadow-xl flex flex-col gap-4">
+            <div>
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    لوحة تحكم وتصدير الفيديو
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">
+                    يمكنك تشغيل ومعاينة المشهد مباشرة، أو تسجيل المشهد كاملاً وتنزيله تلقائياً.
+                </p>
+            </div>
+
+            <!-- أزرار التشغيل والتسجيل -->
+            <div class="grid grid-cols-2 gap-3">
+                <button id="btnPlayPause" onclick="togglePlay()" class="flex items-center justify-center gap-2 py-3 px-4 bg-slate-800 hover:bg-slate-700 text-white rounded-xl font-bold text-sm transition active:scale-95 border border-slate-700">
+                    <span id="playIcon">▶ تشغيل المعاينة</span>
+                </button>
+                <button id="btnRecord" onclick="startRecordingAndExport()" class="flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white rounded-xl font-bold text-sm transition shadow-lg shadow-red-600/30 active:scale-95">
+                    <span>🔴 تسجيل وتنزيل MP4</span>
+                </button>
+            </div>
+
+            <!-- قائمة الفصول المشروحة بالفيديو (الدقيقة الكاملة) -->
+            <div class="bg-slate-950/70 p-3 rounded-xl border border-slate-800/80 text-xs">
+                <div class="font-bold text-slate-300 mb-2">مخطط دقيقة الشورت (Timeline):</div>
+                <div class="space-y-1.5 text-slate-400">
+                    <div class="flex items-center justify-between p-1 rounded hover:bg-slate-800/50 cursor-pointer" onclick="jumpToSecond(0)">
+                        <span class="text-indigo-400 font-bold">00:00 - 00:08</span>
+                        <span>مقدمة: ما هو سر دوران الأبواب؟</span>
+                    </div>
+                    <div class="flex items-center justify-between p-1 rounded hover:bg-slate-800/50 cursor-pointer" onclick="jumpToSecond(8)">
+                        <span class="text-emerald-400 font-bold">00:08 - 00:20</span>
+                        <span>الحالة 1: قوة عمودية بعيدة (يدور الباب)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-1 rounded hover:bg-slate-800/50 cursor-pointer" onclick="jumpToSecond(20)">
+                        <span class="text-rose-400 font-bold">00:20 - 00:32</span>
+                        <span>الحالة 2: قوة موازية للمحور (لا يدور)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-1 rounded hover:bg-slate-800/50 cursor-pointer" onclick="jumpToSecond(32)">
+                        <span class="text-amber-400 font-bold">00:32 - 00:44</span>
+                        <span>الحالة 3: خط القوة يمر بالمحور (لا يدور)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-1 rounded hover:bg-slate-800/50 cursor-pointer" onclick="jumpToSecond(44)">
+                        <span class="text-purple-400 font-bold">00:44 - 00:54</span>
+                        <span>الحالة 4: القوة عند المفصلة (لا يدور)</span>
+                    </div>
+                    <div class="flex items-center justify-between p-1 rounded hover:bg-slate-800/50 cursor-pointer" onclick="jumpToSecond(54)">
+                        <span class="text-cyan-400 font-bold">00:54 - 01:00</span>
+                        <span>الخلاصة والقانون: τ = r · F · sin(θ)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- مربع إشعار الحالة والتسجيل -->
+            <div id="statusAlert" class="bg-indigo-950/40 border border-indigo-800/60 p-3 rounded-xl text-xs text-indigo-300 leading-relaxed">
+                💡 <strong>نصيحة:</strong> انقر فوق "تسجيل وتنزيل MP4" ليقوم النظام بتوليد كامل الدقيقة وتنزيلها تلقائياً إلى مجلد التنزيلات بجودة شورت عالية الدقة جاهزة للنشر على يوتيوب وتيك توك وإنستغرام!
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // المتغيرات العامة للمحاكاة والتسجيل
+        const canvas = document.getElementById('shortsCanvas');
+        const ctx = canvas.getContext('2d');
+        const TOTAL_DURATION = 60; // 60 ثانية بالضبط
+        let currentTime = 0;
+        let isPlaying = true;
+        let lastTimestamp = 0;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let isRecording = false;
+
+        // نظام أصوات فيزيائية خفيفة مدمج بواسطة Web Audio API (بدون روابط خارجية)
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBeep(freq = 440, type = 'sine', duration = 0.15) {
+            try {
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch(e) {}
+        }
+
+        // أبعاد المشهد في Canvas
+        const W = 1080;
+        const H = 1920;
+
+        // دالة تحديد المرحلة الزمنية الحالية (Scenes)
+        function getCurrentScene(t) {
+            if (t < 8) {
+                return { id: 0, name: 'intro', progress: t / 8 };
+            } else if (t < 20) {
+                return { id: 1, name: 'case1', progress: (t - 8) / 12 };
+            } else if (t < 28) {
+                return { id: 2, name: 'case2', progress: (t - 20) / 8 };
+            } else if (t < 40) {
+                return { id: 3, name: 'case3', progress: (t - 28) / 12 };
+            } else if (t < 52) {
+                return { id: 4, name: 'case4', progress: (t - 40) / 12 };
+            } else {
+                return { id: 5, name: 'outro', progress: (t - 52) / 8 };
+            }
+        }
+
+        // رسم خلفية ورق مسطر أنيق (Notebook Lined Paper)
+        function drawBackground() {
+            // لون الورقة الطبيعي (عاجي مائل للبياض كدفتر ملاحظات فيزيائي راقٍ)
+            ctx.fillStyle = '#fdfbf7';
+            ctx.fillRect(0, 0, W, H);
+
+            // تظليل خفيف على حواف الورقة لمنح عمق ثلاثي الأبعاد
+            const edgeGrad = ctx.createLinearGradient(0, 0, 0, H);
+            edgeGrad.addColorStop(0, 'rgba(0,0,0,0.03)');
+            edgeGrad.addColorStop(0.5, 'rgba(0,0,0,0)');
+            edgeGrad.addColorStop(1, 'rgba(0,0,0,0.06)');
+            ctx.fillStyle = edgeGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // تسطير أفقي (خطوط دفتر زرقاء ناعمة)
+            const lineSpacing = 48; // المسافة بين كل سطر وسطر
+            ctx.strokeStyle = '#c5d7ed';
+            ctx.lineWidth = 2.2;
+            ctx.setLineDash([]);
+
+            for (let y = 140; y < H - 80; y += lineSpacing) {
+                ctx.beginPath();
+                ctx.moveTo(70, y);
+                ctx.lineTo(W - 70, y);
+                ctx.stroke();
+            }
+
+            // خط الهامش العمودي الأيمن (خط مزدوج بلون وردي/أحمر كالكشكول المدرسي)
+            const marginX = W - 110;
+            ctx.strokeStyle = '#f87171';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(marginX, 0);
+            ctx.lineTo(marginX, H);
+            ctx.stroke();
+
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = '#fca5a5';
+            ctx.beginPath();
+            ctx.moveTo(marginX - 7, 0);
+            ctx.lineTo(marginX - 7, H);
+            ctx.stroke();
+
+            // شريط علوي توثيقي دائم باسم معد المادة
+            ctx.save();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 30px Cairo, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText("📚 إعداد معلّم الفيزياء: أ. محمد السيد عبدالله", 120, 95);
+
+            ctx.font = 'bold 26px Cairo, sans-serif';
+            ctx.fillStyle = '#64748b';
+            ctx.textAlign = 'right';
+            ctx.fillText("فيزياء الصف العاشر / الحادي عشر - عزم القوة", marginX - 30, 95);
+            ctx.restore();
+        }
+
+        // رسم سهم قوة بأسلوب فيزيائي ثلاثي الأبعاد مع رأس سهم وتوهج
+        function drawVectorArrow(fromX, fromY, toX, toY, label, color = '#2563eb', pulse = 0) {
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.18)';
+            ctx.shadowBlur = 8;
+
+            // خط السهم
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 12 + pulse * 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(fromX, fromY);
+            ctx.lineTo(toX, toY);
+            ctx.stroke();
+
+            // رأس السهم
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            const headlen = 40;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.closePath();
+            ctx.fill();
+
+            // نص الرمز F
+            ctx.font = 'bold 50px Cairo, serif';
+            ctx.fillStyle = color;
+            const midX = (fromX + toX) / 2;
+            const midY = (fromY + toY) / 2;
+            ctx.fillText(label, midX + Math.cos(angle - Math.PI/2) * 55 - 20, midY + Math.sin(angle - Math.PI/2) * 55);
+            ctx.restore();
+        }
+
+        // دالة رسم الباب مع دعم الدوران الأفقي (Horizontal Rotation Angle)
+        function drawDoorModel(centerX, centerY, horizontalRotateAngleDeg, forceType, animPulse) {
+            ctx.save();
+            ctx.translate(centerX, centerY);
+
+            // 1. إطار الباب والجدار الخلفي بالألوان المدرسية المطابقة
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(-210, -320, 420, 640);
+
+            // خط الأرضية
+            ctx.beginPath();
+            ctx.moveTo(-440, 320);
+            ctx.lineTo(440, 320);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            // 2. محور الدوران (المفصلات على اليمين)
+            const hingeX = 160;
+            ctx.fillStyle = '#64748b';
+            // مفصلة علوية
+            ctx.fillRect(hingeX - 10, -220, 20, 65);
+            ctx.strokeRect(hingeX - 10, -220, 20, 65);
+            // مفصلة سفلية
+            ctx.fillRect(hingeX - 10, 140, 20, 65);
+            ctx.strokeRect(hingeX - 10, 140, 20, 65);
+
+            // خط منقط يوضح محور الدوران الرأسي الذي يدور حوله الباب أفقياً
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([12, 10]);
+            ctx.beginPath();
+            ctx.moveTo(hingeX, -380);
+            ctx.lineTo(hingeX, 380);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // تسمية المحور
+            ctx.fillStyle = '#b91c1c';
+            ctx.font = 'bold 30px Cairo';
+            ctx.textAlign = 'center';
+            ctx.fillText("محور الدوران (المفصلات)", hingeX, -395);
+
+            // 3. درفة الباب مع دوران أفقي حقيقي 3D Perspective Horizontal Open
+            // نحسب نسبة الإسقاط الأفقي للباب بناءً على زاوية دورانه الأفقية
+            const rad = (horizontalRotateAngleDeg * Math.PI) / 180;
+            const fullDoorW = 340;
+            const doorH = 600;
+
+            // العرض الظاهري الأفقي للباب نتيجة دورانه أفقياً نحو المشاهد
+            const projW = fullDoorW * Math.cos(rad);
+            // الإزاحة الرأسية الطفيفة الناتجة عن المنظور المنظوري للفتح الأفقي
+            const persSkewY = Math.sin(rad) * 45;
+
+            ctx.save();
+            ctx.translate(hingeX, 0); // الارتكاز عند المفصلة
+
+            // إحداثيات أوجه الباب مع الدوران الأفقي
+            const pTopRight = { x: 0, y: -doorH / 2 };
+            const pBottomRight = { x: 0, y: doorH / 2 };
+            const pTopLeft = { x: -projW, y: -doorH / 2 + persSkewY };
+            const pBottomLeft = { x: -projW, y: doorH / 2 + persSkewY };
+
+            // وجه الباب الخشبي المطابق للصورة الأصلية
+            const doorGrad = ctx.createLinearGradient(-projW, 0, 0, 0);
+            doorGrad.addColorStop(0, '#e7d8b8');
+            doorGrad.addColorStop(0.7, '#d8c49e');
+            doorGrad.addColorStop(1, '#c5ad83');
+
+            ctx.fillStyle = doorGrad;
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 5;
+
+            // رسم وجه الباب الرئيسي
+            ctx.beginPath();
+            ctx.moveTo(pTopLeft.x, pTopLeft.y);
+            ctx.lineTo(pTopRight.x, pTopRight.y);
+            ctx.lineTo(pBottomRight.x, pBottomRight.y);
+            ctx.lineTo(pBottomLeft.x, pBottomLeft.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // رسم حافة سمك الباب في الأعلى والجانب الأيسر
+            const thickness = 22 * (1 - Math.sin(rad)*0.3);
+            ctx.fillStyle = '#c5b088';
+            ctx.beginPath();
+            ctx.moveTo(pTopLeft.x, pTopLeft.y);
+            ctx.lineTo(pTopLeft.x - thickness, pTopLeft.y + 10);
+            ctx.lineTo(pBottomLeft.x - thickness, pBottomLeft.y + 10);
+            ctx.lineTo(pBottomLeft.x, pBottomLeft.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // خط مقبض الباب العرضي
+            const handleMidY = persSkewY * 0.5;
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(pBottomLeft.x, 30 + handleMidY);
+            ctx.lineTo(0, 0);
+            ctx.stroke();
+
+            // مقبض الباب الدائري الذهبي
+            const handleX = pBottomLeft.x + 35;
+            const handleY = 30 + handleMidY;
+            ctx.fillStyle = '#ca8a04';
+            ctx.beginPath();
+            ctx.arc(handleX, handleY, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // مؤشر قوس الدوران الأفقي للباب عند الحركة
+            if (Math.abs(horizontalRotateAngleDeg) > 4) {
+                ctx.save();
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 5;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath();
+                ctx.ellipse(0, 315, fullDoorW, 70, 0, Math.PI, Math.PI - rad, true);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // سهم اتجاه الدوران الأفقي
+                ctx.fillStyle = '#0284c7';
+                ctx.beginPath();
+                ctx.arc(-projW, 315 + persSkewY * 0.25, 9, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 4. رسم سهم القوة F لكل حالة وفقاً لوضع الباب
+            if (forceType === 1) {
+                // الحالة 1: قوة عمودية تسحب الباب وتدوره أفقياً للخارج
+                drawVectorArrow(handleX, handleY, handleX - 210, handleY + 60, "F القوة", "#16a34a", animPulse);
+
+                // إبراز ذراع القوة r (المسافة الأفقية من المفصلة حتى نقطة التأثير)
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 4;
+                ctx.setLineDash([6, 6]);
+                ctx.beginPath();
+                ctx.moveTo(0, handleY + 80);
+                ctx.lineTo(handleX, handleY + 80);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                
+                ctx.fillStyle = '#0369a1';
+                ctx.font = 'bold 32px Cairo';
+                ctx.textAlign = 'center';
+                ctx.fillText("ذراع القوة r ≠ 0", handleX / 2, handleY + 125);
+
+            } else if (forceType === 2) {
+                // الحالة 2: قوة رأسية موازية لمحور المفصلة الرأسي (لأعلى)
+                drawVectorArrow(handleX, handleY, handleX, handleY - 220, "F القوة", "#dc2626", animPulse);
+            } else if (forceType === 3) {
+                // الحالة 3: قوة يتجه خط عملها نحو المفصلات مباشرة
+                drawVectorArrow(handleX, handleY, -30, 10, "F القوة", "#d97706", animPulse);
+            } else if (forceType === 4) {
+                // الحالة 4: القوة عند المفصلة مباشرة
+                drawVectorArrow(0, 0, -180, 0, "F القوة", "#9333ea", animPulse);
+            }
+
+            ctx.restore(); // استرجاع بعد دوران الباب أفقياً
+            ctx.restore(); // استرجاع أصل الكانفاس
+        }
+
+        // رسم محتوى الشورت والنصوص التوضيحية الأكاديمية
+        function renderSceneContent(scene, t) {
+            const pulse = (Math.sin(t * 8) + 1) / 2;
+
+            if (scene.name === 'intro') {
+                // المقدمة (0 - 8 ثوانٍ)
+                ctx.save();
+                ctx.textAlign = 'center';
+
+                drawBadge("⚡ فيزياء العزم والدوران ⚡", "#f59e0b", 250);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 68px Cairo';
+                ctx.fillText("متى يدور الباب ومتى لا يدور؟", W / 2, 360);
+
+                ctx.fillStyle = '#334155';
+                ctx.font = 'bold 40px Cairo';
+                ctx.fillText("سؤال اختبار وزاري مهم في عزم القوة (Torque)", W / 2, 440);
+
+                // استعراض دوران أفقي جميل للباب ذهاباً وإياباً
+                const cycleAngle = Math.abs(Math.sin(t * 2.5)) * 40;
+                drawDoorModel(W / 2, 1040, cycleAngle, 1, pulse);
+
+                // بطاقة القانون
+                drawRoundedCard(90, 1490, 900, 250, '#ffffff', '#cbd5e1');
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 42px Cairo';
+                ctx.fillText("القانون الفيزيائي الحاكم للعزم:", W / 2, 1565);
+                ctx.fillStyle = '#2563eb';
+                ctx.font = '900 60px monospace';
+                ctx.fillText("τ = r · F · sin(θ)", W / 2, 1655);
+                ctx.restore();
+
+            } else if (scene.name === 'case1') {
+                // الحالة 1: دوران أفقي ممتاز (8 - 20 ثانية)
+                ctx.save();
+                ctx.textAlign = 'center';
+
+                drawBadge("الحالة الأولى (تدور) - الخيار الصحيح ✓", "#16a34a", 240);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 62px Cairo';
+                ctx.fillText("قوة عمودية بعيدة عن المحور", W / 2, 345);
+
+                // دوران أفقي تدريجي وواضح للباب
+                const openAngle = Math.min(scene.progress * 60, 48) + Math.sin(t * 5) * 3;
+                drawDoorModel(W / 2, 980, openAngle, 1, pulse);
+
+                // بطاقة الشرح
+                drawRoundedCard(80, 1420, 920, 360, '#f0fdf4', '#86efac');
+                
+                ctx.fillStyle = '#15803d';
+                ctx.font = '900 52px Cairo';
+                ctx.fillText("✅ النتيجة: يدور الباب أفقياً بأقصى عزم!", W / 2, 1495);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 37px Cairo';
+                ctx.fillText("1. ذراع القوة r له قيمة عظمى (المسافة عن المفصلات)", W / 2, 1570);
+                ctx.fillText("2. الزاوية عمودية: sin(90°) = 1", W / 2, 1635);
+                
+                ctx.fillStyle = '#047857';
+                ctx.font = '900 48px monospace';
+                ctx.fillText("τ = r · F · sin(90°) ≠ 0  (أقصى عزم تدويري)", W / 2, 1715);
+                ctx.restore();
+
+            } else if (scene.name === 'case2') {
+                // الحالة 2: موازية للمحور (20 - 28 ثانية)
+                ctx.save();
+                ctx.textAlign = 'center';
+
+                drawBadge("الحالة الثانية (لا تدور)", "#dc2626", 240);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 62px Cairo';
+                ctx.fillText("قوة موازية لمحور الدوران الرأسي", W / 2, 345);
+
+                // محاولة رفع لأعلى فقط دون أي دوران أفقي
+                const liftY = Math.sin(t * 18) * 5;
+                drawDoorModel(W / 2, 980 + liftY, 0, 2, pulse);
+
+                drawRoundedCard(80, 1420, 920, 360, '#fef2f2', '#fca5a5');
+                
+                ctx.fillStyle = '#b91c1c';
+                ctx.font = '900 52px Cairo';
+                ctx.fillText("❌ النتيجة: لا يدور الباب إطلاقاً!", W / 2, 1495);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 37px Cairo';
+                ctx.fillText("• اتجاه القوة موازٍ لمحور المفصلات الرأسية", W / 2, 1570);
+                ctx.fillText("• لا يتولد أي مركبة أفقية لإحداث دوران", W / 2, 1635);
+                
+                ctx.fillStyle = '#dc2626';
+                ctx.font = '900 48px monospace';
+                ctx.fillText("العزم: τ = 0", W / 2, 1715);
+                ctx.restore();
+
+            } else if (scene.name === 'case3') {
+                // الحالة 3: يمر بالمحور (28 - 40 ثانية)
+                ctx.save();
+                ctx.textAlign = 'center';
+
+                drawBadge("الحالة الثالثة (لا تدور)", "#d97706", 240);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 62px Cairo';
+                ctx.fillText("خط عمل القوة يمر بمحور الدوران", W / 2, 345);
+
+                // اهتزاز ضغط خفيف باتجاه المفصلة
+                const pushX = Math.sin(t * 20) * 3;
+                drawDoorModel(W / 2 + pushX, 980, 0, 3, pulse);
+
+                drawRoundedCard(80, 1420, 920, 360, '#fffbeb', '#fde68a');
+                
+                ctx.fillStyle = '#b45309';
+                ctx.font = '900 52px Cairo';
+                ctx.fillText("❌ النتيجة: لا يدور الباب إطلاقاً!", W / 2, 1495);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 37px Cairo';
+                ctx.fillText("• خط عمل القوة يتجه مباشرة إلى المفصلات", W / 2, 1570);
+                ctx.fillText("• ذراع القوة العمودي ينعدم تماماً: r = 0", W / 2, 1635);
+                
+                ctx.fillStyle = '#d97706';
+                ctx.font = '900 48px monospace';
+                ctx.fillText("τ = 0 · F = 0", W / 2, 1715);
+                ctx.restore();
+
+            } else if (scene.name === 'case4') {
+                // الحالة 4: عند المفصلة (40 - 52 ثانية)
+                ctx.save();
+                ctx.textAlign = 'center';
+
+                drawBadge("الحالة الرابعة (لا تدور)", "#7c3aed", 240);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 62px Cairo';
+                ctx.fillText("نقطة تأثير القوة عند المفصلة مباشرة", W / 2, 345);
+
+                drawDoorModel(W / 2, 980, 0, 4, pulse);
+
+                drawRoundedCard(80, 1420, 920, 360, '#faf5ff', '#d8b4fe');
+                
+                ctx.fillStyle = '#6d28d9';
+                ctx.font = '900 52px Cairo';
+                ctx.fillText("❌ النتيجة: لا يدور الباب إطلاقاً!", W / 2, 1495);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 37px Cairo';
+                ctx.fillText("• نقطة التأثير تقع على محور الدوران نفسه", W / 2, 1570);
+                ctx.fillText("• المسافة عن المحور معدومة: r = 0", W / 2, 1635);
+                
+                ctx.fillStyle = '#7c3aed';
+                ctx.font = '900 48px monospace';
+                ctx.fillText("τ = 0 N·m", W / 2, 1715);
+                ctx.restore();
+
+            } else if (scene.name === 'outro') {
+                // الخاتمة والتلخيص النهائي (52 - 60 ثانية)
+                ctx.save();
+                ctx.textAlign = 'center';
+
+                drawBadge("خلاصة الدرس والفيزياء", "#2563eb", 230);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 66px Cairo';
+                ctx.fillText("متى ينعدم عزم القوة (τ = 0)؟", W / 2, 340);
+
+                drawRoundedCard(80, 420, 920, 860, '#ffffff', '#93c5fd');
+
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 44px Cairo';
+                ctx.fillText("1. إذا كان خط عمل القوة موازياً لمحور الدوران", W / 2, 530);
+
+                ctx.fillStyle = '#d97706';
+                ctx.fillText("2. إذا كان خط عمل القوة ماراً بمحور الدوران", W / 2, 650);
+
+                ctx.fillStyle = '#7c3aed';
+                ctx.fillText("3. إذا كانت نقطة التأثير على المحور (r = 0)", W / 2, 770);
+
+                ctx.fillStyle = '#16a34a';
+                ctx.fillText("4. يدور فقط عندما تبعد القوة بزاوية فعالة", W / 2, 890);
+
+                // مربع القانون الذهبي
+                drawRoundedCard(120, 980, 840, 240, '#eff6ff', '#3b82f6');
+                ctx.fillStyle = '#1e3a8a';
+                ctx.font = 'bold 40px Cairo';
+                ctx.fillText("قانون عزم القوة العام:", W / 2, 1055);
+                ctx.fillStyle = '#1d4ed8';
+                ctx.font = '900 65px monospace';
+                ctx.fillText("τ = r · F · sin(θ)", W / 2, 1150);
+
+                // لافتة التقدير لمعلم الفيزياء
+                drawRoundedCard(100, 1370, 880, 310, '#fefce8', '#facc15');
+                ctx.fillStyle = '#854d0e';
+                ctx.font = '900 52px Cairo';
+                ctx.fillText("إعداد معلّم الفيزياء:", W / 2, 1460);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 58px Cairo';
+                ctx.fillText("أ. محمد السيد عبدالله", W / 2, 1550);
+                ctx.fillStyle = '#64748b';
+                ctx.font = 'bold 36px Cairo';
+                ctx.fillText("شكراً لمتابعتكم وللتميز العلمي المستمر 🌟", W / 2, 1630);
+                ctx.restore();
+            }
+        }
+
+        // رسم شارة علوية ملونة
+        function drawBadge(text, color, y) {
+            ctx.save();
+            ctx.textAlign = 'center';
+            drawRoundedCard(W/2 - 270, y - 48, 540, 76, color, 'transparent');
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 36px Cairo';
+            ctx.fillText(text, W / 2, y + 4);
+            ctx.restore();
+        }
+
+        // رسم بطاقة مدورة كخلفية ناعمة للشرح
+        function drawRoundedCard(x, y, w, h, fill, stroke) {
+            ctx.save();
+            ctx.beginPath();
+            const r = 24;
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+            
+            // ظل خفيف للبطاقة
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
+            ctx.shadowBlur = 14;
+            ctx.shadowOffsetY = 6;
+
+            if (fill) {
+                ctx.fillStyle = fill;
+                ctx.fill();
+            }
+            if (stroke && stroke !== 'transparent') {
+                ctx.shadowColor = 'transparent';
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 3.5;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        // حلقة الرسم والتحديث الرئيسية
+        function animate(timestamp) {
+            if (!lastTimestamp) lastTimestamp = timestamp;
+            const delta = (timestamp - lastTimestamp) / 1000;
+            lastTimestamp = timestamp;
+
+            if (isPlaying) {
+                currentTime += delta;
+                if (currentTime >= TOTAL_DURATION) {
+                    currentTime = TOTAL_DURATION;
+                    if (isRecording) {
+                        stopRecording();
+                    }
+                    currentTime = 0; // إعادة البدء تلقائياً
+                }
+            }
+
+            // تحديث واجهة المستخدم العلوية
+            const progressRatio = currentTime / TOTAL_DURATION;
+            document.getElementById('videoProgress').style.width = (progressRatio * 100) + '%';
+            
+            const mins = Math.floor(currentTime / 60);
+            const secs = Math.floor(currentTime % 60);
+            document.getElementById('timeBadge').innerText = 
+                `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')} / 01:00`;
+
+            // تنفيذ الرسم على الكانفاس
+            drawBackground();
+            const scene = getCurrentScene(currentTime);
+            renderSceneContent(scene, currentTime);
+
+            requestAnimationFrame(animate);
+        }
+
+        // التحكم بالتشغيل والإيقاف
+        function togglePlay() {
+            initAudio();
+            isPlaying = !isPlaying;
+            document.getElementById('playIcon').innerText = isPlaying ? '⏸ إيقاف مؤقت' : '▶ تشغيل المعاينة';
+        }
+
+        function jumpToSecond(sec) {
+            initAudio();
+            currentTime = sec;
+            playBeep(520, 'sine', 0.1);
+        }
+
+        // تسجيل وتنزيل الشورت كملف فيديو بصيغة MP4/WebM
+        function startRecordingAndExport() {
+            initAudio();
+            if (isRecording) return;
+
+            // إعادة الفيديو للبداية للتسجيل الكامل
+            currentTime = 0;
+            isPlaying = true;
+            isRecording = true;
+            recordedChunks = [];
+
+            document.getElementById('recIndicator').classList.remove('hidden');
+            document.getElementById('btnRecord').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('statusAlert').innerHTML = `
+                <div class="flex items-center gap-2 text-amber-400 font-bold">
+                    <span class="animate-spin text-base">⏳</span> جارٍ الآن تسجيل الدقيقة كاملة في الخلفية بأعلى دقة... يرجى الانتظار لحين اكتمال الـ 60 ثانية.
+                </div>
+            `;
+
+            playBeep(880, 'triangle', 0.3);
+
+            // التقاط التدفق من الكانفاس بمعدل 30 إطاراً في الثانية
+            const stream = canvas.captureStream(30);
+
+            // تحديد ترميز الفيديو المتاح بالمتصفح
+            let mimeType = 'video/mp4;codecs=avc1.42E01E';
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/mp4';
+            }
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/webm;codecs=vp9';
+            }
+            if (!MediaRecorder.isTypeSupported(mimeType)) {
+                mimeType = 'video/webm';
+            }
+
+            try {
+                mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: mimeType,
+                    videoBitsPerSecond: 8000000 // 8 Mbps لجودة 1080p نقية جداً
+                });
+            } catch(e) {
+                mediaRecorder = new MediaRecorder(stream);
+            }
+
+            mediaRecorder.ondataavailable = function(e) {
+                if (e.data.size > 0) {
+                    recordedChunks.push(e.data);
+                }
+            };
+
+            mediaRecorder.onstop = function() {
+                const blob = new Blob(recordedChunks, { type: mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                // تسمية الملف بـ MP4 لسهولة الرفع
+                a.download = `Torque_Physics_Shorts_60s.${mimeType.includes('mp4') ? 'mp4' : 'webm'}`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                }, 100);
+
+                isRecording = false;
+                document.getElementById('recIndicator').classList.add('hidden');
+                document.getElementById('btnRecord').classList.remove('opacity-50', 'cursor-not-allowed');
+                document.getElementById('statusAlert').innerHTML = `
+                    <div class="text-emerald-400 font-bold">
+                        🎉 اكتمل تسجيل الفيديو وتم تنزيله بنجاح إلى جهازك بصيغة الشورت عالية الدقة!
+                    </div>
+                `;
+                playBeep(659, 'sine', 0.4);
+            };
+
+            mediaRecorder.start();
+
+            // إيقاف التسجيل تلقائياً بعد انتهاء الدقيقة
+            const checkEnd = setInterval(() => {
+                if (currentTime >= TOTAL_DURATION - 0.2) {
+                    clearInterval(checkEnd);
+                    stopRecording();
+                }
+            }, 300);
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+        }
+
+        // بدء الرسوم المتحركة بعد تحميل الصفحة
+        window.onload = function() {
+            requestAnimationFrame(animate);
+        };
+    </script>
+</body>
+</html>
