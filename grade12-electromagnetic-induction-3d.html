@@ -779,6 +779,113 @@
             galvTexture.needsUpdate = true;
         }
 
+
+        /* --- مصباح ثلاثي الأبعاد: قاعدة وساق ومقبس وزجاجة وفتيل وتوهج وإضاءة نقطية --- */
+        let lampBulbMat, lampFilamentMat, lampGlowMat, lampGlowMesh, lampLight;
+        let lampBrightness = 0;
+
+        function createLamp(position) {
+            const lampGroup = new THREE.Group();
+            lampGroup.position.copy(position);
+
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.34, 0.42, 0.14, 28),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.45 })
+            );
+            base.position.y = 0.07;
+            base.castShadow = true;
+            base.receiveShadow = true;
+            lampGroup.add(base);
+
+            const stem = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.065, 0.065, 0.4, 14),
+                new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.7 })
+            );
+            stem.position.y = 0.34;
+            stem.castShadow = true;
+            lampGroup.add(stem);
+
+            const socket = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.16, 0.19, 0.27, 20),
+                new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.3, metalness: 0.75 })
+            );
+            socket.position.y = 0.65;
+            socket.castShadow = true;
+            lampGroup.add(socket);
+
+            // فتيل حلزوني داخل الزجاجة
+            const filamentPts = [];
+            for (let i = 0; i <= 60; i++) {
+                const a = (i / 60) * Math.PI * 8;
+                filamentPts.push(new THREE.Vector3(Math.cos(a) * 0.11, 0.94 + (i / 60) * 0.26, Math.sin(a) * 0.11));
+            }
+            lampFilamentMat = new THREE.MeshStandardMaterial({
+                color: 0x78350f, emissive: 0xffa726, emissiveIntensity: 0, roughness: 0.4
+            });
+            const filament = new THREE.Mesh(
+                new THREE.TubeGeometry(new THREE.CatmullRomCurve3(filamentPts), 90, 0.016, 6, false),
+                lampFilamentMat
+            );
+            lampGroup.add(filament);
+
+            // زجاجة المصباح: مادة باعثة تتغير شدتها مع الإضاءة
+            lampBulbMat = new THREE.MeshStandardMaterial({
+                color: 0xfff7d6, emissive: 0xffc233, emissiveIntensity: 0,
+                transparent: true, opacity: 0.38, roughness: 0.15, metalness: 0.05
+            });
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 28, 22), lampBulbMat);
+            bulb.position.y = 1.08;
+            bulb.scale.y = 1.15;
+            lampGroup.add(bulb);
+
+            // هالة توهج حول المصباح
+            lampGlowMat = new THREE.MeshBasicMaterial({
+                color: 0xffd166, transparent: true, opacity: 0,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            lampGlowMesh = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), lampGlowMat);
+            lampGlowMesh.position.y = 1.08;
+            lampGroup.add(lampGlowMesh);
+
+            // إضاءة نقطية تنير ما حول المصباح عند اشتعاله
+            lampLight = new THREE.PointLight(0xffc966, 0, 6.5, 2);
+            lampLight.position.y = 1.08;
+            lampGroup.add(lampLight);
+
+            // طرفا توصيل على القاعدة لربط الأسلاك
+            const termMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, roughness: 0.25, metalness: 0.85 });
+            [-0.3, 0.3].forEach(x => {
+                const term = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), termMat);
+                term.position.set(x, 0.16, 0.18);
+                lampGroup.add(term);
+            });
+
+            scene.add(lampGroup);
+            return lampGroup;
+        }
+
+        // تحديث شدة إضاءة المصباح (0 = منطفئ، 1 = أقصى إضاءة) بتنعيم بسيط
+        function updateLampBrightness(target) {
+            const clamped = Math.max(0, Math.min(1, target));
+            lampBrightness += (clamped - lampBrightness) * 0.3;
+            if (clamped === 0 && lampBrightness < 0.01) lampBrightness = 0;
+            if (!lampBulbMat) return;
+            lampBulbMat.emissiveIntensity = lampBrightness * 2.6;
+            lampBulbMat.opacity = 0.38 + lampBrightness * 0.37;
+            lampFilamentMat.emissiveIntensity = lampBrightness * 3.5;
+            lampGlowMat.opacity = lampBrightness * 0.45;
+            lampGlowMesh.scale.setScalar(1 + lampBrightness * 0.35);
+            lampLight.intensity = lampBrightness * 2.8;
+        }
+
+        function addLampWire(points, colorHex) {
+            const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+            scene.add(new THREE.Mesh(
+                new THREE.TubeGeometry(curve, 36, 0.028, 8, false),
+                new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 })
+            ));
+        }
+
         function initThreeScene() {
             const container = document.getElementById('canvas-container');
             clock = new THREE.Clock();
@@ -1002,6 +1109,11 @@
                 new THREE.TubeGeometry(wireCurveB, 32, 0.032, 8, false),
                 new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
             ));
+
+            /* --- مصباح متصل بسلكين بطرفي الملف (بالتوازي مع الجلفانومتر) --- */
+            createLamp(new THREE.Vector3(0.72, 0, 1.68));
+            addLampWire([[-0.07, 1.93, -0.15], [0.05, 1.6, 0.85], [0.32, 0.7, 1.78], [0.42, 0.16, 1.86]], 0xdc2626);
+            addLampWire([[-0.07, 0.28, 0.15], [0.12, 0.14, 1.05], [0.7, 0.1, 1.72], [1.02, 0.16, 1.86]], 0x334155);
 
             /* --- جزيئات التيار الحثي المتوهجة في الأسلاك والملف --- */
             const pGeo = new THREE.SphereGeometry(0.052, 10, 10);
@@ -1280,6 +1392,9 @@
 
             const absEmf = Math.abs(state.displayEmf);
             playInductionTone(absEmf);
+
+            // إضاءة المصباح تتناسب مع |emf|؛ وينطفئ تماماً عند سكون المغناطيس (emf = 0)
+            updateLampBrightness(Math.abs(state.emf) < 0.04 ? 0 : Math.min(1, Math.abs(state.emf) / 2.0));
 
             if (state.displayEmf > 0.12) {
                 galvLedPosMat.color.setHex(0x34ffb5);

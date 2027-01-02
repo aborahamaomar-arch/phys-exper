@@ -388,6 +388,10 @@
 
     <!-- الشريط السفلي: شرح المعلم وأزرار التنقل بين المشاهد -->
     <footer class="fixed bottom-0 left-0 right-0 z-20 p-2.5 sm:p-4 pointer-events-none flex flex-col items-center gap-2">
+        <!-- تنبيه المصباح المؤشر -->
+        <div class="glass-panel rounded-full px-3 py-1 text-[10px] sm:text-[11px] font-bold text-amber-200 pointer-events-none text-center">
+            💡 المصباح مؤشر بصري لقيمة التدفق Φ فقط؛ فالتدفق الثابت وحده لا يولّد تيارًا فعليًا.
+        </div>
         <!-- صندوق شرح المعلم -->
         <div class="glass-panel rounded-2xl px-4 py-2.5 max-w-3xl w-full pointer-events-auto border-amber-400/35">
             <div class="flex items-start gap-3">
@@ -1026,6 +1030,113 @@
             meterTexture.needsUpdate = true;
         }
 
+
+        /* --- مصباح ثلاثي الأبعاد: قاعدة وساق ومقبس وزجاجة وفتيل وتوهج وإضاءة نقطية --- */
+        let lampBulbMat, lampFilamentMat, lampGlowMat, lampGlowMesh, lampLight;
+        let lampBrightness = 0;
+
+        function createLamp(position) {
+            const lampGroup = new THREE.Group();
+            lampGroup.position.copy(position);
+
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.34, 0.42, 0.14, 28),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35, metalness: 0.45 })
+            );
+            base.position.y = 0.07;
+            base.castShadow = true;
+            base.receiveShadow = true;
+            lampGroup.add(base);
+
+            const stem = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.065, 0.065, 0.4, 14),
+                new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.3, metalness: 0.7 })
+            );
+            stem.position.y = 0.34;
+            stem.castShadow = true;
+            lampGroup.add(stem);
+
+            const socket = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.16, 0.19, 0.27, 20),
+                new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.3, metalness: 0.75 })
+            );
+            socket.position.y = 0.65;
+            socket.castShadow = true;
+            lampGroup.add(socket);
+
+            // فتيل حلزوني داخل الزجاجة
+            const filamentPts = [];
+            for (let i = 0; i <= 60; i++) {
+                const a = (i / 60) * Math.PI * 8;
+                filamentPts.push(new THREE.Vector3(Math.cos(a) * 0.11, 0.94 + (i / 60) * 0.26, Math.sin(a) * 0.11));
+            }
+            lampFilamentMat = new THREE.MeshStandardMaterial({
+                color: 0x78350f, emissive: 0xffa726, emissiveIntensity: 0, roughness: 0.4
+            });
+            const filament = new THREE.Mesh(
+                new THREE.TubeGeometry(new THREE.CatmullRomCurve3(filamentPts), 90, 0.016, 6, false),
+                lampFilamentMat
+            );
+            lampGroup.add(filament);
+
+            // زجاجة المصباح: مادة باعثة تتغير شدتها مع الإضاءة
+            lampBulbMat = new THREE.MeshStandardMaterial({
+                color: 0xfff7d6, emissive: 0xffc233, emissiveIntensity: 0,
+                transparent: true, opacity: 0.38, roughness: 0.15, metalness: 0.05
+            });
+            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.34, 28, 22), lampBulbMat);
+            bulb.position.y = 1.08;
+            bulb.scale.y = 1.15;
+            lampGroup.add(bulb);
+
+            // هالة توهج حول المصباح
+            lampGlowMat = new THREE.MeshBasicMaterial({
+                color: 0xffd166, transparent: true, opacity: 0,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            lampGlowMesh = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 18), lampGlowMat);
+            lampGlowMesh.position.y = 1.08;
+            lampGroup.add(lampGlowMesh);
+
+            // إضاءة نقطية تنير ما حول المصباح عند اشتعاله
+            lampLight = new THREE.PointLight(0xffc966, 0, 6.5, 2);
+            lampLight.position.y = 1.08;
+            lampGroup.add(lampLight);
+
+            // طرفا توصيل على القاعدة لربط الأسلاك
+            const termMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, roughness: 0.25, metalness: 0.85 });
+            [-0.3, 0.3].forEach(x => {
+                const term = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 12), termMat);
+                term.position.set(x, 0.16, 0.18);
+                lampGroup.add(term);
+            });
+
+            scene.add(lampGroup);
+            return lampGroup;
+        }
+
+        // تحديث شدة إضاءة المصباح (0 = منطفئ، 1 = أقصى إضاءة) بتنعيم بسيط
+        function updateLampBrightness(target) {
+            const clamped = Math.max(0, Math.min(1, target));
+            lampBrightness += (clamped - lampBrightness) * 0.3;
+            if (clamped === 0 && lampBrightness < 0.01) lampBrightness = 0;
+            if (!lampBulbMat) return;
+            lampBulbMat.emissiveIntensity = lampBrightness * 2.6;
+            lampBulbMat.opacity = 0.38 + lampBrightness * 0.37;
+            lampFilamentMat.emissiveIntensity = lampBrightness * 3.5;
+            lampGlowMat.opacity = lampBrightness * 0.45;
+            lampGlowMesh.scale.setScalar(1 + lampBrightness * 0.35);
+            lampLight.intensity = lampBrightness * 2.8;
+        }
+
+        function addLampWire(points, colorHex) {
+            const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+            scene.add(new THREE.Mesh(
+                new THREE.TubeGeometry(curve, 36, 0.028, 8, false),
+                new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.4 })
+            ));
+        }
+
         function initThreeScene() {
             const container = document.getElementById('canvas-container');
             clock = new THREE.Clock();
@@ -1284,6 +1395,15 @@
                 new THREE.TubeGeometry(cableCurve, 24, 0.032, 8, false),
                 new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 })
             ));
+
+            /* --- مصباح مؤشر بصري لقيمة التدفق، موصّل بأسلاك بجهاز قياس التدفق --- */
+            createLamp(new THREE.Vector3(1.02, 0, 1.72));
+            addLampWire([[0.72, 0.16, 1.9], [1.35, 0.1, 1.55], [1.85, 0.18, 0.95], [2.05, 0.28, 0.78]], 0xd97706);
+            addLampWire([[1.32, 0.16, 1.9], [1.75, 0.12, 1.4], [2.2, 0.2, 0.9], [2.42, 0.3, 0.72]], 0x334155);
+            const lampLabel = createTextSprite('مؤشر بصري Φ', 'rgba(120, 53, 15, 0.92)', '#fde68a', 40);
+            lampLabel.sprite.position.set(1.02, 1.82, 1.72);
+            lampLabel.sprite.scale.set(1.3, 0.42, 1);
+            scene.add(lampLabel.sprite);
 
             setupInteractions(renderer.domElement);
         }
@@ -1553,6 +1673,9 @@
 
             drawFluxmeterDial(state.displayFluxMwb, maxFluxMwb);
             updateHUD(phys);
+
+            // إضاءة المصباح (مؤشر بصري) تتناسب مع |Φ| الحالية نسبةً إلى أقصاها عند θ=0°، وتنطفئ عند θ=90°
+            updateLampBrightness(maxFluxMwb > 0.0001 ? Math.min(1, Math.abs(phys.fluxMwb) / maxFluxMwb) : 0);
 
             // إضاءة مؤشرات LED على جهاز قياس التدفق
             if (state.displayFluxMwb > 0.1) {
