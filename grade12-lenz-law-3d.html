@@ -355,6 +355,57 @@
                     <span>⬆️ شكل (8): إبعاد القطب N للخارج</span>
                     <span class="text-[10px] bg-black/30 px-1.5 py-0.5 rounded-md">تجاذب N→S</span>
                 </button>
+                <div class="text-[11px] font-extrabold text-amber-300 pt-1">مراجعة الدرس 1-1 — رابعًا: حدّد اتجاه التيار الحثي (اضغط الشكل)</div>
+                <!-- شكلا الكتاب (أ) و(ب) بنفس التنسيق والألوان، تفاعليان -->
+                <svg id="review-fig-a" viewBox="0 0 260 112" class="w-full rounded-md cursor-pointer" style="background:#ffffff" role="button" aria-label="حالة أ: القطب الشمالي داخل اللفة ويزاح لليمين">
+                    <rect x="2" y="2" width="256" height="108" fill="none" stroke="#2f7f7a" stroke-width="3"/>
+                    <text x="246" y="20" font-size="13" font-weight="bold" fill="#111">(أ)</text>
+                    <ellipse cx="66" cy="56" rx="33" ry="44" fill="none" stroke="#2b3a8f" stroke-width="2"/>
+                    <g id="review-magnet-a" style="transition:transform 2.6s ease-in-out">
+                        <rect x="82" y="46" width="46" height="20" fill="#d81f3e" stroke="#111"/>
+                        <rect x="128" y="46" width="46" height="20" fill="#3b5bb5" stroke="#111"/>
+                        <text x="90" y="60" font-size="12" font-weight="bold" fill="#fff">N</text>
+                        <text x="162" y="60" font-size="12" font-weight="bold" fill="#fff">S</text>
+                    </g>
+                    <g stroke="#159947" stroke-width="3" fill="none">
+                        <line x1="168" y1="30" x2="222" y2="30"/>
+                        <polyline points="208,20 224,30 208,40"/>
+                    </g>
+                    <text x="150" y="42" font-size="10" fill="#111">إزاحة المغناطيس</text>
+                    <text class="review-current-a" x="60" y="16" font-size="14" font-weight="bold" fill="#c2410c" opacity="0">⊗</text>
+                    <text class="review-current-a" x="60" y="108" font-size="14" font-weight="bold" fill="#c2410c" opacity="0">⊙</text>
+                    <circle id="review-lamp-a" cx="232" cy="90" r="9" fill="#e5e7eb" stroke="#92400e" stroke-width="2"/>
+                    <text x="206" y="108" font-size="9" fill="#92400e">مصباح</text>
+                </svg>
+                <svg id="review-fig-b" viewBox="0 0 260 112" class="w-full rounded-md cursor-pointer" style="background:#ffffff" role="button" aria-label="حالة ب: القطب الجنوبي داخل اللفة ويزاح لليسار">
+                    <rect x="2" y="2" width="256" height="108" fill="none" stroke="#2f7f7a" stroke-width="3"/>
+                    <text x="246" y="20" font-size="13" font-weight="bold" fill="#111">(ب)</text>
+                    <ellipse cx="66" cy="56" rx="33" ry="44" fill="none" stroke="#2b3a8f" stroke-width="2"/>
+                    <g id="review-magnet-b" style="transition:transform 2.6s ease-in-out">
+                        <rect x="82" y="46" width="46" height="20" fill="#3b5bb5" stroke="#111"/>
+                        <rect x="128" y="46" width="46" height="20" fill="#d81f3e" stroke="#111"/>
+                        <text x="90" y="60" font-size="12" font-weight="bold" fill="#fff">S</text>
+                        <text x="162" y="60" font-size="12" font-weight="bold" fill="#fff">N</text>
+                    </g>
+                    <g stroke="#159947" stroke-width="3" fill="none">
+                        <line x1="222" y1="30" x2="168" y2="30"/>
+                        <polyline points="182,20 166,30 182,40"/>
+                    </g>
+                    <text x="150" y="42" font-size="10" fill="#111">إزاحة المغناطيس</text>
+                    <text class="review-current-b" x="60" y="16" font-size="14" font-weight="bold" fill="#c2410c" opacity="0">⊗</text>
+                    <text class="review-current-b" x="60" y="108" font-size="14" font-weight="bold" fill="#c2410c" opacity="0">⊙</text>
+                    <circle id="review-lamp-b" cx="232" cy="90" r="9" fill="#e5e7eb" stroke="#92400e" stroke-width="2"/>
+                    <text x="206" y="108" font-size="9" fill="#92400e">مصباح</text>
+                </svg>
+                <button id="btn-review-a" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-rose-800/80 hover:bg-rose-700 text-white shadow transition flex items-center justify-between">
+                    <span>➡️ حالة (أ): N داخل اللفة ويُزاح لليمين</span>
+                    <span class="text-[10px] bg-black/30 px-1.5 py-0.5 rounded-md">ابتعاد N</span>
+                </button>
+                <button id="btn-review-b" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-blue-800/80 hover:bg-blue-700 text-white shadow transition flex items-center justify-between">
+                    <span>⬅️ حالة (ب): S داخل اللفة ويُزاح لليسار</span>
+                    <span class="text-[10px] bg-black/30 px-1.5 py-0.5 rounded-md">دخول S</span>
+                </button>
+                <div id="review-case-note" class="hidden text-[11px] leading-relaxed bg-amber-400/10 border border-amber-400/35 rounded-xl p-2.5 text-amber-100"></div>
                 <button id="btn-oscillate" class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-purple-800/60 hover:bg-purple-700/80 border border-purple-400/30 text-amber-200 transition">
                     🔄 حركة ترددية مستمرة (إدخال وإخراج)
                 </button>
@@ -2111,6 +2162,47 @@
                 triggerAutoPush(0.72, 2.85, 2.2);
                 showToast('شكل (8): إبعاد القطب N يولّد قطباً جنوبياً S على سطح الملف (تجاذب) وتياراً مع عقارب الساعة ↻.');
             });
+
+            // حالتا مراجعة الدرس 1-1 (رابعًا) من الكتاب، بشكل الكتاب التفاعلي
+            function runReviewCase(which) {
+                if (state.cinemaPlaying) stopCinemaMode();
+                const note = document.getElementById('review-case-note');
+                const magnet = document.getElementById('review-magnet-' + which);
+                const lamp = document.getElementById('review-lamp-' + which);
+                const currents = document.querySelectorAll('.review-current-' + which);
+                // إعادة الشكل لوضعه الابتدائي ثم تحريك المغناطيس في اتجاه سهم الإزاحة
+                magnet.style.transition = 'none';
+                magnet.style.transform = 'translateX(0px)';
+                void magnet.getBoundingClientRect();
+                magnet.style.transition = 'transform 2.6s ease-in-out';
+                magnet.style.transform = which === 'a' ? 'translateX(34px)' : 'translateX(-34px)';
+                currents.forEach(el => el.setAttribute('opacity', '1'));
+                lamp.setAttribute('fill', '#fde047');
+                lamp.style.filter = 'drop-shadow(0 0 7px #facc15)';
+                setTimeout(() => {
+                    currents.forEach(el => el.setAttribute('opacity', '0'));
+                    lamp.setAttribute('fill', '#e5e7eb');
+                    lamp.style.filter = 'none';
+                }, 2800);
+                note.classList.remove('hidden');
+                if (which === 'a') {
+                    // (أ) N داخل اللفة ويبتعد لليمين: التدفق لليسار يقل، فالمجال الحثي لليسار
+                    setPolarity(1);
+                    triggerAutoPush(0.72, 2.85, 2.6);
+                    note.innerHTML = '<strong>حالة (أ):</strong> القطب N داخل اللفة ويُزاح لليمين مبتعدًا، فيقلّ التدفق المغناطيسي المتجه لليسار. بقانون لنز يولّد التيار الحثي مجالًا حثيًا <strong>لليسار</strong> لتعويض النقص، فيكون التيار <strong>مع عقارب الساعة ↻ عند النظر إلى اللفة من جهة المغناطيس</strong> (أعلى اللفة ⊗ داخل الصفحة وأسفلها ⊙ خارجها)، ويصبح وجه اللفة المقابل للمغناطيس قطبًا جنوبيًا S يجذب N المبتعد. المصباح يضيء أثناء الحركة فقط.';
+                    showToast('حالة (أ): ابتعاد N — التيار الحثي مع عقارب الساعة من جهة المغناطيس ↻.');
+                } else {
+                    // (ب) S داخل اللفة ويُدفع لليسار: التدفق لليمين يزداد، فالمجال الحثي لليسار
+                    setPolarity(-1);
+                    triggerAutoPush(2.85, 0.72, 2.6);
+                    note.innerHTML = '<strong>حالة (ب):</strong> القطب S داخل اللفة ويُزاح لليسار داخلًا أكثر، فيزداد التدفق المغناطيسي المتجه لليمين. بقانون لنز يولّد التيار الحثي مجالًا حثيًا <strong>لليسار</strong> لمعاكسة الزيادة، فيكون التيار <strong>مع عقارب الساعة ↻ عند النظر إلى اللفة من جهة المغناطيس</strong> (أعلى اللفة ⊗ داخل الصفحة وأسفلها ⊙ خارجها)، ويصبح وجه اللفة المقابل للمغناطيس قطبًا جنوبيًا S ينافر S الداخل. المصباح يضيء أثناء الحركة فقط.';
+                    showToast('حالة (ب): دخول S — التيار الحثي مع عقارب الساعة من جهة المغناطيس ↻.');
+                }
+            }
+            document.getElementById('btn-review-a').addEventListener('click', () => runReviewCase('a'));
+            document.getElementById('btn-review-b').addEventListener('click', () => runReviewCase('b'));
+            document.getElementById('review-fig-a').addEventListener('click', () => runReviewCase('a'));
+            document.getElementById('review-fig-b').addEventListener('click', () => runReviewCase('b'));
 
             // حركة ترددية مستمرة
             document.getElementById('btn-oscillate').addEventListener('click', () => {
