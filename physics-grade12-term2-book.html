@@ -89,12 +89,23 @@ unicode-bidi:plaintext;pointer-events:none;white-space:pre-wrap}
 .blankBtn.box .ans{top:50%;transform:translateY(-50%);text-align:center}
 .blankBtn.multi .ans{top:2%;text-align:center;line-height:1.9}
 .blankBtn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-#solScrim{position:absolute;inset:0;z-index:7;background:rgba(25,15,40,.38);display:none}
+/* حل المسائل في الهامش الجانبي: لوحة منزلقة من يسار الصفحة بجانب المسألة،
+   فيبقى نص المسألة ظاهرًا على يمينها، وتختفي بضغطة ثانية أو ✕ */
+#solScrim{position:fixed;inset:0;z-index:30;background:transparent;display:none}
 #solScrim.on{display:block}
-#solPanel{position:absolute;z-index:8;left:4%;right:4%;top:4%;max-height:92%;overflow-y:auto;
-background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);
-padding:16px 18px 18px;display:none;touch-action:pan-y;text-align:right}
-#solPanel.on{display:block}
+#solPanel{position:fixed;z-index:31;left:8px;top:max(52px,env(safe-area-inset-top,0px));
+bottom:max(52px,env(safe-area-inset-bottom,0px));width:min(340px,62vw);overflow-y:auto;
+background:var(--panel);color:var(--ink);border:1.5px dashed #8a2d5b;border-radius:14px;
+box-shadow:var(--shadow);padding:14px 16px 16px;touch-action:pan-y;text-align:right;
+transform:translateX(calc(-100% - 16px));transition:transform .28s ease;visibility:hidden}
+#solPanel.on{transform:translateX(0);visibility:visible}
+#solPanel::before{content:"✎ هامش الحل";display:block;font-size:12.5px;font-weight:700;
+color:#8a2d5b;margin-bottom:6px}
+#solBody{counter-reset:solstep}
+#solBody p{counter-increment:solstep;position:relative;padding-right:26px}
+#solBody p::before{content:counter(solstep);position:absolute;right:0;top:4px;width:19px;height:19px;
+border-radius:50%;background:var(--plum);color:#fff;font-size:11px;font-weight:700;
+display:grid;place-items:center}
 #solPanel h3{margin:0 0 10px;padding-left:44px;font-size:17px;color:var(--plum-d)}
 @media (prefers-color-scheme:dark){#solPanel h3{color:var(--pink)}}
 #solPanel p{margin:0 0 8px;font-size:15.5px;line-height:1.9}
