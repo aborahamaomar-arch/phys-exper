@@ -51,6 +51,7 @@ https://aborahamaomar-arch.github.io/phys-exper/
 
 ## ثاني عشر ترم ثاني
 
+- [كتاب ثاني عشر ترم ثاني تفاعلي بالإجابة](https://aborahamaomar-arch.github.io/phys-exper/physics-grade12-term2-book.html)
 - [معمل الفيزياء الافتراضي 3D | التدفق المغناطيسي](https://aborahamaomar-arch.github.io/phys-exper/grade12-magnetic-flux-3d.html)
 - [معمل الفيزياء الافتراضي 3D | الحث الكهرومغناطيسي](https://aborahamaomar-arch.github.io/phys-exper/grade12-electromagnetic-induction-3d.html)
 - [معمل الفيزياء الافتراضي 3D | قانون لنز](https://aborahamaomar-arch.github.io/phys-exper/grade12-lenz-law-3d.html)

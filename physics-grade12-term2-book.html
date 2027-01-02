@@ -1,0 +1,4816 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>كتاب ثاني عشر ترم ثاني تفاعلي بالإجابة</title>
+<style>
+:root{--bg:#e9e2ef;--panel:#ffffff;--ink:#2b2135;--muted:#6f6280;--plum:#7b5a8e;--plum-d:#5d4270;
+--pink:#e3a7bd;--pink-soft:#f7e3ec;--line:#ddd2e6;--chip:#f3edf8;--shadow:0 10px 34px rgba(60,35,90,.25)}
+@media (prefers-color-scheme:dark){:root{--bg:#17121f;--panel:#241a30;--ink:#f0e9f7;--muted:#b3a4c4;
+--line:#3a2c4c;--chip:#2e213d;--pink-soft:#38263f;--shadow:0 10px 34px rgba(0,0,0,.55)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;width:100%;max-width:100%;overflow:hidden}
+body{font-family:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);
+min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;
+padding:8px 8px max(8px,env(safe-area-inset-bottom,0px))}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+/* ورقة الكتاب كاملة داخل الشاشة دائمًا: العرض محكوم بعرض الحاوية الفعلي
+   وبطول الشاشة معًا، فلا تُقصّ الأطراف في السكون ولا أثناء التقليب */
+#stageWrap{position:relative;flex:0 1 auto;max-width:100%;
+width:min(calc(100vw - 16px),calc((100vh - 58px)*0.6970));
+width:min(100%,calc((100dvh - 50px - max(8px,env(safe-area-inset-bottom,0px)))*0.6970));}
+#stage{position:relative;width:100%;max-width:100%;aspect-ratio:521.576/748.347;background:#fff;overflow:visible;
+box-shadow:var(--shadow);touch-action:none;user-select:none;-webkit-user-select:none;
+-webkit-touch-callout:none;cursor:grab}
+#stage.dragging{cursor:grabbing}
+/* حافة أوراق الكتاب المكدّسة: أمامية يسارًا وأسفل، وكعب الكتاب يمينًا (كتاب عربي) */
+#stage::before{content:"";position:absolute;top:3px;bottom:3px;left:-6px;width:6px;z-index:-1;
+background:repeating-linear-gradient(to right,#ffffff 0 1px,#e6ddf0 1px 2px);
+box-shadow:-2px 2px 7px rgba(60,35,90,.20);border-radius:2px 0 0 2px}
+#stage::after{content:"";position:absolute;left:3px;right:3px;bottom:-6px;height:6px;z-index:-1;
+background:repeating-linear-gradient(to bottom,#ffffff 0 1px,#e6ddf0 1px 2px);
+box-shadow:0 3px 7px rgba(60,35,90,.18);border-radius:0 0 2px 2px}
+#pageImg{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+/* ظل تجويف الكعب يمينًا ولمعة الحافة الأمامية يسارًا فوق ورقة الكتاب نفسها */
+#spineShade{position:absolute;inset:0;z-index:1;pointer-events:none;
+background:linear-gradient(to left,rgba(43,28,64,.20),rgba(43,28,64,0) 36px),
+linear-gradient(to right,rgba(43,28,64,.10),rgba(43,28,64,0) 10px)}
+#animCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+#hotLayer{position:absolute;inset:0;z-index:3}
+#stage.flipping #hotLayer{pointer-events:none}
+/* ظل الصفحة المنقلبة على الصفحة التي تحتها */
+#castShadow{position:absolute;top:0;bottom:0;z-index:5;pointer-events:none;display:none;
+background:linear-gradient(to right,rgba(40,20,60,0),rgba(40,20,60,.38) 78%,rgba(40,20,60,0))}
+/* الورقة المنقلبة: شرائح رأسية تنحني حول كعب الكتاب يمينًا */
+#flipWrap{position:absolute;inset:0;z-index:6;pointer-events:none;display:none;transform-origin:100% 50%;overflow:hidden}
+#flipWrap.on{display:block}
+#flipLeaf{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.strip{position:absolute;top:0;height:100%;transform-origin:100% 50%;
+transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;inset:0;overflow:hidden;background-repeat:no-repeat;background-color:#fff;
+backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg);background-color:#fdfbf7}
+.face .paper{position:absolute;inset:0;background:rgba(253,251,247,.87)}
+.face .shade{position:absolute;inset:0;background:#241533;opacity:0}
+.figBtn{position:absolute;padding:0;background:transparent;border-radius:8px;min-height:0}
+.figBtn:focus-visible{outline:2px dashed var(--plum);outline-offset:-2px}
+/* حلول الأسئلة: علامة صغيرة بجانب كل سؤال، وبطاقة الحل فوق الصفحة */
+#solLayer{position:absolute;inset:0;z-index:4;pointer-events:none}
+.solBtn{position:absolute;padding:0;background:transparent;border-radius:8px;min-height:0;pointer-events:auto}
+.solBtn .dot{position:absolute;left:1px;top:1px;width:20px;height:20px;border-radius:50%;
+background:var(--plum);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;
+box-shadow:0 2px 8px rgba(60,35,90,.4);opacity:.9}
+/* أسئلة نهاية الدرس مثل أكمل: نقطة صغيرة، والحل يُكتب على الورقة أسفل السؤال */
+.solBtn.end .dot{left:auto;right:2px;top:2px;width:7px;height:7px;box-shadow:none;opacity:.45}
+.endStrip{position:absolute;z-index:4;pointer-events:auto;display:none;background:rgba(255,253,247,.97);
+ border:1.5px dashed #8a2d5b;border-radius:10px;color:#8a2d5b;font-weight:700;font-size:2.45cqw;
+ line-height:1.5;padding:0.9cqw 1.6cqw;text-align:right;white-space:pre-wrap;unicode-bidi:plaintext}
+.endStrip.small{font-size:2.2cqw}
+.endStrip.on{display:block}
+.solBtn:active{outline:2px dashed var(--plum);outline-offset:-2px}
+.solBtn:focus-visible{outline:2px dashed var(--plum);outline-offset:-2px}
+
+/* فراغات الكتاب: الإجابة تُكتب كلمة كلمة داخل الفراغ نفسه عند الضغط عليه */
+#stage{container-type:inline-size}
+#blankLayer{position:absolute;inset:0;z-index:5;pointer-events:none}
+#stage.flipping #blankLayer{pointer-events:none}
+.blankBtn{position:absolute;padding:0;background:transparent;pointer-events:auto;border-radius:6px;min-height:0}
+.blankBtn .hint{position:absolute;top:1px;right:1px;width:6px;height:6px;border-radius:50%;
+background:var(--plum);opacity:.45;pointer-events:none}
+.blankBtn.open .hint{display:none}
+.blankBtn:focus-visible{outline:2px dashed var(--plum);outline-offset:-2px}
+.blankBtn .ans{position:absolute;left:0;right:0;color:#8a2d5b;font-weight:700;line-height:1.22;
+unicode-bidi:plaintext;pointer-events:none;white-space:pre-wrap}
+.blankBtn.line .ans{bottom:0;text-align:right}
+.blankBtn.cell .ans{top:50%;transform:translateY(-50%);text-align:center;padding:0 2px}
+.blankBtn.box .ans{top:50%;transform:translateY(-50%);text-align:center}
+.blankBtn.multi .ans{top:2%;text-align:center;line-height:1.9}
+.blankBtn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#solScrim{position:absolute;inset:0;z-index:7;background:rgba(25,15,40,.38);display:none}
+#solScrim.on{display:block}
+#solPanel{position:absolute;z-index:8;left:4%;right:4%;top:4%;max-height:92%;overflow-y:auto;
+background:var(--panel);color:var(--ink);border-radius:16px;box-shadow:var(--shadow);
+padding:16px 18px 18px;display:none;touch-action:pan-y;text-align:right}
+#solPanel.on{display:block}
+#solPanel h3{margin:0 0 10px;padding-left:44px;font-size:17px;color:var(--plum-d)}
+@media (prefers-color-scheme:dark){#solPanel h3{color:var(--pink)}}
+#solPanel p{margin:0 0 8px;font-size:15.5px;line-height:1.9}
+#solPanel p.ans{font-weight:700;color:var(--plum-d)}
+@media (prefers-color-scheme:dark){#solPanel p.ans{color:var(--pink)}}
+#solClose{position:absolute;top:10px;left:10px;width:38px;height:38px;border-radius:50%;
+background:var(--chip);font-size:16px;display:grid;place-items:center}
+#loader{position:absolute;inset:0;display:none;place-items:center;background:rgba(255,255,255,.55);
+color:#5d4270;font-weight:700;font-size:16px;z-index:4}
+#loader.on{display:grid}
+#creditBar{flex:0 0 auto;max-width:100%;min-height:34px;padding:5px 14px;border-radius:999px;display:grid;place-items:center;
+background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--line);
+box-shadow:0 4px 16px rgba(60,35,90,.22);backdrop-filter:blur(8px);
+font-size:min(13.5px,3.6vw);font-weight:700;color:var(--plum-d);text-align:center;line-height:1.5;
+pointer-events:none;user-select:none;-webkit-user-select:none}
+@media (prefers-color-scheme:dark){#creditBar{color:var(--pink)}}
+.floatBtn{position:fixed;z-index:20;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 88%,transparent);
+border:1px solid var(--line);color:var(--ink);box-shadow:0 4px 16px rgba(60,35,90,.22);backdrop-filter:blur(8px)}
+.floatBtn:active:not(:disabled){transform:scale(.94)}
+.floatBtn:disabled{opacity:.3}
+#tocBtn{top:max(10px,env(safe-area-inset-top,0px));right:10px;height:36px;padding:0 12px;border-radius:999px;
+font-size:13.5px;font-weight:700}
+#pagePill{position:fixed;z-index:20;top:max(10px,env(safe-area-inset-top,0px));left:10px;height:36px;padding:0 12px;
+border-radius:999px;display:grid;place-items:center;background:color-mix(in srgb,var(--panel) 88%,transparent);
+border:1px solid var(--line);box-shadow:0 4px 16px rgba(60,35,90,.22);backdrop-filter:blur(8px);
+font-size:13.5px;font-weight:700;color:var(--muted)}
+.sideBtn{top:50%;transform:translateY(-50%);width:28px;height:58px;border-radius:12px;font-size:20px;line-height:1;opacity:.62}
+.sideBtn:active:not(:disabled){transform:translateY(-50%) scale(.94)}
+#nextBtn{left:3px}
+#prevBtn{right:3px}
+#scrim{position:fixed;inset:0;background:rgba(25,15,40,.5);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;height:100dvh;width:min(88vw,380px);background:var(--panel);z-index:50;
+box-shadow:var(--shadow);display:none;flex-direction:column;
+padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+#drawer.on{display:flex;animation:drawerIn .3s ease}
+@keyframes drawerIn{from{transform:translateX(105%)}to{transform:none}}
+#drawer h2{margin:0;padding:18px 18px 4px;font-size:19px}
+#drawer .sub{padding:0 18px 12px;color:var(--muted);font-size:13.5px;line-height:1.8;border-bottom:1px solid var(--line)}
+#tocList{overflow-y:auto;padding:8px 10px 20px}
+.tocItem{display:flex;align-items:center;gap:10px;width:100%;text-align:right;padding:11px 12px;border-radius:12px;font-size:15.5px;min-height:44px}
+.tocItem:active{background:var(--chip)}
+.tocItem .pg{margin-right:auto;background:var(--chip);border-radius:8px;padding:2px 9px;font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+.tocItem.ch{font-weight:700;color:var(--plum-d);background:var(--pink-soft);margin-top:10px}
+@media (prefers-color-scheme:dark){.tocItem.ch{color:var(--pink)}}
+.tocItem.cur{outline:2px solid var(--plum)}
+.tocItem .dot{width:9px;height:9px;border-radius:50%;background:var(--plum);flex:0 0 auto}
+.closeX{position:absolute;top:12px;left:12px;width:40px;height:40px;border-radius:50%;background:var(--chip);font-size:17px;display:grid;place-items:center}
+@media (prefers-reduced-motion:reduce){#drawer.on{animation:none}}
+</style>
+</head>
+<body>
+<div id="stageWrap">
+  <div id="stage">
+    <img id="pageImg" alt="صفحة من كتاب الفيزياء">
+    <div id="spineShade" aria-hidden="true"></div>
+    <canvas id="animCanvas" aria-hidden="true"></canvas>
+    <div id="hotLayer"></div>
+    <div id="solLayer"></div>
+    <div id="blankLayer"></div>
+    <div id="loader">جارٍ تحميل الصفحة…</div>
+    <div id="solScrim"></div>
+    <div id="solPanel" role="dialog" aria-label="حل السؤال">
+      <button id="solClose" aria-label="إخفاء الحل">✕</button>
+      <h3 id="solTitle"></h3>
+      <div id="solBody"></div>
+    </div>
+    <div id="castShadow" aria-hidden="true"></div>
+    <div id="flipWrap" aria-hidden="true"><div id="flipLeaf"></div></div>
+  </div>
+</div>
+<div id="creditBar">كتاب ثاني عشر ترم ثاني تفاعلي بالإجابة<br>إعداد تفاعلي: معلم الفيزياء محمد السيد عبدالله</div>
+<button class="floatBtn" id="tocBtn" aria-label="فتح الفهرس">☰ الفهرس</button>
+<div id="pagePill" aria-label="رقم الصفحة"></div>
+<button class="floatBtn sideBtn" id="nextBtn" aria-label="الصفحة التالية">‹</button>
+<button class="floatBtn sideBtn" id="prevBtn" aria-label="الصفحة السابقة">›</button>
+<div id="scrim"></div>
+<aside id="drawer" aria-label="فهرس الكتاب">
+  <button class="closeX" id="drawerClose" aria-label="إغلاق الفهرس">✕</button>
+  <h2>محتوى الكتاب</h2>
+  <div class="sub" id="drawerSub"></div>
+  <div id="tocList"></div>
+</aside>
+<script>
+var FIGS={
+ "5": [
+  {
+   "r": [
+    3,
+    2,
+    24,
+    21
+   ],
+   "t": "الشكل (2): خطوط المجال المغناطيسي تخترق السطح والزاوية θ",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      15.5,
+      11.5,
+      17.5,
+      5.5,
+      "#1d6a8a"
+     ],
+     [
+      15.5,
+      11.5,
+      20.5,
+      11.5,
+      "#1e7d4f"
+     ],
+     [
+      8,
+      20.5,
+      11,
+      16,
+      "#1d6a8a"
+     ],
+     [
+      11,
+      21,
+      15,
+      15.5,
+      "#1d6a8a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    3,
+    46,
+    24,
+    21
+   ],
+   "t": "الشكل (3): لفّة دائرية في مجال مغناطيسي بزاوية 60°",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      13,
+      59,
+      16.5,
+      48.5,
+      "#1d6a8a"
+     ],
+     [
+      13,
+      59,
+      22.5,
+      52.5,
+      "#1e7d4f"
+     ]
+    ]
+   }
+  }
+ ],
+ "6": [
+  {
+   "r": [
+    34,
+    70,
+    63,
+    18
+   ],
+   "t": "الشكل (6): مضاعفة عدد لفّات الملف تضاعف القوة الدافعة الكهربائية",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      43.5,
+      72,
+      43.5,
+      76.5,
+      "#c1273a"
+     ],
+     [
+      65.5,
+      72,
+      65.5,
+      76.5,
+      "#c1273a"
+     ],
+     [
+      87.5,
+      72,
+      87.5,
+      76.5,
+      "#c1273a"
+     ]
+    ]
+   }
+  }
+ ],
+ "7": [
+  {
+   "r": [
+    66,
+    66,
+    31,
+    22.5
+   ],
+   "t": "الشكل (7): دفع القطب الشمالي للمغناطيس إلى داخل الملف (قانون لنز)",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      82.5,
+      68,
+      82.5,
+      76,
+      "#c1273a"
+     ],
+     [
+      86,
+      78.5,
+      89.5,
+      78.5,
+      "#c1273a"
+     ],
+     [
+      86,
+      82.5,
+      89.5,
+      82.5,
+      "#c1273a"
+     ],
+     [
+      86,
+      86,
+      89.5,
+      86,
+      "#c1273a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    34,
+    66,
+    31,
+    22.5
+   ],
+   "t": "الشكل (8): سحب القطب الشمالي للمغناطيس بعيدًا عن الملف (قانون لنز)",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      50.5,
+      76,
+      50.5,
+      68,
+      "#c1273a"
+     ],
+     [
+      57,
+      78.5,
+      53.5,
+      78.5,
+      "#c1273a"
+     ],
+     [
+      57,
+      82.5,
+      53.5,
+      82.5,
+      "#c1273a"
+     ],
+     [
+      57,
+      86,
+      53.5,
+      86,
+      "#c1273a"
+     ]
+    ]
+   }
+  }
+ ],
+ "8": [
+  {
+   "r": [
+    3,
+    41.5,
+    27,
+    15
+   ],
+   "t": "الشكل (9): ملف من 50 لفّة موصول بمقاومة في مجال مغناطيسي",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       7,
+       55
+      ],
+      [
+       7,
+       50
+      ],
+      [
+       24,
+       50
+      ],
+      [
+       24,
+       55
+      ],
+      [
+       7,
+       55
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  }
+ ],
+ "12": [
+  {
+   "r": [
+    46,
+    28.5,
+    51,
+    13
+   ],
+   "t": "مراجعة الدرس 1-1 (أ): إزاحة المغناطيس بعيدًا عن اللفّة",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      75,
+      32.5,
+      87,
+      32.5,
+      "#1e7d4f"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    46,
+    45,
+    51,
+    13
+   ],
+   "t": "مراجعة الدرس 1-1 (ب): إزاحة المغناطيس باتجاه اللفّة",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      75,
+      49.5,
+      63,
+      49.5,
+      "#1e7d4f"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    3,
+    58.5,
+    27,
+    14
+   ],
+   "t": "الشكل (12): حلقة دائرية في مجال مغناطيسي",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      16,
+      66,
+      11,
+      70,
+      "#1d6a8a"
+     ],
+     [
+      16,
+      66,
+      24,
+      68.5,
+      "#1e7d4f"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    3,
+    77.5,
+    27,
+    15
+   ],
+   "t": "الشكل (13): تغيّر شدّة المجال المغناطيسي مع الزمن",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       7,
+       90.5
+      ],
+      [
+       14,
+       86.5
+      ],
+      [
+       22,
+       86.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "16": [
+  {
+   "r": [
+    3,
+    1.5,
+    27,
+    15
+   ],
+   "t": "الشكل (17): تغيّر القوة الدافعة الكهربائية للمولّد مع الزمن",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       8.5,
+       9.8
+      ],
+      [
+       9.33,
+       7.28
+      ],
+      [
+       10.17,
+       5.32
+      ],
+      [
+       11.0,
+       4.35
+      ],
+      [
+       11.83,
+       4.61
+      ],
+      [
+       12.67,
+       6.01
+      ],
+      [
+       13.5,
+       8.27
+      ],
+      [
+       14.33,
+       10.86
+      ],
+      [
+       15.17,
+       13.22
+      ],
+      [
+       16.0,
+       14.81
+      ],
+      [
+       16.83,
+       15.29
+      ],
+      [
+       17.67,
+       14.55
+      ],
+      [
+       18.5,
+       12.75
+      ],
+      [
+       19.33,
+       10.29
+      ],
+      [
+       20.17,
+       7.72
+      ],
+      [
+       21.0,
+       5.62
+      ],
+      [
+       21.83,
+       4.45
+      ],
+      [
+       22.67,
+       4.47
+      ],
+      [
+       23.5,
+       5.67
+      ],
+      [
+       24.33,
+       7.8
+      ],
+      [
+       25.17,
+       10.37
+      ],
+      [
+       26.0,
+       12.82
+      ],
+      [
+       26.83,
+       14.59
+      ],
+      [
+       27.67,
+       15.3
+      ],
+      [
+       28.5,
+       14.78
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    20.5,
+    27,
+    35
+   ],
+   "t": "الشكل (18): التدفّق والقوة الدافعة والتيار خلال دورة كاملة للملف",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       8.0,
+       29.3
+      ],
+      [
+       8.83,
+       29.37
+      ],
+      [
+       9.67,
+       29.59
+      ],
+      [
+       10.5,
+       29.94
+      ],
+      [
+       11.33,
+       30.4
+      ],
+      [
+       12.17,
+       30.93
+      ],
+      [
+       13.0,
+       31.5
+      ],
+      [
+       13.83,
+       32.07
+      ],
+      [
+       14.67,
+       32.6
+      ],
+      [
+       15.5,
+       33.06
+      ],
+      [
+       16.33,
+       33.41
+      ],
+      [
+       17.17,
+       33.63
+      ],
+      [
+       18.0,
+       33.7
+      ],
+      [
+       18.83,
+       33.63
+      ],
+      [
+       19.67,
+       33.41
+      ],
+      [
+       20.5,
+       33.06
+      ],
+      [
+       21.33,
+       32.6
+      ],
+      [
+       22.17,
+       32.07
+      ],
+      [
+       23.0,
+       31.5
+      ],
+      [
+       23.83,
+       30.93
+      ],
+      [
+       24.67,
+       30.4
+      ],
+      [
+       25.5,
+       29.94
+      ],
+      [
+       26.33,
+       29.59
+      ],
+      [
+       27.17,
+       29.37
+      ],
+      [
+       28.0,
+       29.3
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 0.5,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       8.0,
+       45.5
+      ],
+      [
+       8.83,
+       44.83
+      ],
+      [
+       9.67,
+       44.2
+      ],
+      [
+       10.5,
+       43.66
+      ],
+      [
+       11.33,
+       43.25
+      ],
+      [
+       12.17,
+       42.99
+      ],
+      [
+       13.0,
+       42.9
+      ],
+      [
+       13.83,
+       42.99
+      ],
+      [
+       14.67,
+       43.25
+      ],
+      [
+       15.5,
+       43.66
+      ],
+      [
+       16.33,
+       44.2
+      ],
+      [
+       17.17,
+       44.83
+      ],
+      [
+       18.0,
+       45.5
+      ],
+      [
+       18.83,
+       46.17
+      ],
+      [
+       19.67,
+       46.8
+      ],
+      [
+       20.5,
+       47.34
+      ],
+      [
+       21.33,
+       47.75
+      ],
+      [
+       22.17,
+       48.01
+      ],
+      [
+       23.0,
+       48.1
+      ],
+      [
+       23.83,
+       48.01
+      ],
+      [
+       24.67,
+       47.75
+      ],
+      [
+       25.5,
+       47.34
+      ],
+      [
+       26.33,
+       46.8
+      ],
+      [
+       27.17,
+       46.17
+      ],
+      [
+       28.0,
+       45.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0.25,
+     "s": 0.5,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       8.0,
+       51.5
+      ],
+      [
+       8.83,
+       50.83
+      ],
+      [
+       9.67,
+       50.2
+      ],
+      [
+       10.5,
+       49.66
+      ],
+      [
+       11.33,
+       49.25
+      ],
+      [
+       12.17,
+       48.99
+      ],
+      [
+       13.0,
+       48.9
+      ],
+      [
+       13.83,
+       48.99
+      ],
+      [
+       14.67,
+       49.25
+      ],
+      [
+       15.5,
+       49.66
+      ],
+      [
+       16.33,
+       50.2
+      ],
+      [
+       17.17,
+       50.83
+      ],
+      [
+       18.0,
+       51.5
+      ],
+      [
+       18.83,
+       52.17
+      ],
+      [
+       19.67,
+       52.8
+      ],
+      [
+       20.5,
+       53.34
+      ],
+      [
+       21.33,
+       53.75
+      ],
+      [
+       22.17,
+       54.01
+      ],
+      [
+       23.0,
+       54.1
+      ],
+      [
+       23.83,
+       54.01
+      ],
+      [
+       24.67,
+       53.75
+      ],
+      [
+       25.5,
+       53.34
+      ],
+      [
+       26.33,
+       52.8
+      ],
+      [
+       27.17,
+       52.17
+      ],
+      [
+       28.0,
+       51.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#d97a16",
+     "l": 1,
+     "d": 0.5,
+     "s": 0.5,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "18": [
+  {
+   "r": [
+    3,
+    2,
+    27,
+    14
+   ],
+   "t": "الشكل (20): شحنة متحركة في مجال مغناطيسي — حركة دائرية",
+   "k": "orbit",
+   "d": {
+    "c": [
+     16.5,
+     8.5
+    ],
+    "rx": 7.5,
+    "ry": 7.9,
+    "rot": 0
+   }
+  },
+  {
+   "r": [
+    3,
+    28,
+    27,
+    16
+   ],
+   "t": "الشكل (21): قاعدة اليد اليمنى للمتجهات F = qv × B",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      17,
+      36.5,
+      23,
+      36.5,
+      "#1e7d4f"
+     ],
+     [
+      15,
+      36.5,
+      18,
+      28.5,
+      "#1d6a8a"
+     ],
+     [
+      15,
+      36.5,
+      14.5,
+      28,
+      "#c1273a"
+     ]
+    ]
+   }
+  }
+ ],
+ "20": [
+  {
+   "r": [
+    38,
+    10,
+    27,
+    16
+   ],
+   "t": "الشكل (23): قاعدة اليد اليمنى للقوة على سلك يحمل تيارًا",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      55,
+      18.5,
+      62,
+      18.5,
+      "#1e7d4f"
+     ],
+     [
+      53,
+      18.5,
+      56,
+      11,
+      "#1d6a8a"
+     ],
+     [
+      53,
+      18.5,
+      52,
+      11,
+      "#c1273a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    47,
+    33,
+    45,
+    15
+   ],
+   "t": "الشكل (24): سلك يحمل تيارًا بين قطبي مغناطيس",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       62,
+       43
+      ],
+      [
+       62,
+       35
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 0.6
+    },
+    {
+     "p": [
+      [
+       82,
+       35
+      ],
+      [
+       82,
+       43
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 0,
+     "d": 0.4,
+     "s": 0.6
+    }
+   ]
+  },
+  {
+   "r": [
+    35,
+    61,
+    22,
+    15
+   ],
+   "t": "الشكل (25): سلك في مجال مغناطيسي موصول ببطارية",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       40,
+       73
+      ],
+      [
+       40,
+       65
+      ],
+      [
+       52,
+       65
+      ],
+      [
+       52,
+       73
+      ],
+      [
+       40,
+       73
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  }
+ ],
+ "21": [
+  {
+   "r": [
+    38,
+    8,
+    27,
+    12
+   ],
+   "t": "الشكل (26): اتجاه القوة الكهرومغناطيسية على السلك",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      55,
+      11,
+      55,
+      16,
+      "#1e7d4f"
+     ],
+     [
+      55,
+      16,
+      60,
+      16,
+      "#c1273a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    3,
+    39,
+    27,
+    14
+   ],
+   "t": "الشكل (27): مبدأ عمل المحرك الكهربائي — ملف بين قطبي مغناطيس",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      14,
+      44.5,
+      22,
+      42,
+      "#1d6a8a"
+     ],
+     [
+      12,
+      50,
+      12,
+      44,
+      "#1e7d4f"
+     ],
+     [
+      24,
+      44,
+      24,
+      50,
+      "#c1273a"
+     ]
+    ]
+   }
+  }
+ ],
+ "24": [
+  {
+   "r": [
+    3,
+    52,
+    27,
+    11
+   ],
+   "t": "الشكل (35): تمثيل بياني للجهد المتردد",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       7.0,
+       58.5
+      ],
+      [
+       7.92,
+       57.31
+      ],
+      [
+       8.83,
+       56.25
+      ],
+      [
+       9.75,
+       55.42
+      ],
+      [
+       10.67,
+       54.93
+      ],
+      [
+       11.58,
+       54.81
+      ],
+      [
+       12.5,
+       55.08
+      ],
+      [
+       13.42,
+       55.72
+      ],
+      [
+       14.33,
+       56.65
+      ],
+      [
+       15.25,
+       57.78
+      ],
+      [
+       16.17,
+       58.98
+      ],
+      [
+       17.08,
+       60.14
+      ],
+      [
+       18.0,
+       61.12
+      ],
+      [
+       18.92,
+       61.82
+      ],
+      [
+       19.83,
+       62.17
+      ],
+      [
+       20.75,
+       62.13
+      ],
+      [
+       21.67,
+       61.7
+      ],
+      [
+       22.58,
+       60.94
+      ],
+      [
+       23.5,
+       59.92
+      ],
+      [
+       24.42,
+       58.74
+      ],
+      [
+       25.33,
+       57.54
+      ],
+      [
+       26.25,
+       56.44
+      ],
+      [
+       27.17,
+       55.56
+      ],
+      [
+       28.08,
+       55.0
+      ],
+      [
+       29.0,
+       54.8
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "25": [
+  {
+   "r": [
+    3,
+    1.5,
+    27,
+    15
+   ],
+   "t": "الشكل (36): جهد التيار المتردد يتغيّر جيبيًا مع الزمن",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       12.0,
+       9.5
+      ],
+      [
+       12.67,
+       8.08
+      ],
+      [
+       13.33,
+       6.75
+      ],
+      [
+       14.0,
+       5.61
+      ],
+      [
+       14.67,
+       4.74
+      ],
+      [
+       15.33,
+       4.19
+      ],
+      [
+       16.0,
+       4.0
+      ],
+      [
+       16.67,
+       4.19
+      ],
+      [
+       17.33,
+       4.74
+      ],
+      [
+       18.0,
+       5.61
+      ],
+      [
+       18.67,
+       6.75
+      ],
+      [
+       19.33,
+       8.08
+      ],
+      [
+       20.0,
+       9.5
+      ],
+      [
+       20.67,
+       10.92
+      ],
+      [
+       21.33,
+       12.25
+      ],
+      [
+       22.0,
+       13.39
+      ],
+      [
+       22.67,
+       14.26
+      ],
+      [
+       23.33,
+       14.81
+      ],
+      [
+       24.0,
+       15.0
+      ],
+      [
+       24.67,
+       14.81
+      ],
+      [
+       25.33,
+       14.26
+      ],
+      [
+       26.0,
+       13.39
+      ],
+      [
+       26.67,
+       12.25
+      ],
+      [
+       27.33,
+       10.92
+      ],
+      [
+       28.0,
+       9.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    20,
+    27,
+    13
+   ],
+   "t": "الشكل (37): جهد التيار المستمر ثابت مع الزمن",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       12,
+       27.5
+      ],
+      [
+       28,
+       27.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    52.5,
+    27,
+    14
+   ],
+   "t": "الشكل (38): التمثيل المتجهي — متجه الطور يدور بسرعة زاوية ω",
+   "k": "orbit",
+   "d": {
+    "c": [
+     25.5,
+     59
+    ],
+    "rx": 3.2,
+    "ry": 3.2,
+    "rot": 0
+   }
+  }
+ ],
+ "27": [
+  {
+   "r": [
+    36,
+    45,
+    56,
+    18
+   ],
+   "t": "الشكل (40): فرق الطور بين التيار والجهد في الحالات الثلاث",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      52,
+      48.5,
+      68,
+      48.5,
+      "#c1273a"
+     ],
+     [
+      52,
+      49.8,
+      73,
+      49.8,
+      "#1d6a8a"
+     ],
+     [
+      40,
+      57.5,
+      62,
+      57.5,
+      "#c1273a"
+     ],
+     [
+      40,
+      57.5,
+      53,
+      51,
+      "#1d6a8a"
+     ],
+     [
+      68,
+      57.5,
+      88,
+      57.5,
+      "#c1273a"
+     ],
+     [
+      68,
+      57.5,
+      82,
+      62,
+      "#1d6a8a"
+     ]
+    ]
+   }
+  }
+ ],
+ "28": [
+  {
+   "r": [
+    3,
+    1.5,
+    27,
+    16
+   ],
+   "t": "الشكل (41): دائرة تيار متردد تحتوي على مقاومتين",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       8,
+       15
+      ],
+      [
+       8,
+       5
+      ],
+      [
+       24,
+       5
+      ],
+      [
+       24,
+       15
+      ],
+      [
+       8,
+       15
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    57,
+    23,
+    24,
+    15
+   ],
+   "t": "الشكل (42): التيار والجهد متفقان في الطور في المقاومة",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       63.0,
+       28.8
+      ],
+      [
+       63.58,
+       28.94
+      ],
+      [
+       64.17,
+       29.36
+      ],
+      [
+       64.75,
+       30.03
+      ],
+      [
+       65.33,
+       30.9
+      ],
+      [
+       65.92,
+       31.91
+      ],
+      [
+       66.5,
+       33.0
+      ],
+      [
+       67.08,
+       34.09
+      ],
+      [
+       67.67,
+       35.1
+      ],
+      [
+       68.25,
+       35.97
+      ],
+      [
+       68.83,
+       36.64
+      ],
+      [
+       69.42,
+       37.06
+      ],
+      [
+       70.0,
+       37.2
+      ],
+      [
+       70.58,
+       37.06
+      ],
+      [
+       71.17,
+       36.64
+      ],
+      [
+       71.75,
+       35.97
+      ],
+      [
+       72.33,
+       35.1
+      ],
+      [
+       72.92,
+       34.09
+      ],
+      [
+       73.5,
+       33.0
+      ],
+      [
+       74.08,
+       31.91
+      ],
+      [
+       74.67,
+       30.9
+      ],
+      [
+       75.25,
+       30.03
+      ],
+      [
+       75.83,
+       29.36
+      ],
+      [
+       76.42,
+       28.94
+      ],
+      [
+       77.0,
+       28.8
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       63.0,
+       29.6
+      ],
+      [
+       63.58,
+       29.72
+      ],
+      [
+       64.17,
+       30.06
+      ],
+      [
+       64.75,
+       30.6
+      ],
+      [
+       65.33,
+       31.3
+      ],
+      [
+       65.92,
+       32.12
+      ],
+      [
+       66.5,
+       33.0
+      ],
+      [
+       67.08,
+       33.88
+      ],
+      [
+       67.67,
+       34.7
+      ],
+      [
+       68.25,
+       35.4
+      ],
+      [
+       68.83,
+       35.94
+      ],
+      [
+       69.42,
+       36.28
+      ],
+      [
+       70.0,
+       36.4
+      ],
+      [
+       70.58,
+       36.28
+      ],
+      [
+       71.17,
+       35.94
+      ],
+      [
+       71.75,
+       35.4
+      ],
+      [
+       72.33,
+       34.7
+      ],
+      [
+       72.92,
+       33.88
+      ],
+      [
+       73.5,
+       33.0
+      ],
+      [
+       74.08,
+       32.12
+      ],
+      [
+       74.67,
+       31.3
+      ],
+      [
+       75.25,
+       30.6
+      ],
+      [
+       75.83,
+       30.06
+      ],
+      [
+       76.42,
+       29.72
+      ],
+      [
+       77.0,
+       29.6
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    55,
+    27,
+    14
+   ],
+   "t": "الشكل (43): التمثيل الاتجاهي للتيار والجهد في المقاومة",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      9,
+      66,
+      19,
+      59,
+      "#c1273a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    3,
+    82,
+    27,
+    11
+   ],
+   "t": "الشكل (44): المقاومة الأومية لا تتغيّر مع التردد",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       9,
+       88.5
+      ],
+      [
+       17,
+       88.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#1e7d4f",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "29": [
+  {
+   "r": [
+    42,
+    29,
+    35,
+    14
+   ],
+   "t": "الشكل (45): دائرة تيار متردد تحتوي على ملف حثّي ومقاومة",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       47,
+       42
+      ],
+      [
+       47,
+       32
+      ],
+      [
+       72,
+       32
+      ],
+      [
+       72,
+       42
+      ],
+      [
+       47,
+       42
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    27,
+    27,
+    17
+   ],
+   "t": "الشكل (46): جهد الملف يتقدّم على التيار بربع دورة",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       6.0,
+       29.0
+      ],
+      [
+       6.88,
+       29.2
+      ],
+      [
+       7.75,
+       29.8
+      ],
+      [
+       8.62,
+       30.76
+      ],
+      [
+       9.5,
+       32.0
+      ],
+      [
+       10.38,
+       33.45
+      ],
+      [
+       11.25,
+       35.0
+      ],
+      [
+       12.12,
+       36.55
+      ],
+      [
+       13.0,
+       38.0
+      ],
+      [
+       13.88,
+       39.24
+      ],
+      [
+       14.75,
+       40.2
+      ],
+      [
+       15.62,
+       40.8
+      ],
+      [
+       16.5,
+       41.0
+      ],
+      [
+       17.38,
+       40.8
+      ],
+      [
+       18.25,
+       40.2
+      ],
+      [
+       19.12,
+       39.24
+      ],
+      [
+       20.0,
+       38.0
+      ],
+      [
+       20.88,
+       36.55
+      ],
+      [
+       21.75,
+       35.0
+      ],
+      [
+       22.62,
+       33.45
+      ],
+      [
+       23.5,
+       32.0
+      ],
+      [
+       24.38,
+       30.76
+      ],
+      [
+       25.25,
+       29.8
+      ],
+      [
+       26.12,
+       29.2
+      ],
+      [
+       27.0,
+       29.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       6.0,
+       35.0
+      ],
+      [
+       6.83,
+       34.09
+      ],
+      [
+       7.67,
+       33.25
+      ],
+      [
+       8.5,
+       32.53
+      ],
+      [
+       9.33,
+       31.97
+      ],
+      [
+       10.17,
+       31.62
+      ],
+      [
+       11.0,
+       31.5
+      ],
+      [
+       11.83,
+       31.62
+      ],
+      [
+       12.67,
+       31.97
+      ],
+      [
+       13.5,
+       32.53
+      ],
+      [
+       14.33,
+       33.25
+      ],
+      [
+       15.17,
+       34.09
+      ],
+      [
+       16.0,
+       35.0
+      ],
+      [
+       16.83,
+       35.91
+      ],
+      [
+       17.67,
+       36.75
+      ],
+      [
+       18.5,
+       37.47
+      ],
+      [
+       19.33,
+       38.03
+      ],
+      [
+       20.17,
+       38.38
+      ],
+      [
+       21.0,
+       38.5
+      ],
+      [
+       21.83,
+       38.38
+      ],
+      [
+       22.67,
+       38.03
+      ],
+      [
+       23.5,
+       37.47
+      ],
+      [
+       24.33,
+       36.75
+      ],
+      [
+       25.17,
+       35.91
+      ],
+      [
+       26.0,
+       35.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    52.5,
+    27,
+    15
+   ],
+   "t": "الشكل (47): التمثيل الاتجاهي لجهد الملف والتيار",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      14,
+      64,
+      20,
+      59.5,
+      "#1d6a8a"
+     ],
+     [
+      14,
+      64,
+      6,
+      57,
+      "#c1273a"
+     ]
+    ]
+   }
+  }
+ ],
+ "32": [
+  {
+   "r": [
+    3,
+    3.5,
+    27,
+    19
+   ],
+   "t": "الشكل (50): جهد المكثف يتأخّر عن التيار بربع دورة",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       6.0,
+       14.0
+      ],
+      [
+       6.83,
+       12.84
+      ],
+      [
+       7.67,
+       11.75
+      ],
+      [
+       8.5,
+       10.82
+      ],
+      [
+       9.33,
+       10.1
+      ],
+      [
+       10.17,
+       9.65
+      ],
+      [
+       11.0,
+       9.5
+      ],
+      [
+       11.83,
+       9.65
+      ],
+      [
+       12.67,
+       10.1
+      ],
+      [
+       13.5,
+       10.82
+      ],
+      [
+       14.33,
+       11.75
+      ],
+      [
+       15.17,
+       12.84
+      ],
+      [
+       16.0,
+       14.0
+      ],
+      [
+       16.83,
+       15.16
+      ],
+      [
+       17.67,
+       16.25
+      ],
+      [
+       18.5,
+       17.18
+      ],
+      [
+       19.33,
+       17.9
+      ],
+      [
+       20.17,
+       18.35
+      ],
+      [
+       21.0,
+       18.5
+      ],
+      [
+       21.83,
+       18.35
+      ],
+      [
+       22.67,
+       17.9
+      ],
+      [
+       23.5,
+       17.18
+      ],
+      [
+       24.33,
+       16.25
+      ],
+      [
+       25.17,
+       15.16
+      ],
+      [
+       26.0,
+       14.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       6.0,
+       20.5
+      ],
+      [
+       6.83,
+       20.28
+      ],
+      [
+       7.67,
+       19.63
+      ],
+      [
+       8.5,
+       18.6
+      ],
+      [
+       9.33,
+       17.25
+      ],
+      [
+       10.17,
+       15.68
+      ],
+      [
+       11.0,
+       14.0
+      ],
+      [
+       11.83,
+       12.32
+      ],
+      [
+       12.67,
+       10.75
+      ],
+      [
+       13.5,
+       9.4
+      ],
+      [
+       14.33,
+       8.37
+      ],
+      [
+       15.17,
+       7.72
+      ],
+      [
+       16.0,
+       7.5
+      ],
+      [
+       16.83,
+       7.72
+      ],
+      [
+       17.67,
+       8.37
+      ],
+      [
+       18.5,
+       9.4
+      ],
+      [
+       19.33,
+       10.75
+      ],
+      [
+       20.17,
+       12.32
+      ],
+      [
+       21.0,
+       14.0
+      ],
+      [
+       21.83,
+       15.68
+      ],
+      [
+       22.67,
+       17.25
+      ],
+      [
+       23.5,
+       18.6
+      ],
+      [
+       24.33,
+       19.63
+      ],
+      [
+       25.17,
+       20.28
+      ],
+      [
+       26.0,
+       20.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    33,
+    27,
+    19
+   ],
+   "t": "الشكل (51): التمثيل الاتجاهي لجهد المكثف والتيار",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      14,
+      44,
+      19,
+      40,
+      "#1d6a8a"
+     ],
+     [
+      14,
+      44,
+      21,
+      50.5,
+      "#c1273a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    3,
+    64.5,
+    27,
+    13
+   ],
+   "t": "الشكل (52-أ): الممانعة السعوية تتناسب عكسيًا مع التردد",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       10.5,
+       66
+      ],
+      [
+       11,
+       70
+      ],
+      [
+       12.5,
+       73.5
+      ],
+      [
+       16,
+       75.5
+      ],
+      [
+       24,
+       76
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    81.5,
+    27,
+    12
+   ],
+   "t": "الشكل (52-ب): الممانعة السعوية تتناسب عكسيًا مع السعة",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       10.5,
+       83
+      ],
+      [
+       11,
+       87
+      ],
+      [
+       12.5,
+       90
+      ],
+      [
+       16,
+       91.5
+      ],
+      [
+       24,
+       92
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "34": [
+  {
+   "r": [
+    3,
+    47,
+    27,
+    14
+   ],
+   "t": "الشكل (53): دائرة RLC على التوالي",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       6,
+       59
+      ],
+      [
+       6,
+       50
+      ],
+      [
+       27,
+       50
+      ],
+      [
+       27,
+       59
+      ],
+      [
+       6,
+       59
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    75,
+    27,
+    20
+   ],
+   "t": "الشكل (54): جمع الجهود اتجاهيًا في دائرة RLC",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      7,
+      88,
+      17,
+      88,
+      "#1e7d4f"
+     ],
+     [
+      7,
+      88,
+      13,
+      83.5,
+      "#1d6a8a"
+     ],
+     [
+      20,
+      88,
+      20,
+      76.5,
+      "#c1273a"
+     ],
+     [
+      20,
+      88,
+      20,
+      93.5,
+      "#d97a16"
+     ]
+    ]
+   }
+  }
+ ],
+ "35": [
+  {
+   "r": [
+    3,
+    2,
+    27,
+    13
+   ],
+   "t": "الشكل (55): مثلث الممانعة الكلية Z",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      14,
+      10.5,
+      22,
+      10.5,
+      "#1e7d4f"
+     ],
+     [
+      14,
+      10.5,
+      21,
+      3.5,
+      "#1d6a8a"
+     ],
+     [
+      22,
+      10.5,
+      22,
+      5,
+      "#c1273a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    3,
+    22,
+    27,
+    14
+   ],
+   "t": "الشكل (56): تغيّر الممانعتين الحثّية والسعوية مع التردد",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       9,
+       33.5
+      ],
+      [
+       17,
+       27.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 0.6,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       10,
+       24
+      ],
+      [
+       11,
+       29
+      ],
+      [
+       13,
+       32
+      ],
+      [
+       18,
+       33.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0.2,
+     "s": 0.6,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       13,
+       31.5
+      ],
+      [
+       24,
+       31.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#1e7d4f",
+     "l": 1,
+     "d": 0.4,
+     "s": 0.6,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "36": [
+  {
+   "r": [
+    3,
+    26.5,
+    27,
+    11
+   ],
+   "t": "الشكل (57): دائرة الرنين الكهربائي",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       6,
+       36
+      ],
+      [
+       6,
+       29
+      ],
+      [
+       28,
+       29
+      ],
+      [
+       28,
+       36
+      ],
+      [
+       6,
+       36
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    3,
+    53.5,
+    27,
+    19
+   ],
+   "t": "الشكل (58): شدّة التيار تبلغ أقصاها عند تردد الرنين",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       9,
+       70
+      ],
+      [
+       13,
+       69.5
+      ],
+      [
+       15,
+       65
+      ],
+      [
+       16,
+       56
+      ],
+      [
+       17.5,
+       65
+      ],
+      [
+       19,
+       69.5
+      ],
+      [
+       26,
+       70
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "37": [
+  {
+   "r": [
+    3,
+    76,
+    94,
+    15
+   ],
+   "t": "الشكل (59): فرق الطور بين الجهد والتيار قبل الرنين وعنده وبعده",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       71.0,
+       84.0
+      ],
+      [
+       71.79,
+       82.09
+      ],
+      [
+       72.58,
+       80.46
+      ],
+      [
+       73.38,
+       79.38
+      ],
+      [
+       74.17,
+       79.0
+      ],
+      [
+       74.96,
+       79.38
+      ],
+      [
+       75.75,
+       80.46
+      ],
+      [
+       76.54,
+       82.09
+      ],
+      [
+       77.33,
+       84.0
+      ],
+      [
+       78.12,
+       85.91
+      ],
+      [
+       78.92,
+       87.54
+      ],
+      [
+       79.71,
+       88.62
+      ],
+      [
+       80.5,
+       89.0
+      ],
+      [
+       81.29,
+       88.62
+      ],
+      [
+       82.08,
+       87.54
+      ],
+      [
+       82.88,
+       85.91
+      ],
+      [
+       83.67,
+       84.0
+      ],
+      [
+       84.46,
+       82.09
+      ],
+      [
+       85.25,
+       80.46
+      ],
+      [
+       86.04,
+       79.38
+      ],
+      [
+       86.83,
+       79.0
+      ],
+      [
+       87.62,
+       79.38
+      ],
+      [
+       88.42,
+       80.46
+      ],
+      [
+       89.21,
+       82.09
+      ],
+      [
+       90.0,
+       84.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 0.55,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       71.0,
+       82.07
+      ],
+      [
+       71.79,
+       81.34
+      ],
+      [
+       72.58,
+       81.01
+      ],
+      [
+       73.38,
+       81.14
+      ],
+      [
+       74.17,
+       81.71
+      ],
+      [
+       74.96,
+       82.62
+      ],
+      [
+       75.75,
+       83.74
+      ],
+      [
+       76.54,
+       84.91
+      ],
+      [
+       77.33,
+       85.93
+      ],
+      [
+       78.12,
+       86.66
+      ],
+      [
+       78.92,
+       86.99
+      ],
+      [
+       79.71,
+       86.86
+      ],
+      [
+       80.5,
+       86.29
+      ],
+      [
+       81.29,
+       85.38
+      ],
+      [
+       82.08,
+       84.26
+      ],
+      [
+       82.88,
+       83.09
+      ],
+      [
+       83.67,
+       82.07
+      ],
+      [
+       84.46,
+       81.34
+      ],
+      [
+       85.25,
+       81.01
+      ],
+      [
+       86.04,
+       81.14
+      ],
+      [
+       86.83,
+       81.71
+      ],
+      [
+       87.62,
+       82.62
+      ],
+      [
+       88.42,
+       83.74
+      ],
+      [
+       89.21,
+       84.91
+      ],
+      [
+       90.0,
+       85.93
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 0.55,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       40.0,
+       84.0
+      ],
+      [
+       40.79,
+       82.09
+      ],
+      [
+       41.58,
+       80.46
+      ],
+      [
+       42.38,
+       79.38
+      ],
+      [
+       43.17,
+       79.0
+      ],
+      [
+       43.96,
+       79.38
+      ],
+      [
+       44.75,
+       80.46
+      ],
+      [
+       45.54,
+       82.09
+      ],
+      [
+       46.33,
+       84.0
+      ],
+      [
+       47.12,
+       85.91
+      ],
+      [
+       47.92,
+       87.54
+      ],
+      [
+       48.71,
+       88.62
+      ],
+      [
+       49.5,
+       89.0
+      ],
+      [
+       50.29,
+       88.62
+      ],
+      [
+       51.08,
+       87.54
+      ],
+      [
+       51.88,
+       85.91
+      ],
+      [
+       52.67,
+       84.0
+      ],
+      [
+       53.46,
+       82.09
+      ],
+      [
+       54.25,
+       80.46
+      ],
+      [
+       55.04,
+       79.38
+      ],
+      [
+       55.83,
+       79.0
+      ],
+      [
+       56.62,
+       79.38
+      ],
+      [
+       57.42,
+       80.46
+      ],
+      [
+       58.21,
+       82.09
+      ],
+      [
+       59.0,
+       84.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0.25,
+     "s": 0.55,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       40.0,
+       85.93
+      ],
+      [
+       40.79,
+       84.91
+      ],
+      [
+       41.58,
+       83.74
+      ],
+      [
+       42.38,
+       82.62
+      ],
+      [
+       43.17,
+       81.71
+      ],
+      [
+       43.96,
+       81.14
+      ],
+      [
+       44.75,
+       81.01
+      ],
+      [
+       45.54,
+       81.34
+      ],
+      [
+       46.33,
+       82.07
+      ],
+      [
+       47.12,
+       83.09
+      ],
+      [
+       47.92,
+       84.26
+      ],
+      [
+       48.71,
+       85.38
+      ],
+      [
+       49.5,
+       86.29
+      ],
+      [
+       50.29,
+       86.86
+      ],
+      [
+       51.08,
+       86.99
+      ],
+      [
+       51.88,
+       86.66
+      ],
+      [
+       52.67,
+       85.93
+      ],
+      [
+       53.46,
+       84.91
+      ],
+      [
+       54.25,
+       83.74
+      ],
+      [
+       55.04,
+       82.62
+      ],
+      [
+       55.83,
+       81.71
+      ],
+      [
+       56.62,
+       81.14
+      ],
+      [
+       57.42,
+       81.01
+      ],
+      [
+       58.21,
+       81.34
+      ],
+      [
+       59.0,
+       82.07
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0.25,
+     "s": 0.55,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       6.0,
+       84.0
+      ],
+      [
+       6.79,
+       82.09
+      ],
+      [
+       7.58,
+       80.46
+      ],
+      [
+       8.38,
+       79.38
+      ],
+      [
+       9.17,
+       79.0
+      ],
+      [
+       9.96,
+       79.38
+      ],
+      [
+       10.75,
+       80.46
+      ],
+      [
+       11.54,
+       82.09
+      ],
+      [
+       12.33,
+       84.0
+      ],
+      [
+       13.12,
+       85.91
+      ],
+      [
+       13.92,
+       87.54
+      ],
+      [
+       14.71,
+       88.62
+      ],
+      [
+       15.5,
+       89.0
+      ],
+      [
+       16.29,
+       88.62
+      ],
+      [
+       17.08,
+       87.54
+      ],
+      [
+       17.88,
+       85.91
+      ],
+      [
+       18.67,
+       84.0
+      ],
+      [
+       19.46,
+       82.09
+      ],
+      [
+       20.25,
+       80.46
+      ],
+      [
+       21.04,
+       79.38
+      ],
+      [
+       21.83,
+       79.0
+      ],
+      [
+       22.62,
+       79.38
+      ],
+      [
+       23.42,
+       80.46
+      ],
+      [
+       24.21,
+       82.09
+      ],
+      [
+       25.0,
+       84.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0.5,
+     "s": 0.5,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       6.0,
+       84.0
+      ],
+      [
+       6.79,
+       82.85
+      ],
+      [
+       7.58,
+       81.88
+      ],
+      [
+       8.38,
+       81.23
+      ],
+      [
+       9.17,
+       81.0
+      ],
+      [
+       9.96,
+       81.23
+      ],
+      [
+       10.75,
+       81.88
+      ],
+      [
+       11.54,
+       82.85
+      ],
+      [
+       12.33,
+       84.0
+      ],
+      [
+       13.12,
+       85.15
+      ],
+      [
+       13.92,
+       86.12
+      ],
+      [
+       14.71,
+       86.77
+      ],
+      [
+       15.5,
+       87.0
+      ],
+      [
+       16.29,
+       86.77
+      ],
+      [
+       17.08,
+       86.12
+      ],
+      [
+       17.88,
+       85.15
+      ],
+      [
+       18.67,
+       84.0
+      ],
+      [
+       19.46,
+       82.85
+      ],
+      [
+       20.25,
+       81.88
+      ],
+      [
+       21.04,
+       81.23
+      ],
+      [
+       21.83,
+       81.0
+      ],
+      [
+       22.62,
+       81.23
+      ],
+      [
+       23.42,
+       81.88
+      ],
+      [
+       24.21,
+       82.85
+      ],
+      [
+       25.0,
+       84.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0.5,
+     "s": 0.5,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "44": [
+  {
+   "r": [
+    52,
+    45,
+    30,
+    13
+   ],
+   "t": "الشكل (60-أ): تغيّر شدّة المجال المغناطيسي مع الزمن",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       58,
+       55.5
+      ],
+      [
+       63,
+       50
+      ],
+      [
+       76,
+       55.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    16,
+    45,
+    24,
+    13
+   ],
+   "t": "الشكل (60-ب): ملف مستطيل في مجال مغناطيسي واتجاهه الموجب",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       22,
+       47
+      ],
+      [
+       33,
+       47
+      ],
+      [
+       33,
+       56
+      ],
+      [
+       22,
+       56
+      ],
+      [
+       22,
+       47
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  }
+ ],
+ "51": [
+  {
+   "r": [
+    3,
+    1.5,
+    27,
+    16
+   ],
+   "t": "الشكل (64): توزيع الإلكترونات في مستويات الطاقة لذرة الكالسيوم",
+   "k": "orbit",
+   "d": {
+    "c": [
+     15.5,
+     8.5
+    ],
+    "rx": 9.5,
+    "ry": 9.8,
+    "rot": 0
+   }
+  },
+  {
+   "r": [
+    36,
+    52,
+    60,
+    14
+   ],
+   "t": "الشكل (65): نطاقا التكافؤ والتوصيل وفجوة الطاقة المحظورة",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       60,
+       62
+      ],
+      [
+       60,
+       55
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  }
+ ],
+ "52": [
+  {
+   "r": [
+    36,
+    1.5,
+    60,
+    16
+   ],
+   "t": "الشكل (66): انسياب الإلكترونات والثقوب واتجاه التيار في شبه الموصل",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      54,
+      6,
+      74,
+      6,
+      "#1e7d4f"
+     ],
+     [
+      74,
+      8.5,
+      54,
+      8.5,
+      "#1d6a8a"
+     ],
+     [
+      52,
+      11,
+      74,
+      11,
+      "#c1273a"
+     ]
+    ]
+   }
+  },
+  {
+   "r": [
+    36,
+    55,
+    60,
+    22
+   ],
+   "t": "الشكل (67): فجوة الطاقة المحظورة في الموصل وشبه الموصل والعازل",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      60,
+      68,
+      60,
+      64,
+      "#c1273a"
+     ],
+     [
+      84,
+      70,
+      84,
+      62,
+      "#1d6a8a"
+     ]
+    ]
+   }
+  }
+ ],
+ "56": [
+  {
+   "r": [
+    46,
+    12,
+    38,
+    15
+   ],
+   "t": "الشكل (71): الوصلة الثنائية ورمزها",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       50,
+       21.5
+      ],
+      [
+       72,
+       21.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    46,
+    58,
+    38,
+    18
+   ],
+   "t": "الشكل (72): منطقة الاستنزاف والمجال الكهربائي الداخلي",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      66,
+      63.5,
+      70,
+      63.5,
+      "#c1273a"
+     ],
+     [
+      66,
+      70.5,
+      70,
+      70.5,
+      "#1e7d4f"
+     ],
+     [
+      62,
+      74.5,
+      72,
+      74.5,
+      "#1d6a8a"
+     ]
+    ]
+   }
+  }
+ ],
+ "57": [
+  {
+   "r": [
+    3,
+    1.5,
+    27,
+    23
+   ],
+   "t": "الشكل (73): توصيل الوصلة الثنائية بطريقة الانحياز الأمامي",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       4,
+       23
+      ],
+      [
+       4,
+       19.5
+      ],
+      [
+       27,
+       19.5
+      ],
+      [
+       27,
+       23
+      ],
+      [
+       4,
+       23
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0,
+     "s": 1
+    }
+   ]
+  },
+  {
+   "r": [
+    42,
+    77.5,
+    42,
+    15
+   ],
+   "t": "الشكل (75): منحنى التيار والجهد للوصلة الثنائية في الانحيازين",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       45,
+       86.5
+      ],
+      [
+       65,
+       86
+      ],
+      [
+       72,
+       85
+      ],
+      [
+       76,
+       82
+      ],
+      [
+       78,
+       78.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "58": [
+  {
+   "r": [
+    32,
+    22.5,
+    65,
+    14
+   ],
+   "t": "الشكل (76): تقويم التيار المتردد بالوصلة الثنائية — جهد المدخل والمخرج",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       35.5,
+       29.0
+      ],
+      [
+       36.0,
+       27.4
+      ],
+      [
+       36.5,
+       26.23
+      ],
+      [
+       37.0,
+       25.8
+      ],
+      [
+       37.5,
+       26.23
+      ],
+      [
+       38.0,
+       27.4
+      ],
+      [
+       38.5,
+       29.0
+      ],
+      [
+       39.0,
+       30.6
+      ],
+      [
+       39.5,
+       31.77
+      ],
+      [
+       40.0,
+       32.2
+      ],
+      [
+       40.5,
+       31.77
+      ],
+      [
+       41.0,
+       30.6
+      ],
+      [
+       41.5,
+       29.0
+      ],
+      [
+       42.0,
+       27.4
+      ],
+      [
+       42.5,
+       26.23
+      ],
+      [
+       43.0,
+       25.8
+      ],
+      [
+       43.5,
+       26.23
+      ],
+      [
+       44.0,
+       27.4
+      ],
+      [
+       44.5,
+       29.0
+      ],
+      [
+       45.0,
+       30.6
+      ],
+      [
+       45.5,
+       31.77
+      ],
+      [
+       46.0,
+       32.2
+      ],
+      [
+       46.5,
+       31.77
+      ],
+      [
+       47.0,
+       30.6
+      ],
+      [
+       47.5,
+       29.0
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 0.55,
+     "g": 1
+    },
+    {
+     "p": [
+      [
+       54,
+       33
+      ],
+      [
+       54,
+       26.5
+      ],
+      [
+       72,
+       26.5
+      ],
+      [
+       72,
+       33
+      ],
+      [
+       54,
+       33
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 0,
+     "d": 0.25,
+     "s": 0.55
+    },
+    {
+     "p": [
+      [
+       80,
+       29
+      ],
+      [
+       82,
+       25.8
+      ],
+      [
+       84,
+       29
+      ],
+      [
+       86,
+       29
+      ],
+      [
+       88,
+       25.8
+      ],
+      [
+       90,
+       29
+      ],
+      [
+       92,
+       29
+      ],
+      [
+       94,
+       25.8
+      ],
+      [
+       96,
+       29
+      ]
+     ],
+     "m": "uni",
+     "c": "#d97a16",
+     "l": 1,
+     "d": 0.5,
+     "s": 0.5,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "73": [
+  {
+   "r": [
+    46,
+    33,
+    38,
+    18
+   ],
+   "t": "الشكل (93): التأثير الكهروضوئي — انبعاث الإلكترونات من الباعث",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       66,
+       36
+      ],
+      [
+       63,
+       39
+      ],
+      [
+       60,
+       42
+      ],
+      [
+       58,
+       44
+      ]
+     ],
+     "m": "uni",
+     "c": "#d97a16",
+     "l": 1,
+     "d": 0,
+     "s": 0.6
+    },
+    {
+     "p": [
+      [
+       58,
+       44
+      ],
+      [
+       54,
+       42
+      ]
+     ],
+     "m": "uni",
+     "c": "#1d6a8a",
+     "l": 0,
+     "d": 0.5,
+     "s": 0.5
+    }
+   ]
+  },
+  {
+   "r": [
+    42,
+    73.5,
+    38,
+    15
+   ],
+   "t": "الشكل (94): فوتون يسقط على سطح معدني فيبعث إلكترونات",
+   "k": "varrows",
+   "d": {
+    "arrows": [
+     [
+      48,
+      80,
+      52,
+      85.5,
+      "#d97a16"
+     ],
+     [
+      58,
+      86,
+      62,
+      80,
+      "#1d6a8a"
+     ],
+     [
+      64,
+      86,
+      68,
+      79,
+      "#1d6a8a"
+     ]
+    ]
+   }
+  }
+ ],
+ "80": [
+  {
+   "r": [
+    46,
+    37.5,
+    38,
+    21
+   ],
+   "t": "نواة الذرة والإلكترونات تدور حولها",
+   "k": "orbit",
+   "d": {
+    "c": [
+     66,
+     48.5
+    ],
+    "rx": 17,
+    "ry": 7.2,
+    "rot": 0
+   }
+  }
+ ],
+ "85": [
+  {
+   "r": [
+    42,
+    11.5,
+    48,
+    17
+   ],
+   "t": "الشكل (106): وادي الاستقرار — عدد النيوترونات مقابل عدد البروتونات",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       47,
+       27.5
+      ],
+      [
+       60,
+       24.5
+      ],
+      [
+       74,
+       22.5
+      ],
+      [
+       86,
+       21
+      ]
+     ],
+     "m": "uni",
+     "c": "#5d4270",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ],
+ "86": [
+  {
+   "r": [
+    36,
+    39.5,
+    58,
+    18
+   ],
+   "t": "الشكل (107): طاقة الربط النووية لكل نيوكليون مقابل العدد الكتلي",
+   "k": "tracks",
+   "tr": [
+    {
+     "p": [
+      [
+       50,
+       54
+      ],
+      [
+       55,
+       47
+      ],
+      [
+       62,
+       44.5
+      ],
+      [
+       75,
+       44
+      ],
+      [
+       90,
+       45.5
+      ]
+     ],
+     "m": "uni",
+     "c": "#c1273a",
+     "l": 1,
+     "d": 0,
+     "s": 1,
+     "g": 1
+    }
+   ]
+  }
+ ]
+};
+</script>
+<script src="grade12-term2-book-pages-1.js"></script>
+<script src="grade12-term2-book-pages-2.js"></script>
+<script src="grade12-term2-book-pages-3.js"></script>
+<script src="grade12-term2-book-pages-4.js"></script>
+<script src="grade12-term2-book-pages-5.js"></script>
+<script src="grade12-term2-book-pages-6.js"></script>
+<script src="grade12-term2-book-pages-7.js"></script>
+<script src="grade12-term2-book-pages-8.js"></script>
+<script>
+"use strict";
+var PAGES=PAGECHUNK1.concat(PAGECHUNK2,PAGECHUNK3,PAGECHUNK4,PAGECHUNK5,PAGECHUNK6,PAGECHUNK7,PAGECHUNK8);
+var TOTAL=PAGES.length, EXAMPLE_PAGE=1;
+var TOC=/*__TOC__*/[["المحتوى", 1, ""], ["الوحدة الثانية: الكهرباء والمغناطيسية", 2, "ch"], ["الفصل الأول: الحث الكهرومغناطيسي", 3, "ch"], ["الدرس [1-1] الحث الكهرومغناطيسي", 4, ""], ["الدرس [2-1] المولدات والمحركات الكهربائية", 14, ""], ["الفصل الثاني: التيار المتردد", 23, "ch"], ["الدرس [1-2] التيار المتردد", 24, ""], ["مراجعة الوحدة الثانية", 39, ""], ["الوحدة الثالثة: الإلكترونيات", 48, "ch"], ["الفصل الأول: الإلكترونيات", 49, "ch"], ["الدرس [1-1] الوصلة الثنائية", 50, ""], ["مراجعة الوحدة الثالثة", 61, ""], ["الوحدة الرابعة: الفيزياء الذرية والنووية", 66, "ch"], ["الفصل الأول: الذرة والكم", 67, "ch"], ["الدرس [1-1] نماذج الذرة ونظرية الكم", 68, ""], ["الفصل الثاني: نواة الذرة والنشاط الإشعاعي", 79, "ch"], ["الدرس [1-2] نواة الذرة", 80, ""], ["مراجعة الوحدة الرابعة", 88, ""], ["الغلاف الخلفي", 96, ""]];
+var SOLS=[[2, 38, 76.3, 54, 13, "اكتشف بنفسك: المحولات وأنواع التيار", ["1) نوعا التيار الكهربائي: التيار المستمر DC (ثابت الاتجاه) والتيار المتردد AC (يتغير اتجاهه دوريًا).", "2) الأمثل لنقل الطاقة الكهربائية هو التيار المتردد، لأنه يمكن رفع جهده بالمحولات فيقل التيار وتقل خسائر الطاقة على صورة حرارة في الأسلاك، ثم خفضه عند المستهلكين.", "3) الجهاز هو المحول الكهربائي، ويعمل بمبدأ الحث الكهرومغناطيسي المتبادل بين ملفين حول قلب حديدي، وتحدد عمله علاقة الجهد بعدد اللفات: V₂/V₁ = N₂/N₁."]], [12, 38, 10.4, 54, 2.4, "مراجعة الدرس 1-1 أولًا: ما الحث الكهرومغناطيسي؟", ["هو ظاهرة توليد قوة دافعة كهربائية حثية (وتيار حثي في دائرة مغلقة) نتيجة تغير التدفق المغناطيسي الذي يخترق ملفًا مع الزمن."]], [12, 38, 13, 54, 4.6, "مراجعة الدرس 1-1 ثانيًا: توليد قوة دافعة بالمغناطيس", ["بتحريك المغناطيس مقتربًا من الملف أو مبتعدًا عنه (حركة نسبية بينهما) يتغير التدفق المغناطيسي عبر لفات الملف، فتتولد قوة دافعة كهربائية حثية؛ وكلما زادت سرعة الحركة وعدد اللفات زادت القوة الدافعة."]], [12, 38, 17.7, 54, 4.6, "مراجعة الدرس 1-1 ثالثًا: صعوبة دفع المغناطيس في ملف كثير اللفات", ["لأن دفع المغناطيس يولّد تيارًا حثيًا كبيرًا (لكثرة اللفات) ينشئ مجالًا مغناطيسيًا يعاكس التغير المسبب له وفق قانون لنز، فينشأ تنافر يقاوم إدخال المغناطيس، ويزداد بزيادة عدد اللفات."]], [12, 38, 22.5, 54, 37.5, "مراجعة الدرس 1-1 رابعًا: اتجاه التيار الحثي بقانون لنز", ["(أ) القطب الشمالي مواجه للفة والمغناطيس يبتعد عنها: يقل التدفق المغناطيسي عبر اللفة، فيسري التيار الحثي باتجاه يولّد مجالًا بنفس اتجاه مجال المغناطيس عبر اللفة ليعوّض النقص.", "(ب) القطب الجنوبي مواجه للفة والمغناطيس يقترب منها: يزداد التدفق عبر اللفة، فيسري التيار الحثي باتجاه يولّد مجالًا يعاكس مجال المغناطيس عبر اللفة.", "في الحالتين يكون التيار في أعلى اللفة خارجًا من الصفحة نحو الناظر وفي أسفلها داخلًا إليها (أي مع عقارب الساعة عند النظر إلى اللفة من جهة المغناطيس)، تطبيقًا لقاعدة اليد اليمنى."]], [12, 38, 60.6, 54, 10.4, "مراجعة الدرس 1-1 خامسًا: التدفق المغناطيسي في حلقة", ["A = πr² = π(0.20)² ≈ 0.126 m²", "φ = B A cosθ = (0.5)(0.126)cos120° = (0.5)(0.126)(−0.5)", "φ ≈ −0.031 Wb، والإشارة السالبة لأن الزاوية بين المجال ومتجه السطح أكبر من 90°؛ ومقدار التدفق 0.031 Wb."]], [12, 38, 71.2, 54, 17, "مراجعة الدرس 1-1 سادسًا: قوة دافعة من رسم B–t", ["ε = N A |ΔB/Δt| ، وN = 100 لفة وA = 0.5 m².", "(أ) في المرحلة t ∈ [0, 2] s: يزداد B من 0 إلى 0.2 T، فتكون ε = (100)(0.5)(0.2/2) = 5 V. وفي المرحلة t > 2 s يثبت B فلا يتغير التدفق، فتكون ε = 0.", "(ب) i = ε/R: في المرحلة الأولى i = 5/10 = 0.5 A، وفي المرحلة الثانية i = 0."]], [13, 38, 10.4, 54, 44, "مراجعة الدرس 1-1 سابعًا (معلّق): سلك متحرك على سكة", ["(أ) ε = B l v = (0.4)(0.8)(2) = 0.64 V.", "(ب) i = ε/R = 0.64/10 = 0.064 A.", "(جـ) بسحب السلك نحو الجهة المغلقة تقل مساحة الدائرة فيقل التدفق الداخل إلى الصفحة، فيسري التيار الحثي باتجاه عقارب الساعة ليولّد مجالًا داخلًا إلى الصفحة يعوّض النقص (قانون لنز).", "(د) قانون فاراداي يعطي المقدار نفسه ε = |dφ/dt| = B l v = 0.64 V، واتجاه التيار المستنتج منه (بإشارة سالبة إذا أُخذ العمودي على السطح خارجًا من الصفحة) هو نفسه اتجاه عقارب الساعة الذي أعطاه قانون لنز؛ فالقانونان متفقان."]], [18, 36, 66.3, 56, 7, "سؤال للمناقشة: المجال المغناطيسي والشحنة الساكنة", ["لا؛ فالقوة المغناطيسية F = q v B sinθ تنعدم إذا كانت الشحنة ساكنة (v = 0)، بينما يؤثر المجال الكهربائي في الشحنة الساكنة بقوة F = qE. فالمجال المغناطيسي يؤثر فقط في الشحنات المتحركة باتجاه غير موازٍ لخطوطه."]], [22, 38, 9.3, 54, 2.2, "مراجعة الدرس 2-1 أولًا: تعريف المولد الكهربائي", ["جهاز يحوّل جزءًا من الطاقة الميكانيكية المبذولة لتدوير ملف في مجال مغناطيسي إلى طاقة كهربائية، اعتمادًا على الحث الكهرومغناطيسي."]], [22, 38, 11.4, 54, 4.2, "مراجعة الدرس 2-1 ثانيًا: الفرق بين المولد والمحرك", ["المولد يحوّل الطاقة الميكانيكية إلى طاقة كهربائية (يدور ملفه في مجال مغناطيسي فتتولد قوة دافعة حثية)، أما المحرك فيحوّل الطاقة الكهربائية إلى طاقة ميكانيكية (يمر تيار في ملفه الموضوع في مجال مغناطيسي فيدور بعزم الازدواج)."]], [22, 38, 15.6, 54, 6.2, "مراجعة الدرس 2-1 ثالثًا: استمرار دوران ملف المحرك", ["بسبب القصور الذاتي للملف؛ إذ يكمل دورانه متجاوزًا الوضع الذي ينعدم فيه التيار (عند عدم ملامسة نصفي الحلقة للفرشاتين) حتى يعود التلامس فينعكس اتجاه التيار في الملف ويستمر عزم الازدواج بالاتجاه نفسه."]], [22, 38, 21.8, 54, 22.6, "مراجعة الدرس 2-1 رابعًا: قوة على سلك في مجال مغناطيسي", ["(أ) F = I L B sinθ = (0.2)(0.25)(0.1)sin90° = 0.005 N.", "(ب) المجال داخل إلى الصفحة والتيار إلى أسفل، فبقاعدة اليد اليمنى تكون القوة إلى يمين الصفحة (عمودية على كل من التيار والمجال)."]], [22, 38, 44.5, 54, 12.4, "مراجعة الدرس 2-1 خامسًا: قوة مغناطيسية على بروتون", ["(أ) F = q v B sinθ = (1.6×10⁻¹⁹)(3×10⁷)(1)sin90° = 4.8×10⁻¹² N.", "(ب) القوة عمودية دائمًا على السرعة فتعمل كقوة مركزية، فيتحرك البروتون في مسار دائري منتظم في مستوى عمودي على المجال (بإهمال وزنه)."]], [22, 38, 57, 54, 22.6, "مراجعة الدرس 2-1 سادسًا: مولد تيار متردد", ["ω = 2πf = 2π(60) = 120π ≈ 377 rad/s، وθ₀ = 0.", "(أ) ε = N A B ω sin(ωt) = (200)(0.001)(5)(120π) sin(120πt) = 120π sin(120πt) V.", "(ب) i = ε/R = 12π sin(120πt) A.", "(جـ) القيمة العظمى εm = 120π ≈ 377 V.", "(د) القيمة العظمى للتيار im = εm/R = 12π ≈ 37.7 A."]], [22, 38, 79.7, 54, 10, "مراجعة الدرس 2-1 سابعًا: عزم الازدواج على ملف محرك", ["A = 4 cm² = 4×10⁻⁴ m²، وθ = 90° بين المجال والعمودي على مستوى الملف.", "τ = N I A B sinθ = (200)(0.002)(4×10⁻⁴)(0.1)sin90° = 1.6×10⁻⁵ N·m."]], [38, 38, 9.3, 54, 2.6, "مراجعة الدرس 1-2 أولًا: معادلة التيار بدلالة الزمن", ["i(t) = im sin(ωt + φ)، حيث im القيمة العظمى للتيار، وω = 2πf السرعة الزاوية، وφ زاوية الطور الابتدائية."]], [38, 38, 12, 54, 2.6, "مراجعة الدرس 1-2 ثانيًا: الشدة الفعالة للتيار المتردد", ["هي مقدار التيار المستمر الذي لو مر في مقاومة محددة لأنتج تأثيرًا حراريًا مساويًا للتأثير الحراري الذي ينتجه التيار المتردد في المقاومة نفسها خلال الفترة الزمنية نفسها، وتساوي irms = im/√2."]], [38, 38, 14.7, 54, 5.4, "مراجعة الدرس 1-2 ثالثًا: تردد الرنين", ["هو تردد مصدر الجهد المتردد الذي تتساوى عنده الممانعة الحثية للملف مع الممانعة السعوية للمكثف (XL = XC)، فينعدم فرق الطور بين التيار والجهد وتصبح شدة التيار أكبر ما يمكن.", "f₀ = 1/(2π√(LC))."]], [38, 38, 20.1, 54, 10.6, "مراجعة الدرس 1-2 رابعًا: جهد فعال وقيمة عظمى للتيار", ["(أ) Vrms = Vm/√2 = 8/√2 ≈ 5.66 V.", "(ب) im = Vm/R = 8/10 = 0.8 A."]], [38, 38, 30.8, 54, 15, "مراجعة الدرس 1-2 خامسًا: سعة مكثف عند الرنين", ["(أ) عند الرنين f₀ = 1/(2π√(LC))، ومنها C = 1/(4π²f₀²L) = 1/(4π²(796)²(0.020)) ≈ 2.0×10⁻⁶ F = 2 μF.", "(ب) عند الرنين Z = R، فيكون التيار الفعال I = V/R = 20/150 ≈ 0.13 A."]], [41, 9, 5.5, 82, 5, "خريطة مفاهيم الوحدة: ربط المصطلحات", ["نموذج للربط: تيار متردد في دائرة توالٍ وجهد متردد في دائرة توالٍ يرتبطان بفرق الطور بين التيار والجهد.", "دائرة مقاومة صرفة: التيار والجهد متفقان في الطور. دائرة ملف نقي: الجهد يسبق التيار بـ90°. دائرة مكثف: التيار يسبق الجهد بـ90°.", "عندما تتساوى ممانعتا الملف والمكثف في دائرة التوالي يحدث الرنين الكهربائي، فيتفق التيار والجهد في الطور وتصبح شدة التيار أكبر ما يمكن."]], [42, 9, 9.1, 76, 11.7, "تحقق من فهمك 1: تولّد القوة الدافعة بالتأثير", ["الإجابة: تغيّر في المجال المغناطيسي المؤثر على الملف؛ إذ لا تتولد قوة دافعة حثية إلا بتغير التدفق المغناطيسي عبر اللفات."]], [42, 9, 20.8, 76, 11.8, "تحقق من فهمك 2: التدفق المغناطيسي في ملف", ["φ = N B A cosθ، فالتدفق يتناسب طرديًا مع مساحة لفات الملف (ومع شدة المجال وعدد اللفات).", "الإجابة: يتناسب طرديًا مع مساحة لفات الملف."]], [42, 9, 32.6, 76, 14.6, "تحقق من فهمك 3: تدفق خطوطه موازية لمستوى اللفات", ["خطوط المجال موازية لمستوى اللفات تعني أن الزاوية بين المجال ومتجه السطح θ = 90°، فيكون cosθ = 0.", "φ = N B A cos90° = 0 Wb."]], [42, 9, 47.2, 76, 14.6, "تحقق من فهمك 4: قوة على شحنة تتحرك موازية للمجال", ["F = q v B sinθ، والحركة موازية لخطوط المجال تعني θ = 0° فينعدم sinθ.", "F = 0 N."]], [42, 9, 61.8, 76, 14.6, "تحقق من فهمك 5: قوة على شحنة تتحرك عمودية على المجال", ["F = q v B sin90° = (2)(2)(0.2) = 0.8 N."]], [42, 9, 76.4, 76, 13.6, "تحقق من فهمك 6: قوة على سلك يحمل تيارًا", ["F = I L B sin90° = (1)(0.5)(0.1) = 0.05 N."]], [43, 9, 3.5, 82, 14.5, "تحقق من فهمك 7 (معلّق): جهد مدخل محول مثالي", ["Vs/Vp = Ns/Np ⟸ 50/Vp = 500/100 ⟸ Vp = 10 V."]], [43, 9, 18.2, 82, 14.5, "تحقق من فهمك 8: فرق الطور في دائرة مقاومتين", ["في المقاومة الصرفة يتفق التيار والجهد في الطور، ففرق الطور بين شدة التيار وفرق جهد المصدر يساوي صفرًا."]], [43, 9, 33, 82, 14.4, "تحقق من فهمك 9: التيار يتقدم على الجهد", ["تقدم التيار على الجهد يعني أن الممانعة السعوية أكبر من الحثية (XC > XL)، فللدائرة خواص دائرة مكثف."]], [43, 9, 47.4, 82, 14.4, "تحقق من فهمك 10: الجهد يتقدم على التيار", ["تقدم الجهد على التيار يعني أن الممانعة الحثية أكبر من السعوية (XL > XC)، فللدائرة خواص دائرة ملف."]], [43, 9, 65.1, 82, 2.5, "تحقق من معلوماتك 1: نص قانون لنز", ["التيار الحثي المتولد في لفة مغلقة يسري باتجاه بحيث يولّد مجالًا مغناطيسيًا يعاكس التغير في التدفق المغناطيسي المسبب له."]], [43, 9, 67.6, 82, 2.4, "تحقق من معلوماتك 2 (معلّق): لف الملفين على قطعة الحديد نفسها", ["لضمان انتقال التدفق المغناطيسي المتغير كاملًا من الملف الابتدائي إلى الثانوي عبر القلب الحديدي، فتزداد كفاءة المحول ويقل تسرب التدفق وفقد الطاقة."]], [43, 9, 70, 82, 2.5, "تحقق من معلوماتك 3: القوة الدافعة وعدد اللفات", ["تتناسب القوة الدافعة الكهربائية المولدة بالتأثير طرديًا مع عدد لفات الملف: ε = −N dφ/dt؛ فكلما زاد عدد اللفات زادت القوة الدافعة."]], [43, 9, 72.5, 82, 2.4, "تحقق من معلوماتك 4 (معلّق): طريقة عمل المحول الكهربائي", ["يمر تيار متردد في الملف الابتدائي فينشئ تدفقًا مغناطيسيًا متغيرًا في القلب الحديدي يخترق الملف الثانوي، فيولّد فيه قوة دافعة حثية بالحث المتبادل، ونسبة الجهدين تساوي نسبة عددي اللفات Vs/Vp = Ns/Np."]], [43, 9, 74.9, 82, 4.8, "تحقق من معلوماتك 5 (معلّق): توقيف محرك قسرًا", ["عند دوران المحرك تتولد في ملفه قوة دافعة حثية عكسية تعاكس جهد المصدر وتحد من التيار؛ فإذا أُوقف قسرًا انعدمت القوة العكسية فازداد التيار في الملف ارتفاعًا كبيرًا، فارتفعت حرارته."]], [43, 9, 79.7, 82, 2.5, "تحقق من معلوماتك 6 (معلّق): المحولات والتيار المستمر", ["لأن المحول يعمل بالحث المتبادل الذي يتطلب تدفقًا مغناطيسيًا متغيرًا؛ والتيار المستمر ثابت فينشئ تدفقًا ثابتًا لا يولّد قوة دافعة في الملف الثانوي إلا لحظة التوصيل والفصل."]], [43, 9, 82.2, 82, 4.6, "تحقق من معلوماتك 7 (معلّق): المحولات وخسارة نقل الطاقة", ["يرفع المحول الجهد عند محطة التوليد فيقل التيار المنقول لنفس القدرة (P = V I)، فتقل الخسارة الحرارية في الأسلاك (I²R) أثناء النقل، ثم يخفض محول آخر الجهد عند المستهلكين إلى القيمة المناسبة."]], [44, 9, 6.5, 76, 14.6, "تحقق من مهاراتك 1: دوران لفة 90°", ["A = πr² = π(0.10)² ≈ 0.0314 m²، والتدفق ابتداءً φ₁ = B A = (0.2)(0.0314) ≈ 6.28×10⁻³ Wb، وبعد دوران مستوى اللفة 90° يصبح موازيًا لخطوط المجال فينعدم التدفق φ₂ = 0.", "(أ) مقدار التغير في التدفق |Δφ| = 6.28×10⁻³ Wb.", "(ب) ε = |Δφ/Δt| = 6.28×10⁻³/0.1 ≈ 0.063 V."]], [44, 9, 21.1, 76, 14.6, "تحقق من مهاراتك 2 (معلّق): محول جهاز الأقراص المدمجة", ["(أ) Ns/Np = Vs/Vp ⟸ Ns = 500×22/220 = 50 لفة.", "(ب) I = Vs/R = 22/2200 = 0.01 A.", "(جـ) P = Vs I = (22)(0.01) = 0.22 W."]], [44, 9, 35.7, 76, 34.6, "تحقق من مهاراتك 3: ملف مستطيل ورسم B–t", ["A = 200 cm² = 0.02 m²، وN = 100 لفة، فتكون ε = N A |ΔB/Δt| = 2|ΔB/Δt|.", "(أ) من 0 إلى 2 s: يزداد B من 0 إلى 0.3 T فتكون ε = 2×(0.3/2) = 0.3 V. ومن 2 إلى 6 s: ينقص B من 0.3 إلى 0 فتكون ε = 2×(0.3/4) = 0.15 V (وبالاتجاه المعاكس).", "(ب) i = ε/R: في المرحلة الأولى i = 0.3/10 = 0.03 A، وفي المرحلة الثانية i = 0.15/10 = 0.015 A."]], [44, 9, 70.3, 76, 9.5, "تحقق من مهاراتك 4: عزم ازدواج ملف مربع", ["A = (0.25)² = 0.0625 m²، وθ = 90° بين المجال والعمودي على مستوى الملف.", "τ = N I A B sinθ = (200)(0.004)(0.0625)(0.1) = 0.005 N·m."]], [45, 9, 3.6, 82, 43.1, "تحقق من مهاراتك 5 (معلّق): سلك متحرك على سكة", ["(أ) ε = B l v = (0.6)(1)(4) = 2.4 V.", "(ب) i = ε/R = 2.4/5 = 0.48 A.", "(جـ) تقل مساحة الدائرة فيقل التدفق الداخل إلى الصفحة، فيسري التيار الحثي باتجاه عقارب الساعة ليولّد مجالًا داخلًا يعوّض النقص (قانون لنز).", "(د) قانون فاراداي يعطي المقدار نفسه ε = |dφ/dt| = B l v = 2.4 V واتجاه التيار نفسه (عقارب الساعة)؛ فالنتيجتان متفقتان.", "(هـ) F = i l B = (0.48)(1)(0.6) = 0.288 N، باتجاه يعاكس حركة السلك.", "(و) القدرة الميكانيكية P = F v = (0.288)(4) = 1.152 W.", "(ز) القدرة الكهربائية المولدة P = ε i = (2.4)(0.48) = 1.152 W، فهي تساوي القدرة الميكانيكية المبذولة (حفظ الطاقة)."]], [45, 9, 46.7, 82, 11.9, "تحقق من مهاراتك 6: قوة على سلك بزاوية 60°", ["F = i L B sinθ = (1)(0.80)(0.6)sin60° ≈ 0.42 N."]], [45, 9, 58.6, 82, 10, "تحقق من مهاراتك 7: قوة مغناطيسية على بروتون", ["(أ) F = q v B sin90° = (1.6×10⁻¹⁹)(2×10⁷)(0.2) = 6.4×10⁻¹³ N.", "(ب) القوة عمودية دائمًا على السرعة فتعمل كقوة مركزية، فيسلك البروتون مسارًا دائريًا منتظمًا في مستوى عمودي على المجال (بإهمال وزنه)."]], [46, 9, 3.6, 76, 9.7, "تحقق من مهاراتك 8 (معلّق): حث متبادل في محول", ["ε = M |ΔI/Δt| = (0.5)(20−10)/0.02 = 250 V."]], [46, 9, 13.3, 76, 14.6, "تحقق من مهاراتك 9: تردد رنين دائرة توالٍ", ["(أ) f₀ = 1/(2π√(LC)) = 1/(2π√((0.120)(2×10⁻⁶))) ≈ 325 Hz.", "(ب) عند الرنين Z = R، فتكون القيمة العظمى للتيار im = Vm/R = 311/50 = 6.22 A."]], [46, 9, 27.9, 76, 9.8, "تحقق من مهاراتك 10: معادلة تيار متردد", ["i(t) = 2√2 sin(120πt) فتكون im = 2√2 A وω = 120π rad/s.", "(أ) الشدة الفعالة irms = im/√2 = 2 A.", "(ب) الزمن الدوري T = 2π/ω = 2π/(120π) = 1/60 ≈ 0.0167 s.", "(جـ) التردد f = 1/T = 60 Hz."]], [46, 9, 37.7, 76, 19.4, "تحقق من مهاراتك 11: دائرة ملف ومكثف على التوالي", ["ω = 2πf = 2π(200/π) = 400 rad/s.", "XL = ωL = (400)(0.100) = 40 Ω، وXC = 1/(ωC) = 1/((400)(50×10⁻⁶)) = 50 Ω.", "(أ) المقاومة الكلية Z = |XL − XC| = 10 Ω (لا مقاومة أومية في الدائرة).", "(ب) الشدة الفعالة I = V/Z = 220/10 = 22 A.", "(جـ) فرق الجهد الفعال بين لوحي المكثف VC = I XC = (22)(50) = 1100 V.", "(د) عند الرنين XC = XL = 40 Ω، فتكون C = 1/(ω XL) = 1/((400)(40)) = 62.5×10⁻⁶ F = 62.5 μF."]], [46, 9, 57.1, 76, 13.5, "تحقق من مهاراتك 12: رنين دائرة RLC", ["(أ) تتساوى الممانعتان عند تردد الرنين f₀ = 1/(2π√(LC)) = 1/(2π√((0.5)(14×10⁻⁶))) ≈ 60 Hz.", "(ب) عند الرنين Z = R = 100 Ω، فتكون الشدة الفعالة I = V/R = 100/100 = 1 A.", "فرق الجهد الفعال على المقاومة VR = I R = 100 V (يساوي جهد المصدر)، وعلى الملف VL = I XL حيث XL = 2πf₀L ≈ 189 Ω فيكون VL ≈ 189 V، وعلى المكثف VC = VL ≈ 189 V، وجهدا الملف والمكثف متعاكسان في الطور فيلغي أحدهما الآخر."]], [47, 9, 6.5, 82, 6.5, "التواصل: دور الملف الحثي في الأجهزة الإلكترونية", ["إجابة نموذجية: يعمل الملف الحثي على مقاومة التغيرات المفاجئة في التيار وتخزين الطاقة في مجاله المغناطيسي، فيُستخدم في تنعيم التيار بعد تقويمه في وحدات التغذية، وفي دوائر الرنين لاختيار تردد محدد في أجهزة الاستقبال والراديو، وفي المحولات لرفع الجهد وخفضه، وفي الشواحن اللاسلكية والمرحلات والمحركات الكهربائية الصغيرة."]], [47, 9, 13.6, 82, 11, "نشاط بحثي: كيفية عمل الجيتار الكهربائي", ["إجابة نموذجية: تحت كل وتر في الجيتار الكهربائي وحدة صوت (pickup) مؤلفة من ملف حول مغناطيس دائم؛ فالوتر المعدني الممغنط باهتزازه يغيّر التدفق المغناطيسي عبر الملف فيولّد قوة دافعة حثية مترددة بتردد اهتزاز الوتر نفسه، تُضخّم بعد ذلك في مكبر الصوت.", "لذلك يجب أن تكون أوتار الجيتار الكهربائي معدنية قابلة للمغنطة (فولاذية) لا نايلون كما في الجيتار الكلاسيكي، لأن الوتر غير المعدني لا يغيّر التدفق المغناطيسي فلا يولّد إشارة."]], [48, 10, 50.5, 82, 40, "اكتشف بنفسك: وظائف بعض الأجزاء الإلكترونية", ["1) من القطع: لوحة إدخال الأرقام ولوحة العرض، ومعالج المعلومات، والوصلات الثنائية والترانزستورات، والخلايا الضوئية Photocells في بعض الآلات.", "2) تُصنع الوصلات الثنائية والترانزستورات من أشباه الموصلات، وهي تنقل المعلومات من لوحة الإدخال إلى المعالج ثم إلى لوحة العرض، والمعالج يتحكم بالعمليات الحسابية.", "3) المادتان المذكورتان هما السيليكون والجرمانيوم، والسيليكون هو الأكثر استخدامًا لثمنه الزهيد وخصائصه، مع بقاء الجرمانيوم لازمًا في الوصلات الثنائية وبعض أنواع الترانزستورات.", "نعم؛ فالوصلات الثنائية الباعثة للضوء LED في لوحات العرض أجزاء باعثة للضوء، والخلايا الضوئية تحوّل الضوء إلى طاقة كهربائية فهي مولّدة للكهرباء، والمعالج والترانزستورات أجزاء متحكمة بالمعلومات."]], [59, 29, 10.0, 62, 2.0, "مراجعة الدرس 1-1 (الوصلة الثنائية) أولًا: تصنيف المواد الصلبة", ["تُصنّف المواد الصلبة من حيث الموصلية الكهربائية إلى ثلاث فئات:", "• مواد موصلة: نطاقا التكافؤ والتوصيل متصلان أو متداخلان، فتوجد إلكترونات حرة كثيرة.", "• مواد شبه موصلة: بين النطاقين فجوة طاقة محظورة صغيرة (أكبر من صفر وأقل من 4 eV تقريبًا)، فتوصيليتها متوسطة وتزداد بالحرارة والتطعيم.", "• مواد عازلة: فجوة الطاقة المحظورة كبيرة جدًا، فلا تكاد توجد حاملات شحنة حرة."]], [59, 29, 12.0, 62, 3.0, "مراجعة الدرس 1-1 ثانيًا: اتحاد الذرات لتكوين بلورة صلبة", ["تتحد الذرات بروابط تساهمية: تتشارك كل ذرة إلكترونات غلافها الخارجي مع الذرات المجاورة، فتنتظم الذرات في ترتيب دوري منتظم هو البلورة، وتتكون من مستويات الطاقة المتقاربة نطاقات طاقة (نطاق التكافؤ ونطاق التوصيل)."]], [59, 29, 15.0, 62, 2.0, "مراجعة الدرس 1-1 ثالثًا: علاقة حاملات الشحنة بالموصلية", ["كلما زاد عدد حاملات الشحنة الحرة (الإلكترونات في نطاق التوصيل والثقوب في نطاق التكافؤ) زادت الموصلية الكهربائية للمادة وقلّت مقاومتها؛ فالتيار هو حركة هذه الحاملات تحت تأثير المجال الكهربائي."]], [59, 29, 16.8, 62, 5.0, "مراجعة الدرس 1-1 رابعًا: ما يحدد كمية حاملات الشحنة", ["يحددها أساسًا: مقدار فجوة الطاقة المحظورة بين نطاقي التكافؤ والتوصيل، ودرجة حرارة البلورة (فالحرارة تمنح إلكترونات طاقة للقفز إلى نطاق التوصيل)، إضافة إلى نوع المادة وتطعيمها بالشوائب إن وُجد."]], [59, 29, 21.7, 62, 5.0, "مراجعة الدرس 1-1 خامسًا: أثر انخفاض درجة الحرارة", ["يقلّ عدد إلكترونات نطاق التوصيل ويقلّ عدد ثقوب نطاق التكافؤ معًا.", "السبب: بانخفاض الحرارة تقل الطاقة الحرارية التي تكتسبها الإلكترونات، فتقل قدرتها على القفز عبر فجوة الطاقة المحظورة من نطاق التكافؤ إلى نطاق التوصيل، وكل قفزة كانت تخلّف ثقبًا؛ فتقل الموصلية."]], [59, 29, 26.6, 62, 26.5, "مراجعة الدرس 1-1 سادسًا: متى يعمل المصباح في شكل (77)", ["الوصلة الثنائية تسمح بمرور التيار في اتجاه السهم (من المثلث إلى الخط) فقط، أي في الانحياز الأمامي.", "(أ) لا يعمل: الوصلة موصلة عكسيًا (اتجاهها يعاكس اتجاه التيار الذي تدفعه البطارية)، فتمنع مرور التيار.", "(ب) يعمل: الوصلة في انحياز أمامي، فيمر التيار في المصباح ويضيء.", "(ج) لا يعمل: الوصلتان في اتجاه واحد على طرفي المصدر المتردد، ففي كل نصف دورة تكون إحداهما في انحياز عكسي وتمنع اكتمال الدائرة.", "(د) لا يعمل: الوصلة العليا أمامية لكن السفلى عكسية بالنسبة لاتجاه عودة التيار إلى البطارية، فتنقطع الدائرة."]], [59, 29, 54.8, 62, 2.2, "مراجعة الدرس 1-1 سابعًا: رسم الوصلة الثنائية وعناصرها", ["تُرسم الوصلة الثنائية بمثلث يليه خط عمودي على اتجاه التيار: ──▶|──", "المثلث يمثل شبه الموصل الموجب P (المصعد Anode)، والخط يمثل شبه الموصل السالب N (المهبط Cathode)، واتجاه السهم هو اتجاه التيار الاصطلاحي المسموح في الانحياز الأمامي، من P إلى N."]], [59, 29, 56.8, 62, 5.0, "مراجعة الدرس 1-1 ثامنًا: شبه الموصل المطعّم ونوعاه", ["شبه الموصل المطعّم هو شبه موصل نقي أُضيفت إليه ذرات شوائب بنسبة ضئيلة لزيادة عدد حاملات الشحنة فيه والتحكم بنوعها.", "• النوع السالب N: يُطعّم بذرات مانحة خماسية التكافؤ (كالفسفور)، فتكون الإلكترونات هي حاملات الشحنة الأكثرية والثقوب الأقلية.", "• النوع الموجب P: يُطعّم بذرات متقبّلة ثلاثية التكافؤ (كالبورون)، فتكون الثقوب هي الأكثرية والإلكترونات الأقلية."]], [59, 29, 61.6, 62, 14.6, "مراجعة الدرس 1-1 تاسعًا: منطقة الاستنزاف والمجال الداخلي", ["(أ) عند اتصال النوع N بالنوع P تنتشر الإلكترونات من N إلى P والثقوب من P إلى N عبر منطقة الاتصال، فتتحد الحاملات قرب الوصلة وتخلو منطقة منها من الحاملات الحرة هي منطقة الاستنزاف، ويبقى فيها أيونات موجبة ثابتة في جانب N وأيونات سالبة ثابتة في جانب P تولّد جهدًا داخليًا يوقف استمرار الانتشار.", "(ب) شدة المجال الكهربائي E = V ÷ d = 0.6 ÷ (0.4×10⁻³) = 1.5×10³ V/m.", "(ج) يُرسم المجال بأسهم تتجه داخل منطقة الاستنزاف من جانب N (الأيونات الموجبة) إلى جانب P (الأيونات السالبة)."]], [59, 29, 76.2, 62, 4.5, "مراجعة الدرس 1-1 عاشرًا: الانحياز الأمامي والعكسي", ["الانحياز الأمامي (القطب الموجب إلى P والسالب إلى N): يدفع المجال الخارجي الحاملات الأكثرية نحو الوصلة، فتضيق منطقة الاستنزاف ويقل الحاجز الجهدي، وتعبر الحاملات الوصلة فيمر تيار كبير تقل معه مقاومة الوصلة.", "الانحياز العكسي (القطب الموجب إلى N والسالب إلى P): تُسحب الحاملات الأكثرية بعيدًا عن الوصلة، فتتسع منطقة الاستنزاف ويزداد الحاجز، ولا يمر إلا تيار ضئيل جدًا من حاملات الأقلية، فتعمل الوصلة كعازل."]], [63, 4, 9.0, 80, 12.5, "تحقق من فهمك (الوحدة 3) 1: نطاقات الطاقة في المواد الموصلة", ["الإجابة: يكون نطاق التكافؤ متصلًا بنطاق التوصيل لعدم وجود نطاق الطاقة المحظورة.", "لذلك توجد إلكترونات حرة كثيرة تنتقل بسهولة، فتكون الموصلية عالية."]], [63, 4, 22.8, 80, 13.5, "تحقق من فهمك (الوحدة 3) 2: ما يميز المواد شبه الموصلة", ["الإجابة: نطاق التوصيل أقرب إلى نطاق التكافؤ منه في المواد العازلة.", "أي إن فجوة الطاقة المحظورة فيها صغيرة، فيستطيع بعض الإلكترونات عبورها بالحرارة أو بالتطعيم."]], [63, 4, 36.5, 80, 13.0, "تحقق من فهمك (الوحدة 3) 3: نشأة الثقوب في نطاق التكافؤ", ["الإجابة: شحنات سالبة من نطاق التكافؤ إلى نطاق التوصيل.", "فعندما يقفز إلكترون من نطاق التكافؤ إلى نطاق التوصيل يترك مكانه فراغًا موجب الشحنة هو الثقب."]], [63, 4, 50.0, 80, 13.5, "تحقق من فهمك (الوحدة 3) 4: عدد حاملات الشحنة في شبه الموصل النقي", ["الإجابة: مجموع عدد الثقوب في نطاق التكافؤ وعدد الإلكترونات في نطاق التوصيل.", "وفي شبه الموصل النقي يتساوى عدد الإلكترونات القافزة مع عدد الثقوب المتخلفة عنها."]], [64, 15, 9.0, 80, 5.0, "تحقق من معلوماتك (الوحدة 3) 1: أهمية تطعيم أشباه الموصلات النقية", ["التطعيم يزيد عدد حاملات الشحنة زيادة هائلة فيرفع موصلية شبه الموصل رفعًا كبيرًا، ويتيح التحكم في نوع الحاملات الأكثرية (إلكترونات في النوع N أو ثقوب في النوع P)، وهو أساس صناعة الوصلات الثنائية والترانزستورات والدوائر الإلكترونية."]], [64, 15, 13.9, 80, 3.0, "تحقق من معلوماتك (الوحدة 3) 2: الثقوب حاملات أقلية في النوع السالب", ["لأن التطعيم بذرات مانحة يجعل الإلكترونات الحرة كثيرة جدًا فهي حاملات الأكثرية، بينما الثقوب الناتجة حراريًا قليلة جدًا بالمقارنة، فتُسمى حاملات الشحنة الأقلية."]], [64, 15, 16.9, 80, 3.0, "تحقق من معلوماتك (الوحدة 3) 3: الذرات المتقبلة", ["لأن ذرة الشائبة ثلاثية التكافؤ (كالبورون) تحتاج إلكترونًا رابعًا لإكمال روابطها التساهمية مع ذرات السيليكون، فتتقبّل إلكترونًا من رابطة مجاورة وتخلّف ثقبًا؛ لذلك تُسمى ذرة متقبّلة."]], [64, 15, 19.8, 80, 2.2, "تحقق من معلوماتك (الوحدة 3) 4: حاملات الشحنة في النوع الموجب", ["لا يوجد عدد ثابت؛ فالعدد الكلي هو مجموع الثقوب والإلكترونات، والثقوب هي الأكثرية وعددها يقارب عدد ذرات الشوائب المتقبلة المطعّم بها، بينما الإلكترونات أقلية قليلة."]], [64, 15, 21.8, 80, 5.2, "تحقق من معلوماتك (الوحدة 3) 5: توصيل الوصلة الثنائية انحيازًا أماميًا", ["(أ) يُوصل القطب الموجب للبطارية بشبه الموصل الموجب P والقطب السالب بشبه الموصل السالب N، ورمز الوصلة سهمه باتجاه التيار من P إلى N.", "(ب) يدفع هذا التوصيل الحاملات الأكثرية نحو الوصلة فتضيق منطقة الاستنزاف وينخفض الحاجز الجهدي الداخلي، فيمر التيار بسهولة."]], [64, 15, 46.0, 80, 4.8, "تحقق من مهاراتك (الوحدة 3) 1: حاملات الشحنة في شبه موصل نقي", ["في شبه الموصل النقي عدد الإلكترونات في نطاق التوصيل يساوي عدد الثقوب في نطاق التكافؤ = 2.2×10¹⁰ لكل cm³.", "العدد الكلي لحاملات الشحنة = 2.2×10¹⁰ + 2.2×10¹⁰ = 4.4×10¹⁰ حاملة لكل cm³."]], [64, 15, 51.0, 80, 15.5, "تحقق من مهاراتك (الوحدة 3) 2: تطعيم السيليكون بالفسفور", ["الفسفور خماسي التكافؤ، فكل ذرة منه تمنح إلكترونًا حرًا واحدًا، فيصبح عدد الإلكترونات ≈ 5.2×10¹⁸ لكل cm³.", "(أ) العدد الكلي لحاملات الشحنة ≈ 5.2×10¹⁸ حاملة لكل cm³ (الثقوب الأقلية مهملة بالمقارنة).", "(ب) عدد حاملات الشحنة يكاد يساوي عدد ذرات المادة المانحة، لأن كل ذرة مانحة أعطت إلكترونًا حرًا واحدًا.", "(ج) التطعيم رفع عدد الحاملات من نحو 2.2×10¹³ إلى 5.2×10¹⁸ لكل cm³، أي أكثر من مئتي ألف مرة، فازدادت موصلية شبه الموصل ازديادًا هائلًا؛ وهذه هي أهمية التطعيم."]], [66, 29, 78.0, 63, 13.0, "اكتشف بنفسك: النشاط الإشعاعي الكوني", ["1) بحسب النص: النيوترينوات التي تصل إلى الأرض مصدرها الإشعاع الكوني القادم من المواقع النشطة لمراكز المجرات والثقوب السوداء، وهي تمر في أجسامنا بالمليارات كل ثانية.", "2) خواصها: جسيمات لا شحنة لها، لا تتفاعل مع المواد، كتلتها تقترب من الصفر، ومن أكبر الجسيمات المعروفة بسرعتها، فتخترق الغلاف الجوي وأجسامنا من دون أي إعاقة.", "3) مصدر أشعة جاما التي تتعرض لها المادة الحية على الأرض هو المواد المشعة في الطبيعة، إضافة إلى ما ينتج عن تفاعل الأشعة الكونية مع ذرات جو الأرض.", "4) النيوترينوات لا تسبب تلفًا يُذكر لأنها لا تتفاعل مع المادة، بينما أشعة جاما تخترق المادة الحية وتسبب تغيّرًا في DNA وتشوهات وراثية، فهي الأخطر بكثير."]], [78, 30, 15.0, 61, 2.8, "مراجعة الدرس 1-1 (الذرة والكم) أولًا: تعريف كمية الضوء", ["كمية الضوء (الفوتون) هي وحدة صغيرة غير قابلة للتجزئة من الطاقة الكهرومغناطيسية، تنبعث أو تُمتص دفعة واحدة، وطاقتها تتناسب مع تردد الإشعاع."]], [78, 30, 17.9, 61, 2.2, "مراجعة الدرس 1-1 ثانيًا: علاقة طاقة الفوتون بتردده", ["طاقة الفوتون تتناسب طرديًا مع تردده: E = h f، حيث h ثابت بلانك."]], [78, 30, 19.9, 61, 4.8, "مراجعة الدرس 1-1 ثالثًا: فوتون الضوء الأحمر أم الأزرق أكبر طاقة", ["فوتون الضوء الأزرق أكبر طاقة؛ فطوله الموجي (420) أقصر من طول موجة الأحمر (700)، وتردده بالتالي أكبر، وطاقة الفوتون E = h f تزداد بزيادة التردد."]], [78, 30, 24.8, 61, 2.2, "مراجعة الدرس 1-1 رابعًا: تعريف التأثير الكهروضوئي", ["هو انبعاث إلكترونات من سطح فلز معين عند سقوط ضوء عليه تردده مناسب (أكبر من تردد العتبة للفلز)، وتسمى الإلكترونات المنبعثة إلكترونات ضوئية."]], [78, 30, 32.5, 61, 6.8, "مراجعة الدرس 1-1 سادسًا: لماذا يبعث الأزرق الخافت ولا يبعث الأحمر الساطع", ["بحسب تفسير أينشتاين يمتص الإلكترون طاقة فوتون واحد كاملة. فوتون الأزرق تردده عالٍ فطاقته أكبر من دالة الشغل للسطح، فيحرر إلكترونًا ولو كان الضوء خافتًا (عدد فوتوناته قليل). أما فوتون الأحمر فطاقته أقل من دالة الشغل مهما كثرت الفوتونات بسطوع الضوء، فلا ينبعث إلكترون."]], [78, 30, 39.3, 61, 4.8, "مراجعة الدرس 1-1 سابعًا: أثر سطوع الضوء في عدد الإلكترونات", ["نعم؛ الضوء الساطع له التردد نفسه يحمل فوتونات أكثر في الثانية، فيحرر إلكترونات أكثر، بينما تبقى الطاقة الحركية العظمى لكل إلكترون كما هي لأنها تتوقف على تردد الفوتون لا على عدد الفوتونات."]], [78, 30, 44.2, 61, 7.8, "مراجعة الدرس 1-1 ثامنًا: طاقة فوتون طوله الموجي 0.6 μm", ["f = c ÷ λ = (3×10⁸) ÷ (0.6×10⁻⁶) = 5×10¹⁴ Hz.", "E = h f = 6.6×10⁻³⁴ × 5×10¹⁴ = 3.3×10⁻¹⁹ J (نحو 2.06 eV)."]], [78, 30, 52.0, 61, 11.5, "مراجعة الدرس 1-1 تاسعًا: فوتون منبعث من انتقال إلكترون", ["(أ) طاقة الفوتون المنبعث = فرق طاقتي المستويين = (−1.51) − (−3.4) = 1.89 eV = 1.89 × 1.6×10⁻¹⁹ ≈ 3.0×10⁻¹⁹ J.", "(ب) تردد الفوتون f = E ÷ h = 3.02×10⁻¹⁹ ÷ 6.6×10⁻³⁴ ≈ 4.6×10¹⁴ Hz."]], [78, 30, 63.6, 61, 26.0, "مراجعة الدرس 1-1 عاشرًا: التأثير الكهروضوئي على الألومنيوم", ["(أ) طاقة الفوتون الساقط E = h f = 6.6×10⁻³⁴ × 1.5×10¹⁵ = 9.9×10⁻¹⁹ J.", "(ب) دالة الشغل Φ = h f₀ = 6.6×10⁻³⁴ × 9.92×10¹⁴ ≈ 6.55×10⁻¹⁹ J.", "(ج) نعم، الفوتون قادر على انتزاع الإلكترون لأن تردده أكبر من تردد العتبة وطاقته أكبر من دالة الشغل.", "(د) الطاقة الحركية العظمى KE = E − Φ = 9.9×10⁻¹⁹ − 6.55×10⁻¹⁹ ≈ 3.35×10⁻¹⁹ J.", "(هـ) سرعة الإلكترون v = √(2KE ÷ m) = √(2×3.35×10⁻¹⁹ ÷ 9.1×10⁻³¹) ≈ 8.6×10⁵ m/s.", "(و) جهد القطع V = KE ÷ e = 3.35×10⁻¹⁹ ÷ 1.6×10⁻¹⁹ ≈ 2.1 V."]], [87, 30, 46.1, 61, 2.8, "مراجعة الدرس 2-1 (نواة الذرة) أولًا: تعريف طاقة الربط النووية", ["هي الطاقة الكلية اللازمة لكسر النواة وفصل نيوكليوناتها فصلًا تامًا، وتساوي الطاقة المحررة عند تجمّع النيوكليونات المنفردة لتكوين النواة، وتُحسب من نقص الكتلة: Eb = Δm c²."]], [87, 30, 52.9, 61, 2.8, "مراجعة الدرس 2-1 ثالثًا: أوجه الشبه والاختلاف بين نظائر العنصر", ["تتشابه النظائر في العدد الذري Z (عدد البروتونات، ومنه عدد الإلكترونات في الذرة المتعادلة) فتتشابه خواصها الكيميائية، وتختلف في عدد النيوترونات N فيختلف عددها الكتلي A وكتلتها وخواصها النووية كالاستقرار والنشاط الإشعاعي."]], [87, 30, 55.8, 61, 4.8, "مراجعة الدرس 2-1 رابعًا: أنوية طاقة ربطها أكبر من 8 MeV لكل نيوكليون", ["تُعد أنوية مستقرة نسبيًا؛ فكلما كبرت طاقة الربط لكل نيوكليون صعُب فصل مكونات النواة، وأكثر الأنوية استقرارًا ما قاربت طاقته 8.8 MeV لكل نيوكليون كالحديد والنيكل."]], [87, 30, 60.7, 61, 4.8, "مراجعة الدرس 2-1 خامسًا: الأنوية ذات العدد الكتلي الأصغر من 20", ["ليست الأكثر استقرارًا؛ فطاقة الربط لكل نيوكليون فيها أقل منها في الأنوية متوسطة الكتلة، وتميل إلى الاندماج مع أنوية أخرى إذا توفرت الظروف المناسبة. والحكم الدقيق يكون بنسبة النيوترونات إلى البروتونات وطاقة الربط، فبينها أنوية مستقرة فعلًا كالهيليوم-4 والكربون-12."]], [87, 30, 65.6, 61, 4.8, "مراجعة الدرس 2-1 سادسًا: طاقة سكون كتلة 1 g", ["E = m c² = 1×10⁻³ × (3×10⁸)² = 9×10¹³ J.", "وبوحدة MeV: ‏9×10¹³ ÷ (1.6×10⁻¹³) ≈ 5.6×10²⁶ MeV."]], [87, 30, 70.5, 61, 9.0, "مراجعة الدرس 2-1 سابعًا: طاقة ربط نواة الرصاص-208 لكل نيوكليون", ["Z = 82 بروتونًا وN = 208 − 82 = 126 نيوترونًا.", "Δm = (82×1.00727 + 126×1.00866) − 207.97664 ≈ 1.71 a.m.u.", "Eb = Δm × 931.5 ≈ 1593 MeV، ولكل نيوكليون: 1593 ÷ 208 ≈ 7.66 MeV/nucleon."]], [87, 30, 80.2, 61, 9.5, "مراجعة الدرس 2-1 ثامنًا: طاقة ربط نواة الكربون-12 لكل نيوكليون", ["كتلة النواة = 11174.7 ÷ 931.5 ≈ 11.996 a.m.u.، وZ = N = 6.", "Δm = (6×1.00727 + 6×1.00866) − 11.996 ≈ 0.099 a.m.u.", "Eb = 0.099 × 931.5 ≈ 92.3 MeV، ولكل نيوكليون: 92.3 ÷ 12 ≈ 7.69 MeV/nucleon."]], [91, 4, 13.5, 80, 12.0, "تحقق من فهمك (الوحدة 4) 1: الطاقة المنبعثة أو الممتصة من الذرة", ["الإجابة: تكون على شكل مضاعفات لكمية غير قابلة للتجزئة.", "فالطاقة تنبعث وتُمتص على شكل كمّات (فوتونات) طاقة كل منها E = h f."]], [91, 4, 25.7, 80, 12.0, "تحقق من فهمك (الوحدة 4) 2: طاقة فوتون تردده 3×10¹⁴ Hz", ["E = h f = 6.6×10⁻³⁴ × 3×10¹⁴ = 1.98×10⁻¹⁹ J.", "وبالإلكترون فولت: 1.98×10⁻¹⁹ ÷ 1.6×10⁻¹⁹ ≈ 1.24 eV."]], [91, 4, 38.2, 80, 12.0, "تحقق من فهمك (الوحدة 4) 3: تردد فوتون فرق طاقتي مستوييه 10.2 eV", ["E = h f، فيكون f = E ÷ h = (10.2 × 1.6×10⁻¹⁹) ÷ 6.6×10⁻³⁴ ≈ 2.47×10¹⁵ Hz."]], [91, 4, 50.6, 80, 14.5, "تحقق من فهمك (الوحدة 4) 4: جهد القطع", ["عند جهد القطع تتحول الطاقة الحركية كلها إلى طاقة وضع كهربائية: eV = KE.", "V = 1.6×10⁻²⁰ ÷ 1.6×10⁻¹⁹ = 0.1 V."]], [91, 4, 77.7, 80, 12.0, "تحقق من فهمك (الوحدة 4) 6: عدد نيوكليونات اليورانيوم-238", ["عدد النيوكليونات هو العدد الكتلي A = 238 (92 بروتونًا و146 نيوترونًا)."]], [92, 15, 3.3, 80, 11.5, "تحقق من فهمك (الوحدة 4) 7: تعريف طاقة الربط النووية", ["الإجابة: الطاقة اللازمة لتدمير نواة العنصر وانتزاع مكوناتها.", "وهي تساوي Δm c² حيث Δm نقص كتلة النواة عن مجموع كتل نيوكليوناتها منفردة."]], [92, 15, 47.1, 80, 4.8, "تحقق من معلوماتك (الوحدة 4) 1: أكبر الفوتونات طاقة", ["فوتون الأشعة فوق البنفسجية؛ فترددها أعلى من تردد الضوء المرئي والأشعة تحت الحمراء، وطاقة الفوتون E = h f تزداد بزيادة التردد."]], [92, 15, 61.7, 80, 7.5, "تحقق من معلوماتك (الوحدة 4) 4: البروتونات والنيوترونات والإلكترونات", ["(أ) الليثيوم-6: 3 بروتونات و3 نيوترونات. الحديد-56: 26 بروتونًا و30 نيوترونًا. البلوتونيوم-239: 94 بروتونًا و145 نيوترونًا.", "(ب) في الذرة المتعادلة عدد الإلكترونات يساوي عدد البروتونات: 3 لليثيوم، و26 للحديد، و94 للبلوتونيوم."]], [92, 15, 84.1, 80, 2.2, "تحقق من معلوماتك (الوحدة 4) 10: كتلة النواة ومجموع كتل مكوناتها", ["كتلة النواة أصغر من مجموع كتل مكوناتها منفردة؛ والفرق هو نقص الكتلة Δm الذي يظهر على شكل طاقة ربط نووية Eb = Δm c²."]], [93, 4, 27.7, 80, 4.8, "تحقق من مهاراتك (الوحدة 4) 4: تردد فوتون يقفز بإلكترون بين مستويين", ["طاقة الفوتون اللازمة = (−2.6) − (−3.8) = 1.2 eV = 1.92×10⁻¹⁹ J.", "f = E ÷ h = 1.92×10⁻¹⁹ ÷ 6.6×10⁻³⁴ ≈ 2.9×10¹⁴ Hz."]], [93, 4, 32.5, 80, 9.5, "تحقق من مهاراتك (الوحدة 4) 5: فوتون منبعث من انتقال إلكترون", ["(أ) طاقة الفوتون = (−0.85) − (−13.6) = 12.75 eV ≈ 2.04×10⁻¹⁸ J.", "(ب) تردده f = E ÷ h = 2.04×10⁻¹⁸ ÷ 6.6×10⁻³⁴ ≈ 3.1×10¹⁵ Hz."]], [93, 4, 42.2, 80, 5.5, "تحقق من مهاراتك (الوحدة 4) 6: طول موجة فوتون منبعث من نواة الثاليوم-208", ["طاقة الفوتون = 0.616 − 0.04 = 0.576 MeV = 0.576×10⁶ × 1.6×10⁻¹⁹ ≈ 9.2×10⁻¹⁴ J.", "λ = h c ÷ E = (6.6×10⁻³⁴ × 3×10⁸) ÷ 9.2×10⁻¹⁴ ≈ 2.1×10⁻¹² m."]], [93, 4, 69.5, 80, 19.0, "تحقق من مهاراتك (الوحدة 4) 10: التأثير الكهروضوئي", ["أولًا: نعم، الفوتون قادر على انتزاع إلكترون لأن تردده (2×10¹⁵ Hz) أكبر من تردد العتبة (1.4×10¹⁵ Hz).", "(أ) طاقة الفوتون E = h f = 6.6×10⁻³⁴ × 2×10¹⁵ = 1.32×10⁻¹⁸ J.", "(ب) دالة الشغل Φ = h f₀ = 6.6×10⁻³⁴ × 1.4×10¹⁵ = 9.24×10⁻¹⁹ J.", "(ج) الطاقة الحركية KE = E − Φ = 3.96×10⁻¹⁹ J.", "(د) سرعة الإلكترون v = √(2KE ÷ m) ≈ 9.3×10⁵ m/s."]], [94, 15, 3.3, 80, 4.8, "تحقق من مهاراتك (الوحدة 4) 11: كتلة التريتيوم", ["التريتيوم فيه بروتون واحد ونيوترونان، ونقص كتلته Δm = Eb ÷ c² = 2.8 ÷ 931.5 ≈ 0.003 a.m.u.", "كتلته = (1.00727 + 2×1.00886) − 0.003 ≈ 3.022 a.m.u."]], [94, 15, 8.2, 80, 6.0, "تحقق من مهاراتك (الوحدة 4) 12: طاقة ربط الفناديوم-51 لكل نيوكليون", ["Z = 23 وN = 51 − 23 = 28.", "Δm = (23×1.00727 + 28×1.00886) − 50.943961 ≈ 0.466 a.m.u.", "Eb = 0.466 × 931.5 ≈ 434 MeV، ولكل نيوكليون: 434 ÷ 51 ≈ 8.51 MeV/nucleon."]], [95, 4, 5.2, 80, 5.0, "التواصل (الوحدة 4): استخدام النظائر المشعة في الأغراض الطبية", ["مقال نموذجي مختصر: تُستخدم النظائر المشعة في الطب للتشخيص والعلاج لأن إشعاعها يمكن تتبّعه وقياسه من خارج الجسم. فالتكنيشيوم-99m يُحقن فيرتبط بأعضاء معينة ويُصوَّر بأشعة جاما المنبعثة منه لتشخيص أمراض القلب والعظام والغدة الدرقية، والفلور-18 يُستخدم في التصوير المقطعي بالإصدار البوزيتروني PET للكشف عن الأورام. وفي العلاج يُستخدم اليود-131 لعلاج فرط نشاط الغدة الدرقية وسرطانها لأن الغدة تمتص اليود، والكوبالت-60 مصدرًا لأشعة جاما في العلاج الإشعاعي للأورام. وتُختار نظائر قصيرة عمر النصف حتى تقل الجرعة التي يتعرض لها المريض."]], [95, 4, 15.9, 80, 16.5, "نشاط بحثي (الوحدة 4): مخاطر الإشعاعات النووية على الكائنات الحية", ["بحث نموذجي مختصر: تختلف الإشعاعات الثلاثة في قدرتها على التأيين والاختراق؛ فألفا جسيمات ثقيلة عالية التأيين قصيرة المدى يوقفها الجلد، فخطرها الأكبر إذا دخلت الجسم بالاستنشاق أو البلع. وبيتا أخف وأكثر اختراقًا فتؤذي الجلد والأنسجة القريبة. وجاما موجات كهرومغناطيسية عالية الطاقة شديدة الاختراق تصل إلى الأعضاء الداخلية. ويزداد الضرر بزيادة طاقة الإشعاع ومدة التعرض وقرب المصدر، ويتوقف أيضًا على كتلة الجسم المعرض وحساسية أنسجته.", "يؤين الإشعاع ذرات الخلايا فيتلف أنسجتها الداخلية ويحدث تغيرات في المادة الوراثية DNA قد تحوّل الخلايا السليمة إلى خلايا سرطانية أو تورّث تشوهات.", "ومن شروط الوقاية: تقليل زمن التعرض، والابتعاد عن المصدر، واستخدام الحواجز المناسبة (الرصاص لجاما)، والملابس والقفازات الواقية، وقياس الجرعة بأجهزة رصد، وعدم الأكل أو الشرب في أماكن العمل بالإشعاع."]]];
+var $=function(id){return document.getElementById(id);};
+var stage=$("stage"),img=$("pageImg"),cv=$("animCanvas"),ctx=cv.getContext("2d"),hot=$("hotLayer");
+var flipWrap=$("flipWrap"),flipLeaf=$("flipLeaf"),castShadow=$("castShadow");
+var page=EXAMPLE_PAGE, sel=-1, playing=false, prog=0, raf=0, lastTs=0;
+var flip=null, drag=null, suppressClickUntil=0, imgCache={}, pendingGo=0;
+var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function figs(){return FIGS[page]||[];}
+function sizeCanvas(){var r=stage.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+ cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);}
+function X(x){return x/100*cv.width;} function Y(y){return y/100*cv.height;}
+function U(){return cv.width/100;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+/* الزمن في الحركة: التسارع من السكون s=t²، التباطؤ حتى الوقوف، القذف لأعلى يتباطأ */
+function ease(mode,t,k){t=clamp(t,0,1);
+ if(mode==="acc"||mode==="fall")return t*t;
+ if(mode==="accv"){var f=(k==null?0.7:k);return f*t+(1-f)*t*t;}
+ if(mode==="dec"||mode==="throw")return 1-(1-t)*(1-t);
+ return t;}
+function pathPoint(pts,s,byX){var i,w=[],tot=0;
+ for(i=0;i<pts.length-1;i++){var dx=pts[i+1][0]-pts[i][0],dy=pts[i+1][1]-pts[i][1];
+  var len=byX?Math.abs(dx):Math.hypot(dx,dy*0.697);if(len<0.001)len=0.001;w.push(len);tot+=len;}
+ var target=s*tot,acc=0;
+ for(i=0;i<w.length;i++){if(target<=acc+w[i]||i===w.length-1){var f=w[i]?(target-acc)/w[i]:0;f=clamp(f,0,1);
+  return [pts[i][0]+(pts[i+1][0]-pts[i][0])*f,pts[i][1]+(pts[i+1][1]-pts[i][1])*f,
+          pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]];}acc+=w[i];}
+ var l=pts[pts.length-1];return [l[0],l[1],1,0];}
+function trail(pts,s,byX,color,width){if(s<=0)return;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=width*U();
+ ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.beginPath();var steps=Math.max(2,Math.round(70*s));
+ for(var i=0;i<=steps;i++){var p=pathPoint(pts,s*i/steps,byX);
+  if(i===0)ctx.moveTo(X(p[0]),Y(p[1]));else ctx.lineTo(X(p[0]),Y(p[1]));}
+ ctx.stroke();ctx.restore();}
+function ball(p,color,r){ctx.save();ctx.beginPath();ctx.arc(X(p[0]),Y(p[1]),(r||1.0)*U(),0,7);
+ ctx.fillStyle=color;ctx.fill();ctx.lineWidth=0.3*U();ctx.strokeStyle="#fff";ctx.stroke();ctx.restore();}
+function arrow(x1,y1,x2,y2,color,label,width){var dx=x2-x1,dy=(y2-y1)/0.697,L=Math.hypot(dx,dy);
+ if(L<0.35){if(label)tag(x1,y1,label,color);return;}
+ ctx.save();ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=(width||0.42)*U();ctx.lineCap="round";
+ ctx.beginPath();ctx.moveTo(X(x1),Y(y1));ctx.lineTo(X(x2),Y(y2));ctx.stroke();
+ var a=Math.atan2((y2-y1)/0.697,x2-x1),h=((width||0.42)*2.9)*U();
+ ctx.beginPath();ctx.moveTo(X(x2),Y(y2));
+ ctx.lineTo(X(x2)-h*Math.cos(a-0.42),Y(y2)-h*Math.sin(a-0.42));
+ ctx.lineTo(X(x2)-h*Math.cos(a+0.42),Y(y2)-h*Math.sin(a+0.42));
+ ctx.closePath();ctx.fill();ctx.restore();
+ if(label)tag((x1+x2)/2,(y1+y2)/2-1.7,label,color);}
+function tag(x,y,text,color){ctx.save();ctx.font="700 "+Math.max(11,2.4*U())+"px 'IBM Plex Sans Arabic',sans-serif";
+ var w=ctx.measureText(text).width+10,h=Math.max(17,3.4*U());
+ var tx=clamp(X(x)-w/2,2,cv.width-w-2),ty=clamp(Y(y)-h/2,2,cv.height-h-2);
+ ctx.beginPath();ctx.roundRect(tx,ty,w,h,h/2);
+ ctx.fillStyle="rgba(255,255,255,.92)";ctx.fill();ctx.lineWidth=1.2;ctx.strokeStyle=color;ctx.stroke();
+ ctx.fillStyle=color;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(text,tx+w/2,ty+h/2+1);ctx.restore();}
+/* سهم سرعة مماسي طوله يتبع مقدار السرعة لحظيًا */
+function velArrow(p,mode,t,color){var m=Math.hypot(p[2],p[3]/0.697)||1;
+ var sp=(mode==="fall"||mode==="acc")?0.5+2.7*t:(mode==="dec"||mode==="throw")?3.2-2.6*t:2.7;
+ arrow(p[0],p[1],p[0]+p[2]/m*sp,p[1]+p[3]/m*sp*0.697,color,null,0.4);}
+function drawPath(f,t){var d=f.d,byX=(d.mode==="proj");
+ var s=ease(d.mode,t),p=pathPoint(d.p,s,byX);
+ trail(d.p,s,byX,d.color||"#5d4270",0.34);
+ if(d.arrow==="comp"&&d.v0){var th=(d.th||45)*Math.PI/180,vx=d.v0*Math.cos(th),vy=d.v0*Math.sin(th);
+  var T=2*vy/9.8,tt=T*t,vyNow=vy-9.8*tt,sc=clamp(6/Math.max(vx,vy),0.08,0.4);
+  arrow(p[0],p[1],p[0]+vx*sc,p[1],"#1d6a8a","vx");
+  if(Math.abs(vyNow)>0.6)arrow(p[0],p[1],p[0],p[1]-vyNow*sc*0.697,"#c1273a","vy");
+  else tag(p[0],p[1]-3.2,"vy = 0","#c1273a");}
+ else if(d.arrow==="vel")velArrow(p,d.mode,t,d.color||"#5d4270");
+ ball(p,d.color||"#5d4270");}
+/* الخط المرسوم منطبق على خط الكتاب نفسه (إحداثيات مقاسة من حبر الصفحة)،
+   وحيث لا يوجد خط في الرسم يتحرك جسم صغير فقط بلا أي خط زائد */
+function drawTracks(f,t){var n=f.tr.length;
+ f.tr.forEach(function(tr){var lt=clamp((t-(tr.d||0))/(tr.s||1),0,1);if(lt<=0)return;
+  var byX=(tr.m==="proj"||tr.g),s=ease(tr.m,lt,tr.k),p=pathPoint(tr.p,s,byX);
+  if(tr.l)trail(tr.p,s,byX,tr.c,0.34);
+  if(n===1||lt<0.999)ball(p,tr.c,0.92);});}
+function drawOrbit(f,t){var d=f.d,a=-Math.PI/2-t*2*Math.PI;
+ var x=d.rx*Math.cos(a),y=d.ry*Math.sin(a),cr=Math.cos(d.rot||0),sr=Math.sin(d.rot||0);
+ ball([d.c[0]+x*cr-y*sr,d.c[1]+(x*sr+y*cr)*0.697],"#1d6a8a",0.95);}
+function drawOsc(f,t){var d=f.d;
+ var dx=d.bob[0]-d.pivot[0],dy=(d.bob[1]-d.pivot[1])/0.697;
+ var len=Math.hypot(dx,dy),amp=Math.atan2(dx,dy);
+ var ang=amp*Math.cos(t*2*Math.PI*2);
+ ball([d.pivot[0]+len*Math.sin(ang),d.pivot[1]+len*Math.cos(ang)*0.697],"#c1273a",1.05);
+ var my=d.mass[1]+Math.sin(t*2*Math.PI*2)*1.1;
+ ctx.save();ctx.fillStyle="#c1273a";ctx.beginPath();
+ ctx.roundRect(X(d.mass[0]-1.5),Y(my-1.2),3*U(),2.4*U()/0.697,0.4*U());ctx.fill();
+ ctx.lineWidth=0.25*U();ctx.strokeStyle="#fff";ctx.stroke();ctx.restore();}
+function drawCompass(f,t){var d=f.d,cols=["#c1273a","#1e7d4f","#1d6a8a","#d97a16"];
+ for(var i=0;i<4;i++){var lt=clamp(t*4-i,0,1);if(lt<=0)continue;
+  var arm=d.arms[i],p=[d.c[0]+(arm[0]-d.c[0])*lt,d.c[1]+(arm[1]-d.c[1])*lt];
+  trail([d.c,arm],lt,false,cols[i],0.4);
+  if(lt<0.999)ball(p,cols[i],0.9);}}
+/* جمع المتجهات: الأول كما هو، ثم الثاني، ثم يُنقل الثاني موازيًا لنفسه
+   (نفس الطول والاتجاه) حتى يبدأ من رأس الأول، ثم المحصلة من بداية
+   الأول إلى رأس الثاني بعد نقله. كل الأسهم على خطوط رسمة الكتاب. */
+function growArrow(v,s){if(!v||s<=0)return;
+ var x=v[0]+(v[2]-v[0])*s,y=v[1]+(v[3]-v[1])*s;
+ arrow(v[0],v[1],x,y,v[4],null,0.42);}
+/* أسهم ضرب المتجهات: كل سهم يُرسم على سهم الكتاب نفسه بالضبط، واحدًا بعد الآخر */
+function drawVarrows(f,t){var a=f.d.arrows,ph=t*a.length;
+ a.forEach(function(v,i){growArrow(v,clamp(ph-i,0,1));});}
+/* مثال الشغل: القوة F بزاوية 60°، ثم خط الإسقاط المتقطع كما في الكتاب،
+   ثم المركبة الأفقية الحمراء، ثم الإزاحة الأفقية على نفس السهم الأحمر */
+function drawWork(f,t){var d=f.d,ph=t*4;
+ growArrow(d.f,clamp(ph,0,1));
+ var p2=clamp(ph-1,0,1);
+ if(p2>0){ctx.save();ctx.setLineDash([0.35*U(),0.3*U()]);
+  trail([[d.proj[0],d.proj[1]],[d.proj[2],d.proj[3]]],p2,false,"#555555",0.22);ctx.restore();}
+ growArrow(d.comp,clamp(ph-2,0,1));
+ var p4=clamp(ph-3,0,1);
+ if(p4>0)ball([d.comp[0]+0.7+(d.comp[2]-d.comp[0]-1.4)*p4,d.comp[1]],"#5d4270",0.72);}
+function drawVadd(f,t){var d=f.d;
+ var phases=2+(d.slide?1:0)+(d.r?1:0)+(d.ball?1:0),ph=t*phases;
+ var p1=clamp(ph,0,1),p2=clamp(ph-1,0,1),i=2;
+ growArrow(d.a,p1);growArrow(d.b,p2);
+ if(d.slide){var ps=clamp(ph-i,0,1);i++;
+  if(ps>0){var e=ps*ps*(3-2*ps);
+   var tx=d.a[2],ty=d.a[3];
+   var hx=d.r?d.r[2]:tx+(d.b[2]-d.b[0]),hy=d.r?d.r[3]:ty+(d.b[3]-d.b[1]);
+   arrow(d.b[0]+(tx-d.b[0])*e,d.b[1]+(ty-d.b[1])*e,
+         d.b[2]+(hx-d.b[2])*e,d.b[3]+(hy-d.b[3])*e,d.b[4],null,0.42);}}
+ if(d.r){growArrow(d.r,clamp(ph-i,0,1));i++;}
+ if(d.ball){var pb=clamp(ph-i,0,1);
+  if(pb>0)ball([d.ball[0]+(d.ball[2]-d.ball[0])*pb,
+                 d.ball[1]+(d.ball[3]-d.ball[1])*pb],"#c1273a",0.95);}}
+var DRAW={tracks:drawTracks,proj:drawPath,orbit:drawOrbit,osc:drawOsc,compass:drawCompass,vadd:drawVadd,varrows:drawVarrows,work:drawWork};
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);
+ var list=figs();if(sel>=0&&list[sel])DRAW[list[sel].k](list[sel],prog);}
+function durOf(f){if(!f)return 4500;
+ if(f.k==="orbit"||f.k==="osc")return 6000;
+ if(f.k==="compass")return 5600;
+ if(f.k==="vadd")return 6800;
+ if(f.k==="work")return 6400;
+ if(f.k==="varrows")return 750*f.d.arrows.length+600;
+ if(f.k==="tracks"&&f.tr.length>1&&f.tr[1].d>0)return 850*f.tr.length+500;
+ if(f.k==="tracks"&&f.tr.length>1)return 5200;
+ return 4500;}
+function loops(f){return f&&(f.k==="orbit"||f.k==="osc"||f.k==="compass");}
+function setBadge(){var btns=hot.children;
+ for(var j=0;j<btns.length;j++)btns[j].classList.toggle("playing",j===sel&&playing);}
+function tick(ts){if(!playing)return;
+ var f=figs()[sel];if(lastTs)prog+=(ts-lastTs)/durOf(f);lastTs=ts;
+ if(prog>=1){if(loops(f)){prog=prog%1;}
+  else{prog=1;playing=false;draw();setBadge();return;}}
+ draw();raf=requestAnimationFrame(tick);}
+function startPlay(fromStart){if(fromStart)prog=0;
+ if(prog>=1)prog=0;playing=true;lastTs=0;cancelAnimationFrame(raf);
+ if(reduced){prog=1;playing=false;draw();setBadge();return;}
+ raf=requestAnimationFrame(tick);setBadge();}
+function stopPlay(){playing=false;cancelAnimationFrame(raf);setBadge();}
+function select(i){if(i===sel){if(playing)stopPlay();else startPlay(prog>=1);return;}
+ sel=i;prog=0;draw();startPlay(true);}
+function buildHot(){hot.innerHTML="";var list=figs();
+ list.forEach(function(f,i){var b=document.createElement("button");b.className="figBtn";
+  b.style.left=f.r[0]+"%";b.style.top=f.r[1]+"%";b.style.width=f.r[2]+"%";b.style.height=f.r[3]+"%";
+  b.setAttribute("aria-label","تحريك: "+f.t);
+  b.onclick=function(){select(i);};hot.appendChild(b);});}
+function preload(p){if(p<1||p>TOTAL||imgCache[p])return imgCache[p];
+ var im=new Image();im.src=PAGES[p-1];imgCache[p]=im;return im;}
+/* حلول الأسئلة: الضغط على السؤال (علامة ✓) يظهر حله، والضغط خارج
+   بطاقة الحل أو على ✕ يخفيه، دون تغيير محتوى ورقة الكتاب */
+var solLayer=$("solLayer"),solPanel=$("solPanel"),solScrim=$("solScrim"),solOpen=-1;
+/* أسئلة ومسائل نهاية الدرس (أنت الفيزيائي/تحقق مما تعلمت/احسب) مثل أسئلة أكمل:
+   الضغط على السؤال يملأ فراغاته المطبوعة في مكانها كلمة كلمة، والمسألة بلا فراغ
+   مطبوع يُكتب حلها بخطواته أسفل السؤال مباشرة على الورقة، لا في بطاقة منفصلة.
+   b: أرقام فراغات السؤال في صفحة BLANKS، tap: مناطق الضغط إن خالفت مستطيل السؤال
+   (لئلا تحجب رسمًا)، strip: موضع الحل المكتوب أسفل السؤال [x,y,w,h] بالنسب. */
+var ENDCFG={};
+var endOpen=-1,endStrips={};
+function endKey(s){return s[0]+"|"+s[5];}
+function isEnd(s){return !!ENDCFG[endKey(s)];}
+function setEndBlanks(i,open){var cfg=ENDCFG[endKey(SOLS[i])];if(!cfg||!cfg.b)return;
+ cfg.b.forEach(function(bi){var rec=blankBtns[bi];if(!rec)return;
+  if(rec.btn.classList.contains("open")!==open)toggleBlank(rec.btn,rec.it);});}
+function closeEnd(){if(endOpen<0)return;var i=endOpen;endOpen=-1;
+ var st=endStrips[i];if(st){st.classList.remove("on");st.textContent="";}
+ setEndBlanks(i,false);}
+function toggleEnd(i){if(endOpen===i){closeEnd();return;}
+ closeSol();closeEnd();endOpen=i;setEndBlanks(i,true);
+ var cfg=ENDCFG[endKey(SOLS[i])],st=endStrips[i];
+ if(cfg&&cfg.text&&st){st.classList.add("on");revealWords(st,st,cfg.text,70);}}
+function closeSol(){solOpen=-1;solPanel.classList.remove("on");solScrim.classList.remove("on");}
+function openSol(i){var s=SOLS[i];if(!s)return;
+ if(solOpen===i){closeSol();return;}
+ closeEnd();
+ solOpen=i;$("solTitle").textContent=s[5];
+ var body=$("solBody");body.innerHTML="";
+ s[6].forEach(function(line,j){var p=document.createElement("p");
+  if(j===s[6].length-1)p.className="ans";
+  p.textContent=line;body.appendChild(p);});
+ solPanel.scrollTop=0;solPanel.classList.add("on");solScrim.classList.add("on");}
+function buildSols(){solLayer.innerHTML="";solLayer.style.visibility="";
+ endOpen=-1;endStrips={};
+ SOLS.forEach(function(s,i){if(s[0]!==page)return;
+  var end=isEnd(s),cfg=end?ENDCFG[endKey(s)]:null;
+  var rects=(cfg&&cfg.tap)?cfg.tap:[[s[1],s[2],s[3],s[4]]];
+  rects.forEach(function(r,ri){
+   var b=document.createElement("button");b.className="solBtn"+(end?" end":"");
+   b.style.left=r[0]+"%";b.style.top=r[1]+"%";b.style.width=r[2]+"%";b.style.height=r[3]+"%";
+   b.setAttribute("aria-label",(end?"إظهار إجابة نهاية الدرس في مكانها: ":"حل: ")+s[5]);
+   if(ri===0){var d=document.createElement("span");d.className="dot";
+    if(!end)d.textContent="✓";b.appendChild(d);}
+   b.onclick=function(e){e.stopPropagation();if(end)toggleEnd(i);else openSol(i);};
+   solLayer.appendChild(b);});
+  if(cfg&&cfg.strip){var st=document.createElement("div");
+   st.className="endStrip"+(cfg.small?" small":"");
+   if(cfg.text)st.style.fontSize=fitFont(cfg.text,cfg.strip[2]-4,cfg.strip[3],2.45,1.5)+"cqw";
+   st.style.left=cfg.strip[0]+"%";st.style.top=cfg.strip[1]+"%";
+   st.style.width=cfg.strip[2]+"%";st.style.minHeight=cfg.strip[3]+"%";
+   st.setAttribute("aria-label","إخفاء الحل المكتوب");
+   st.onclick=function(e){e.stopPropagation();toggleEnd(i);};
+   solLayer.appendChild(st);endStrips[i]=st;}});}
+solScrim.addEventListener("pointerdown",function(e){e.stopPropagation();closeSol();});
+solPanel.addEventListener("pointerdown",function(e){e.stopPropagation();});
+$("solClose").onclick=closeSol;
+
+/* ===== فراغات الكتاب =====
+   كل فراغ زر في مكانه على الورقة: الضغط عليه يكتب الإجابة الصحيحة
+   كلمة كلمة داخل الفراغ نفسه، والضغط مرة أخرى يخفيها.
+   الأنواع: l سطر منقط، c خلية جدول، b مربع اختيار/قوس،
+   m صندوق خريطة مفاهيم، g رسم داخل محاور فارغة. */
+var BLANKS={"42": [["b", 81, 14.2, 0, 0, "✓"], ["b", 81, 26.4, 0, 0, "✓"], ["b", 81, 40.9, 0, 0, "✓"], ["b", 81, 53.1, 0, 0, "✓"], ["b", 81, 72.5, 0, 0, "✓"], ["b", 81, 82.2, 0, 0, "✓"]], "43": [["b", 86.5, 9.7, 0, 0, "✓"], ["b", 86.5, 24.3, 0, 0, "✓"], ["b", 86.5, 40.6, 0, 0, "✓"], ["b", 86.5, 53.5, 0, 0, "✓"]], "62": [["m", 13.5, 13.5, 74, 42, "خريطة مفاهيم الوحدة 3:\nالترانزستور NPN يتكون من: باعث (شبه موصل سالب) + قاعدة (شبه موصل موجب رقيقة) + مجمّع (شبه موصل سالب)\nوصلة الباعث–القاعدة في انحياز أمامي، وتيار المجمّع أكبر من تيار القاعدة (تكبير التيار)"]], "63": [["b", 80, 12.3, 0, 0, "✓"], ["b", 80, 26.0, 0, 0, "✓"], ["b", 80, 45.1, 0, 0, "✓"], ["b", 80, 61.4, 0, 0, "✓"]], "91": [["b", 79, 16.5, 0, 0, "✓"], ["b", 79, 31.1, 0, 0, "✓"], ["b", 79, 43.7, 0, 0, "✓"], ["b", 79, 58.9, 0, 0, "✓"], ["b", 79, 80.8, 0, 0, "✓"]], "92": [["b", 84.5, 13.5, 0, 0, "✓"]]};
+var blankLayer=$("blankLayer"),blankTimers=[],blankBtns=[];
+function clearBlankTimers(){blankTimers.forEach(clearInterval);blankTimers=[];}
+/* حجم خط الإجابة على قدّ مكانها بالضبط: يُحسب من عرض الفراغ وارتفاعه
+   وطول الإجابة، فلا يفيض خارج الفراغ ولا يغطي كلام الكتاب المجاور */
+function textEm(t){var w=0;
+ for(var i=0;i<t.length;i++){var c=t[i];
+  if(c===" ")w+=0.30;
+  else if(".,،؛:()[]°×−-".indexOf(c)>=0)w+=0.36;
+  else if(c.charCodeAt(0)<128)w+=0.56;
+  else w+=0.50;}
+ return w;}
+function fitFont(text,wPct,hPct,cap,lineH){
+ var ems=String(text).split("\n").map(textEm);
+ var hCqw=hPct/0.697;
+ for(var fs=cap;fs>=1.18;fs-=0.04){
+  var need=0;
+  ems.forEach(function(e){need+=Math.max(1,Math.ceil(e*fs/Math.max(wPct-0.5,2)));});
+  if(need*fs*lineH<=hCqw)return Math.round(fs*100)/100;}
+ return 1.18;}
+function blankFont(it){
+ var t=String(it[5]||"");
+ if(it[0]==="b")return t.length>2?1.95:2.25;
+ if(it[0]==="l"){
+  var est=Math.max.apply(null,t.split("\n").map(textEm));
+  var fs=Math.min(2.3,(it[3]-0.4)/Math.max(est,1));
+  var nl=t.split("\n").length;
+  if(nl>1)fs=Math.min(fs,4.3/(nl*1.28));
+  return Math.max(1.18,Math.round(fs*100)/100);}
+ return fitFont(t,it[3],it[4],2.25,1.24);}
+function revealWords(btn,span,text,ms){
+ var tokens=text.split(/(\s+)/),shown=0,total=tokens.length;
+ span.textContent="";
+ if(reduced){span.textContent=text;return;}
+ var timer=setInterval(function(){
+  shown++;
+  span.textContent=tokens.slice(0,shown).join("");
+  if(shown>=total){clearInterval(timer);}
+ },ms||95);
+ blankTimers.push(timer);
+}
+function toggleBlank(btn,it){
+ var span=btn.querySelector(".ans");
+ if(btn.classList.contains("open")){
+  btn.classList.remove("open");btn.setAttribute("aria-expanded","false");
+  if(span)span.textContent="";
+  var svg=btn.querySelector("svg");if(svg)svg.style.display="none";
+  return;
+ }
+ btn.classList.add("open");btn.setAttribute("aria-expanded","true");
+ if(it[0]==="g"){
+  var svg2=btn.querySelector("svg"),path=btn.querySelector("path");
+  svg2.style.display="block";
+  var len=path.getTotalLength();
+  path.style.strokeDasharray=len;path.style.strokeDashoffset=reduced?0:len;
+  if(!reduced){path.getBoundingClientRect();
+   path.style.transition="stroke-dashoffset .9s ease";path.style.strokeDashoffset="0";}
+  btn.querySelectorAll("circle").forEach(function(c){c.style.display="block";});
+ }else if(span){revealWords(btn,span,String(it[5]));}
+}
+function buildBlanks(){
+ clearBlankTimers();blankLayer.innerHTML="";blankLayer.style.visibility="";blankBtns=[];
+ var list=BLANKS[page]||[];
+ list.forEach(function(it){
+  var b=document.createElement("button");
+  var kind=it[0]==="l"?"line":it[0]==="c"?"cell":it[0]==="b"?"box":it[0]==="m"?"multi":"graph";
+  b.className="blankBtn "+kind;
+  b.setAttribute("aria-expanded","false");
+  b.setAttribute("aria-label","إظهار إجابة هذا الفراغ في مكانه");
+  if(it[0]==="l"){b.style.left=it[1]+"%";b.style.top=(it[2]-3.0)+"%";
+   b.style.width=it[3]+"%";b.style.height="3.6%";}
+  else if(it[0]==="b"){b.style.left=(it[1]-2.6)+"%";b.style.top=(it[2]-2.2)+"%";
+   b.style.width="5.2%";b.style.height="4.4%";}
+  else{b.style.left=it[1]+"%";b.style.top=it[2]+"%";
+   b.style.width=it[3]+"%";b.style.height=it[4]+"%";}
+  var hint=document.createElement("span");hint.className="hint";b.appendChild(hint);
+  if(it[0]==="g"){
+   var pts=it[5],d="";
+   pts.forEach(function(p,i){
+    var rx=(p[0]-it[1])/it[3]*100,ry=(p[1]-it[2])/it[4]*100;
+    d+=(i?"L":"M")+rx.toFixed(1)+" "+ry.toFixed(1)+" ";});
+   var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+   svg.setAttribute("viewBox","0 0 100 100");
+   svg.setAttribute("preserveAspectRatio","none");
+   svg.style.display="none";
+   var path=document.createElementNS("http://www.w3.org/2000/svg","path");
+   path.setAttribute("d",d);path.setAttribute("fill","none");
+   path.setAttribute("stroke","#8a2d5b");path.setAttribute("stroke-width","2.6");
+   path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");
+   path.setAttribute("vector-effect","non-scaling-stroke");
+   svg.appendChild(path);
+   if(it[7])pts.forEach(function(p){
+    var c=document.createElementNS("http://www.w3.org/2000/svg","circle");
+    c.setAttribute("cx",(p[0]-it[1])/it[3]*100);c.setAttribute("cy",(p[1]-it[2])/it[4]*100);
+    c.setAttribute("r","2.2");c.setAttribute("fill","#8a2d5b");c.style.display="none";
+    svg.appendChild(c);});
+   if(it[6]){
+    var a=pts[pts.length-2],e=pts[pts.length-1];
+    var ang=Math.atan2((e[1]-a[1])/0.697,e[0]-a[0]);
+    [-2.65,2.65].forEach(function(off){
+     var hx=e[0]+2.4*Math.cos(ang+off),hy=e[1]+2.4*0.697*Math.sin(ang+off);
+     var hp=document.createElementNS("http://www.w3.org/2000/svg","path");
+     hp.setAttribute("d","M"+((e[0]-it[1])/it[3]*100)+" "+((e[1]-it[2])/it[4]*100)+
+      " L"+((hx-it[1])/it[3]*100)+" "+((hy-it[2])/it[4]*100));
+     hp.setAttribute("stroke","#8a2d5b");hp.setAttribute("stroke-width","2.6");
+     hp.setAttribute("stroke-linecap","round");
+     hp.setAttribute("vector-effect","non-scaling-stroke");
+     svg.appendChild(hp);});}
+   b.appendChild(svg);
+  }else{
+   var span=document.createElement("span");span.className="ans";
+   span.style.fontSize=blankFont(it)+"cqw";
+   b.appendChild(span);
+  }
+  b.onclick=function(e){e.stopPropagation();toggleBlank(b,it);};
+  blankLayer.appendChild(b);blankBtns.push({btn:b,it:it});
+ });
+}
+function showPage(p){page=clamp(p,1,TOTAL);stopPlay();sel=-1;prog=0;closeSol();
+ flipWrap.classList.remove("on");castShadow.style.display="none";
+ stage.classList.remove("flipping","dragging");
+ $("loader").classList.add("on");
+ img.onload=function(){$("loader").classList.remove("on");sizeCanvas();draw();};
+ img.onerror=function(){$("loader").classList.remove("on");};
+ img.src=PAGES[page-1];img.style.objectFit='fill';img.style.background='#fff';
+ if(img.complete&&img.naturalWidth)$("loader").classList.remove("on");
+ $("pagePill").textContent=page+" / "+TOTAL;
+ $("prevBtn").disabled=page<=1;$("nextBtn").disabled=page>=TOTAL;
+ buildHot();buildSols();buildBlanks();sizeCanvas();draw();markToc();
+ [page+1,page-1,page+2,page-2].forEach(preload);}
+/* ===== تقليب الصفحات مثل الكتاب الورقي =====
+   كتاب عربي: الكعب على اليمين، والصفحة التالية تُقلب من اليسار إلى اليمين
+   حول الكعب، والسابقة تعود من اليمين إلى اليسار. الورقة شرائح رأسية
+   تنحني أثناء القلب (الحافة الحرة تسبق جهة الكعب)، وظلّها يتحرك على
+   الصفحة التي تحتها، وظهر الورقة ورق أبيض يشفّ عنه طبع الصفحة خافتًا. */
+var STRIPS=26, strips=[];
+(function buildStrips(){for(var i=0;i<STRIPS;i++){
+ var el=document.createElement("div");el.className="strip";el.style.zIndex=i;
+ var front=document.createElement("div");front.className="face front";
+ var shadeF=document.createElement("div");shadeF.className="shade";front.appendChild(shadeF);
+ var back=document.createElement("div");back.className="face back";
+ var paper=document.createElement("div");paper.className="paper";back.appendChild(paper);
+ var shadeB=document.createElement("div");shadeB.className="shade";back.appendChild(shadeB);
+ el.appendChild(front);el.appendChild(back);flipLeaf.appendChild(el);
+ strips.push({el:el,front:front,back:back,shadeF:shadeF,shadeB:shadeB});}})();
+function layoutStrips(){if(!flip)return;
+ var r=stage.getBoundingClientRect();flip.W=r.width;flip.H=r.height;
+ flip.seg=r.width/STRIPS;flip.overlap=1.5;flip.P=r.width*5.6;
+ flipLeaf.style.perspective=flip.P+"px";
+ strips.forEach(function(st,i){
+  st.el.style.width=(flip.seg+flip.overlap)+"px";
+  var pos=(-(r.width-(i+1)*flip.seg-flip.overlap))+"px 0";
+  var size=r.width+"px "+r.height+"px";
+  st.front.style.backgroundSize=size;st.front.style.backgroundPosition=pos;
+  st.back.style.backgroundSize=size;st.back.style.backgroundPosition=pos;});}
+function renderFlip(u){if(!flip)return;flip.u=u;
+ var W=flip.W,seg=flip.seg,theta=u*Math.PI;
+ var bend=0.95*Math.sin(Math.PI*u); /* الانحناء يبلغ أقصاه في منتصف القلب ويزول عند الطرفين */
+ var X=W,Z=0;
+ for(var i=0;i<STRIPS;i++){
+  var frac=(i+0.5)/STRIPS;
+  var phi=clamp(theta+bend*(frac-0.5),0,Math.PI);
+  var st=strips[i];
+  st.el.style.left=(X-seg-flip.overlap)+"px";
+  st.el.style.transform="translateZ("+Z.toFixed(1)+"px) rotateY("+phi.toFixed(4)+"rad)";
+  var sh=(0.30*Math.sin(phi)).toFixed(3);
+  st.shadeF.style.opacity=sh;st.shadeB.style.opacity=sh;
+  X-=seg*Math.cos(phi);Z+=seg*Math.sin(phi);}
+ /* ظل الورقة على الصفحة تحتها عند حافتها المتحركة، ثم عند الكعب */
+ var projX=W/2+(X-W/2)*flip.P/Math.max(flip.P-Z,1);
+ var boundary=u<=0.5?clamp(projX,0,W):W;
+ var sw=W*(0.08+0.15*Math.sin(Math.PI*u));
+ castShadow.style.left=(boundary-sw*0.78)+"px";
+ castShadow.style.width=sw+"px";
+ castShadow.style.opacity=Math.pow(Math.sin(Math.PI*clamp(u,0,1)),0.7).toFixed(3);
+ flipWrap.style.transform="rotateZ("+((flip.tilt||0)*Math.sin(Math.PI*u)).toFixed(3)+"deg)";}
+function setupFlip(dir,to){stopPlay();sel=-1;prog=0;draw();closeSol();clearBlankTimers();blankLayer.style.visibility="hidden";solLayer.style.visibility="hidden";
+ var leafPage=dir>0?page:to, basePage=dir>0?to:page;
+ flip={dir:dir,from:page,to:to,u:dir>0?0:1,completeU:dir>0?1:0,cancelU:dir>0?0:1,
+       tilt:0,animating:false,raf:0,targetU:dir>0?1:0};
+ img.src=PAGES[basePage-1];
+ var url='url("'+PAGES[leafPage-1]+'")';
+ strips.forEach(function(st){st.front.style.backgroundImage=url;st.back.style.backgroundImage=url;});
+ layoutStrips();
+ stage.classList.add("flipping");
+ flipWrap.classList.add("on");castShadow.style.display="block";
+ $("prevBtn").disabled=true;$("nextBtn").disabled=true;
+ renderFlip(flip.u);}
+function finishFlip(completed){if(!flip)return;
+ cancelAnimationFrame(flip.raf);
+ var to=flip.to,from=flip.from;flip=null;
+ flipWrap.classList.remove("on");castShadow.style.display="none";
+ stage.classList.remove("flipping","dragging");
+ flipWrap.style.transform="";
+ if(completed){showPage(to);}
+ else{blankLayer.style.visibility="";solLayer.style.visibility="";img.src=PAGES[from-1];
+  $("prevBtn").disabled=from<=1;$("nextBtn").disabled=from>=TOTAL;
+  sizeCanvas();draw();}}
+function animateFlipTo(targetU,fromDrag){if(!flip)return;
+ flip.animating=true;flip.targetU=targetU;
+ var startU=flip.u,dist=Math.abs(targetU-startU);
+ var dur=reduced?0:clamp(700*dist,220,720),t0=0;
+ cancelAnimationFrame(flip.raf);
+ if(!dur||dist<0.001){finishFlip(targetU===flip.completeU);return;}
+ function step(ts){if(!flip)return;
+  if(!t0)t0=ts;var k=clamp((ts-t0)/dur,0,1);
+  var e=fromDrag?1-Math.pow(1-k,3):(k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2);
+  renderFlip(startU+(targetU-startU)*e);
+  if(k<1)flip.raf=requestAnimationFrame(step);
+  else finishFlip(targetU===flip.completeU);}
+ flip.raf=requestAnimationFrame(step);}
+function goTo(to){to=clamp(to,1,TOTAL);
+ if(drag&&drag.locked)return;
+ if(flip){if(flip.animating)finishFlip(flip.targetU===flip.completeU);else return;}
+ if(to===page)return;
+ if(reduced){showPage(to);return;}
+ var dir=to>page?1:-1,token=++pendingGo;
+ var im=preload(to);
+ function begin(){if(token!==pendingGo||flip)return;
+  $("loader").classList.remove("on");
+  setupFlip(dir,to);animateFlipTo(flip.completeU,false);}
+ if(im&&im.complete&&im.naturalWidth)begin();
+ else{$("loader").classList.add("on");
+  var done=false;
+  function once(){if(!done){done=true;begin();}}
+  if(im){im.addEventListener("load",once);im.addEventListener("error",once);}
+  setTimeout(once,1500);}}
+$("nextBtn").onclick=function(){goTo(page+1);};
+$("prevBtn").onclick=function(){goTo(page-1);};
+/* السحب بإصبع أو فأرة: لليمين للصفحة التالية، لليسار للسابقة.
+   الضغط القصير على رسم يشغّله ولا يقلب الصفحة، والسحب فوقه يقلب ولا يشغّله. */
+stage.addEventListener("pointerdown",function(e){
+ if(e.button>0||drag)return;
+ if(solOpen>=0)return;
+ if($("drawer").classList.contains("on"))return;
+ if(flip&&flip.animating)finishFlip(flip.targetU===flip.completeU);
+ if(flip)return;
+ pendingGo++;
+ var r=stage.getBoundingClientRect();
+ drag={id:e.pointerId,x0:e.clientX,y0:e.clientY,locked:false,dir:0,
+       grabY:(e.clientY-r.top)/Math.max(r.height,1),pts:[{x:e.clientX,t:performance.now()}]};
+});
+stage.addEventListener("pointermove",function(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ var dx=e.clientX-drag.x0,dy=e.clientY-drag.y0;
+ drag.pts.push({x:e.clientX,t:performance.now()});
+ if(drag.pts.length>6)drag.pts.shift();
+ if(!drag.locked){
+  if(Math.abs(dy)>26&&Math.abs(dy)>Math.abs(dx)){drag=null;return;}
+  if(Math.abs(dx)<11||Math.abs(dx)<Math.abs(dy)*1.15)return;
+  var dir=dx>0?1:-1;
+  if((dir>0&&page>=TOTAL)||(dir<0&&page<=1)){drag=null;return;}
+  drag.locked=true;drag.dir=dir;
+  suppressClickUntil=Date.now()+600;
+  stage.classList.add("dragging");
+  try{stage.setPointerCapture(e.pointerId);}catch(err){}
+  setupFlip(dir,page+dir);
+  flip.tilt=clamp((drag.grabY-0.5)*-2,-1.1,1.1);
+ }
+ var W=stage.getBoundingClientRect().width;
+ var travel=clamp(Math.abs(dx)/(W*1.35),0,1);
+ if((dx>0)!==(drag.dir>0))travel=0;
+ renderFlip(drag.dir>0?travel:1-travel);
+});
+function endDrag(e,cancelled){
+ if(!drag||e.pointerId!==drag.id)return;
+ var wasLocked=drag.locked,dir=drag.dir,pts=drag.pts;drag=null;
+ stage.classList.remove("dragging");
+ if(!wasLocked||!flip)return;
+ suppressClickUntil=Date.now()+600;
+ var vel=0;
+ if(pts.length>1){var a=pts[0],b=pts[pts.length-1];
+  if(b.t>a.t)vel=(b.x-a.x)/(b.t-a.t);}
+ var progress=dir>0?flip.u:1-flip.u;
+ var flick=dir>0?vel>0.35:vel<-0.35;
+ var backFlick=dir>0?vel<-0.35:vel>0.35;
+ var complete=!cancelled&&(progress>0.28||flick)&&!backFlick;
+ animateFlipTo(complete?flip.completeU:flip.cancelU,true);
+}
+stage.addEventListener("pointerup",function(e){endDrag(e,false);});
+stage.addEventListener("pointercancel",function(e){endDrag(e,true);});
+stage.addEventListener("click",function(e){
+ if(Date.now()<suppressClickUntil){e.preventDefault();e.stopPropagation();}
+},true);
+stage.addEventListener("contextmenu",function(e){e.preventDefault();});
+document.addEventListener("keydown",function(e){
+ if($("drawer").classList.contains("on")){
+  if(e.key==="Escape")closeDrawer();return;}
+ if(e.key==="ArrowLeft")goTo(page+1);else if(e.key==="ArrowRight")goTo(page-1);});
+function onResize(){sizeCanvas();draw();
+ if(flip){layoutStrips();renderFlip(flip.u);}}
+window.addEventListener("resize",onResize);
+window.addEventListener("orientationchange",function(){setTimeout(onResize,60);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",onResize);
+var tocList=$("tocList");
+TOC.forEach(function(item){var b=document.createElement("button");
+ b.className="tocItem"+(item[2]==="ch"?" ch":"");b.dataset.page=item[1];
+ var dot=document.createElement("span");dot.className="dot";b.appendChild(dot);
+ b.appendChild(document.createTextNode(item[0]));
+ var pg=document.createElement("span");pg.className="pg";pg.textContent="ص "+item[1];b.appendChild(pg);
+ b.onclick=function(){closeDrawer();goTo(item[1]);};tocList.appendChild(b);});
+function markToc(){var cur=null;
+ Array.prototype.forEach.call(tocList.children,function(el){
+  var p=parseInt(el.dataset.page,10);el.classList.remove("cur");
+  if(p<=page)cur=el;});
+ if(cur)cur.classList.add("cur");}
+function openDrawer(){$("drawer").classList.add("on");$("scrim").classList.add("on");}
+function closeDrawer(){$("drawer").classList.remove("on");$("scrim").classList.remove("on");}
+$("tocBtn").onclick=openDrawer;$("drawerClose").onclick=closeDrawer;$("scrim").onclick=closeDrawer;
+(function(){var n=0,pages=0;for(var k in FIGS){n+=FIGS[k].length;pages++;}
+ $("drawerSub").textContent=n+" رسمًا علميًا على "+pages+" صفحة. اضغط أي رسم فيتحرك في مكانه، والخط المرسوم منطبق بالضبط على خط رسمة الكتاب نفسه، وحيث لا يوجد خط في الرسم يتحرك جسم صغير فقط. واضغطه مرة أخرى للإيقاف أو الإعادة. ولتقليب الصفحة اسحبها لليمين للصفحة التالية ولليسار للسابقة، أو استخدم السهمين الجانبيين. واضغط أي سؤال أو مسألة في نهاية الدرس (أنت الفيزيائي/تحقق مما تعلمت، 33 سؤالًا ومسألة) فتُكتب إجابته كلمة كلمة في مكانها على الورقة مثل أسئلة أكمل، واضغطه مرة أخرى لإخفائها. واضغط علامة ✓ بجانب باقي الأسئلة لعرض حلها بخطواته، واضغط خارج بطاقة الحل لإخفائه. واضغط أي فراغ في الكتاب (النقطة البنفسجية الصغيرة) فتُكتب إجابته كلمة كلمة في مكانه، واضغطه مرة أخرى لإخفائها.";})();
+showPage(1);
+</script>
+</body>
+</html>
