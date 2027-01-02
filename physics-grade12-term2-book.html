@@ -4804,5 +4804,65 @@ $("tocBtn").onclick=openDrawer;$("drawerClose").onclick=closeDrawer;$("scrim").o
  $("drawerSub").textContent=n+" رسمًا علميًا على "+pages+" صفحة. اضغط أي رسم فيتحرك في مكانه، والخط المرسوم منطبق بالضبط على خط رسمة الكتاب نفسه، وحيث لا يوجد خط في الرسم يتحرك جسم صغير فقط. واضغطه مرة أخرى للإيقاف أو الإعادة. ولتقليب الصفحة اسحبها لليمين للصفحة التالية ولليسار للسابقة، أو استخدم السهمين الجانبيين. واضغط أي سؤال أو مسألة في نهاية الدرس (أنت الفيزيائي/تحقق مما تعلمت، 33 سؤالًا ومسألة) فتُكتب إجابته كلمة كلمة في مكانها على الورقة مثل أسئلة أكمل، واضغطه مرة أخرى لإخفائها. واضغط علامة ✓ بجانب باقي الأسئلة لعرض حلها بخطواته، واضغط خارج بطاقة الحل لإخفائه. واضغط أي فراغ في الكتاب (النقطة البنفسجية الصغيرة) فتُكتب إجابته كلمة كلمة في مكانه، واضغطه مرة أخرى لإخفائها.";})();
 showPage(1);
 </script>
+
+<style>
+#simBar{position:fixed;z-index:30;bottom:calc(58px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);
+display:none;gap:8px;flex-wrap:wrap;justify-content:center;max-width:96vw}
+#simBar.on{display:flex}
+.simChip{background:var(--plum);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;
+box-shadow:0 4px 16px rgba(60,35,90,.45);min-height:40px}
+.simChip:active{transform:scale(.97)}
+#simOverlay{position:fixed;inset:0;z-index:60;background:var(--bg);display:none;flex-direction:column}
+#simOverlay.on{display:flex}
+#simHead{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+#simTitle{font-weight:800;font-size:16px;flex:1}
+#simClose,#simOpen{background:var(--chip);border-radius:999px;padding:8px 14px;font-weight:700;font-size:14px;min-height:40px}
+#simFrame{flex:1;width:100%;border:0;background:#fff}
+.tocSim{font-weight:700;color:var(--plum-d)}
+</style>
+<div id="simBar" aria-label="محاكاة هذا الدرس"></div>
+<div id="simOverlay" role="dialog" aria-label="محاكاة تفاعلية">
+ <div id="simHead"><div id="simTitle"></div>
+ <button id="simOpen">فتح في صفحة كاملة</button>
+ <button id="simClose">✕ رجوع للكتاب</button></div>
+ <iframe id="simFrame" title="محاكاة تفاعلية" loading="lazy" allowfullscreen></iframe>
+</div>
+<script>
+(function(){
+var BASE="https://aborahamaomar-arch.github.io/phys-exper/";
+var SIMS={
+ flux:{t:"🧲 محاكاة التدفق المغناطيسي 3D",u:BASE+"grade12-magnetic-flux-3d.html"},
+ induction:{t:"🧲 محاكاة الحث الكهرومغناطيسي 3D",u:BASE+"grade12-electromagnetic-induction-3d.html"},
+ lenz:{t:"🧲 محاكاة قانون لنز 3D",u:BASE+"grade12-lenz-law-3d.html"},
+ faraday:{t:"🧲 محاكاة قانون فاراداي وقاعدة لنز 3D",u:BASE+"grade12-faraday-lenz-3d.html"},
+ generator:{t:"⚙️ محاكاة دورة المولد الكهربائي 3D",u:BASE+"grade12-electric-generator-3d.html"}
+};
+var PAGE_SIMS={4:["induction","flux"],5:["flux"],6:["faraday","induction"],7:["lenz","faraday"],
+8:["faraday"],12:["lenz","flux"],14:["generator"],16:["generator"]};
+var bar=document.getElementById("simBar"),ov=document.getElementById("simOverlay"),
+fr=document.getElementById("simFrame"),curUrl="";
+function openSim(k){var s=SIMS[k];curUrl=s.u;
+ document.getElementById("simTitle").textContent=s.t;
+ if(fr.src!==s.u)fr.src=s.u;
+ ov.classList.add("on");}
+function closeSim(){ov.classList.remove("on");fr.src="about:blank";curUrl="";}
+document.getElementById("simClose").onclick=closeSim;
+document.getElementById("simOpen").onclick=function(){if(curUrl)window.open(curUrl,"_blank");};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&ov.classList.contains("on"))closeSim();});
+function renderSims(){bar.innerHTML="";var list=PAGE_SIMS[page]||[];
+ bar.classList.toggle("on",list.length>0);
+ list.forEach(function(k){var b=document.createElement("button");b.className="simChip";
+  b.textContent=SIMS[k].t;b.onclick=function(e){e.stopPropagation();openSim(k);};
+  bar.appendChild(b);});}
+var _show=showPage;showPage=function(p){_show(p);renderSims();};
+renderSims();
+/* روابط المحاكاة في فهرس الكتاب أيضًا */
+var toc=document.getElementById("tocList");
+var h=document.createElement("div");h.className="tocItem ch";h.textContent="محاكاة الدروس 3D";toc.appendChild(h);
+Object.keys(SIMS).forEach(function(k){var b=document.createElement("button");
+ b.className="tocItem tocSim";b.textContent=SIMS[k].t;
+ b.onclick=function(){closeDrawer();openSim(k);};toc.appendChild(b);});
+})();
+</script>
 </body>
 </html>
