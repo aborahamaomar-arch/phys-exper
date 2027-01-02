@@ -50,4 +50,4 @@ https://aborahamaomar-arch.github.io/phys-exper/
 
 ## ثاني عشر ترم ثاني
 
-قريبًا
+- [معمل الفيزياء الافتراضي 3D | التدفق المغناطيسي](https://sites.google.com/u/0/d/1J6osQWlOAToHMt479hIglRRpYpJvi_Jc/preview)
