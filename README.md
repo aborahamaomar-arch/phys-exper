@@ -51,3 +51,4 @@ https://aborahamaomar-arch.github.io/phys-exper/
 ## ثاني عشر ترم ثاني
 
 - [معمل الفيزياء الافتراضي 3D | التدفق المغناطيسي](https://aborahamaomar-arch.github.io/phys-exper/grade12-magnetic-flux-3d.html)
+- [معمل الفيزياء الافتراضي 3D | الحث الكهرومغناطيسي](https://aborahamaomar-arch.github.io/phys-exper/grade12-electromagnetic-induction-3d.html)
