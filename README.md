@@ -55,4 +55,5 @@ https://aborahamaomar-arch.github.io/phys-exper/
 - [معمل الفيزياء الافتراضي 3D | التدفق المغناطيسي](https://aborahamaomar-arch.github.io/phys-exper/grade12-magnetic-flux-3d.html)
 - [معمل الفيزياء الافتراضي 3D | الحث الكهرومغناطيسي](https://aborahamaomar-arch.github.io/phys-exper/grade12-electromagnetic-induction-3d.html)
 - [معمل الفيزياء الافتراضي 3D | قانون لنز](https://aborahamaomar-arch.github.io/phys-exper/grade12-lenz-law-3d.html)
+- [معمل الفيزياء 3D | قانون فاراداي وقاعدة لنز (ص17)](https://aborahamaomar-arch.github.io/phys-exper/grade12-faraday-lenz-3d.html)
 - [معمل الفيزياء 3D | دورة المولد الكهربائي ومنحنيات شكل (18)](https://aborahamaomar-arch.github.io/phys-exper/grade12-electric-generator-3d.html)
