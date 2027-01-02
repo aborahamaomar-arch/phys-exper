@@ -4848,10 +4848,11 @@ var SIMS={
  faraday:{t:"🧲 محاكاة قانون فاراداي وقاعدة لنز 3D",u:BASE+"grade12-faraday-lenz-3d.html"},
  generator:{t:"⚙️ محاكاة دورة المولد الكهربائي 3D",u:BASE+"grade12-electric-generator-3d.html"},
  force:{t:"🧲 محاكاة القوة المغناطيسية على شحنة متحركة 3D",u:BASE+"grade12-magnetic-force-charge-3d.html"},
- wire:{t:"🧲 محاكاة القوة الكهرومغناطيسية على سلك 3D",u:BASE+"grade12-magnetic-force-wire-3d.html"}
+ wire:{t:"🧲 محاكاة القوة الكهرومغناطيسية على سلك 3D",u:BASE+"grade12-magnetic-force-wire-3d.html"},
+ motor:{t:"⚙️ محاكاة المحرك الكهربائي 3D",u:BASE+"grade12-electric-motor-3d.html"}
 };
 var PAGE_SIMS={4:["induction","flux"],5:["flux"],6:["faraday","induction"],7:["lenz","faraday"],
-8:["faraday"],12:["lenz","flux"],14:["generator"],16:["generator"],18:["force"],20:["wire"]};
+8:["faraday"],12:["lenz","flux"],14:["generator"],16:["generator"],18:["force"],20:["wire"],21:["motor"]};
 var bar=document.getElementById("simBar"),ov=document.getElementById("simOverlay"),
 fr=document.getElementById("simFrame"),curUrl="";
 function openSim(k){var s=SIMS[k];curUrl=s.u;

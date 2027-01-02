@@ -1,0 +1,2656 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>معمل الفيزياء 3D | المحرك الكهربائي (ص31) — إعداد أ. محمد السيد عبدالله</title>
+
+    <!-- خط القاهرة العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js للرسوم ثلاثية الأبعاد -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Tone.js للمؤثرات الصوتية المعملية (بدون ملفات خارجية) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        labDark: '#0b0719',
+                        labPurple: '#1a1036',
+                        labGold: '#f5c542',
+                        labCyan: '#38f9d7',
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* خلفية ورق دفتر عربي مسطّر أبيض مع هامش أحمر يميناً (RTL) */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            overflow-x: hidden;
+            overflow-y: auto;
+            touch-action: pan-y;
+            background-color: #ffffff;
+            background-image:
+                linear-gradient(to left, transparent 42px, rgba(239, 68, 68, 0.28) 42px, rgba(239, 68, 68, 0.28) 43.5px, transparent 43.5px),
+                repeating-linear-gradient(to bottom, transparent 0px, transparent 31px, rgba(59, 130, 246, 0.24) 31px, rgba(59, 130, 246, 0.24) 32px);
+            background-size: 100% 100%, 100% 32px;
+            color: #1e1b4b;
+        }
+
+        /* حاوية المشهد ثلاثي الأبعاد */
+        #canvas-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #canvas-container.dragging-orbit {
+            cursor: grabbing;
+        }
+
+        /* البطاقات الزجاجية الداكنة لهوية المعمل */
+        .glass-panel {
+            background: rgba(18, 10, 36, 0.89);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(245, 197, 66, 0.32);
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .gold-gradient-text {
+            background: linear-gradient(135deg, #fff3b0 0%, #f5c542 50%, #d49212 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #f5c542 0%, #c98a12 100%);
+            color: #16092b;
+            box-shadow: 0 4px 14px rgba(245, 197, 66, 0.36);
+            transition: all 0.22s ease;
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(245, 197, 66, 0.55);
+        }
+
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+
+        /* أشرطة التمرير المخصصة */
+        input[type="range"].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: rgba(148, 163, 184, 0.30);
+            border-radius: 999px;
+            outline: none;
+        }
+
+        input[type="range"].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fde68a, #f59e0b);
+            border: 2px solid #1e1038;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 197, 66, 0.6);
+        }
+
+        input[type="range"].lab-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fde68a, #f59e0b);
+            border: 2px solid #1e1038;
+            cursor: pointer;
+        }
+
+        /* شريط تمرير داخلي أنيق */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(30, 27, 75, 0.08);
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(217, 119, 6, 0.52);
+            border-radius: 10px;
+        }
+
+        /* إخفاء ناعم لأزرار المشاهد عند تشغيل الفيلم السينمائي */
+        .cinema-transition {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .cinema-hidden {
+            opacity: 0.35;
+            pointer-events: none;
+        }
+
+        /* وميض تنبيهي لطيف عند العبور بمنطقة القصور الذاتي */
+        @keyframes inertiaPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.0); }
+            50% { box-shadow: 0 0 16px 2px rgba(251, 191, 36, 0.55); }
+        }
+        .inertia-glow {
+            animation: inertiaPulse 1.1s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="select-none pb-6">
+
+    <!-- الشريط العلوي المثبّت: عنوان الدرس، القراءات الحية، والأزرار السريعة -->
+    <header class="sticky top-0 left-0 right-0 z-30 p-2 sm:p-2.5 flex flex-wrap items-center justify-between gap-2 bg-white/82 backdrop-blur-md border-b border-blue-200/80 shadow-sm">
+        <!-- شعار الدرس وتوقيع المعلم -->
+        <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 via-amber-500 to-cyan-500 flex items-center justify-center shadow-lg shrink-0 font-black text-white text-[11px] tracking-tight" dir="ltr">
+                ↻M
+            </div>
+            <div>
+                <h1 class="text-xs sm:text-sm font-extrabold gold-gradient-text leading-tight">مبدأ عمل المحرك الكهربائي 3D (ص31)</h1>
+                <p class="text-[10px] sm:text-[11px] text-amber-200 font-bold leading-snug">إعداد معلم الفيزياء: محمد السيد عبدالله</p>
+                <p class="text-[10px] text-purple-200/80 hidden md:block" dir="ltr">τ = N · B · I · A · |cos φ|  |  F⃗ = I(L⃗ × B⃗)</p>
+            </div>
+        </div>
+
+        <!-- القراءات الفيزيائية الحية (HUD) مع ذاكرة تمنع التحديث الزائد -->
+        <div class="glass-panel rounded-2xl px-2.5 sm:px-3.5 py-1.5 flex items-center gap-2 sm:gap-3 text-center text-white overflow-x-auto max-w-full custom-scroll">
+            <div class="shrink-0">
+                <div class="text-[9px] sm:text-[10px] text-purple-300">الزاوية (φ)</div>
+                <div id="hud-phi" class="text-xs sm:text-sm font-extrabold text-amber-300 whitespace-nowrap" dir="ltr">0°</div>
+            </div>
+            <div class="w-px h-7 bg-purple-400/25"></div>
+            <div class="shrink-0">
+                <div class="text-[9px] sm:text-[10px] text-purple-300">المُبدِّل والفرش</div>
+                <div id="hud-contact" class="text-xs sm:text-sm font-extrabold text-emerald-300 whitespace-nowrap">متلامس ✓</div>
+            </div>
+            <div class="w-px h-7 bg-purple-400/25 hidden sm:block"></div>
+            <div class="hidden sm:block shrink-0">
+                <div class="text-[9px] sm:text-[10px] text-purple-300">تيار (AB)</div>
+                <div id="hud-i" class="text-xs sm:text-sm font-extrabold text-orange-300 whitespace-nowrap" dir="ltr">2.0 A ⊙</div>
+            </div>
+            <div class="w-px h-7 bg-purple-400/25"></div>
+            <div class="shrink-0">
+                <div class="text-[9px] sm:text-[10px] text-purple-300">القوة (F)</div>
+                <div id="hud-f" class="text-xs sm:text-sm font-extrabold text-rose-300 whitespace-nowrap" dir="ltr">0.240 N</div>
+            </div>
+            <div class="w-px h-7 bg-purple-400/25"></div>
+            <div class="shrink-0">
+                <div class="text-[9px] sm:text-[10px] text-purple-300">عزم الازدواج (τ)</div>
+                <div id="hud-tau" class="text-xs sm:text-sm font-extrabold text-cyan-300 whitespace-nowrap" dir="ltr">0.048 N·m</div>
+            </div>
+            <div class="w-px h-7 bg-purple-400/25 hidden lg:block"></div>
+            <div class="hidden lg:block shrink-0">
+                <div class="text-[9px] sm:text-[10px] text-purple-300">حالة الملف</div>
+                <div id="hud-fig" class="text-xs sm:text-sm font-extrabold text-amber-200 whitespace-nowrap">شكل (27)</div>
+            </div>
+        </div>
+
+        <!-- الأزرار السريعة -->
+        <div class="flex items-center gap-1.5">
+            <button id="btn-cinema" title="تشغيل الشرح كفيلم سينمائي متصل" class="btn-gold px-2.5 py-2 rounded-xl flex items-center gap-1 text-xs font-extrabold">
+                <span id="cinema-icon">▶</span>
+                <span id="cinema-text">الفيلم 3D</span>
+            </button>
+            <button id="btn-labels" title="إظهار أو إخفاء البيانات على الأجزاء ثلاثية الأبعاد" class="glass-panel px-2.5 py-2 rounded-xl bg-amber-400 text-purple-950 font-extrabold transition flex items-center gap-1 text-xs">
+                <span>🏷️</span>
+                <span class="hidden lg:inline">البيانات</span>
+            </button>
+            <button id="btn-voice" title="تفعيل الشرح الصوتي العربي" class="glass-panel p-2 rounded-xl text-amber-300 hover:bg-purple-900/60 transition flex items-center gap-1 text-xs font-bold">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <span class="hidden xl:inline">الصوت</span>
+            </button>
+            <button id="btn-toggle-panel" title="إظهار أو إخفاء لوحة التحكم" class="glass-panel px-2.5 py-2 rounded-xl text-purple-100 hover:bg-purple-900/60 transition flex items-center gap-1 text-xs font-bold">
+                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110 4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110 4m0 4v2m0-6V4"/>
+                </svg>
+                <span id="toggle-panel-text">التحكم</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- صندوق التنبيهات اللطيف (بديل آمن عن alert) -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 glass-panel border-amber-400/60 px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold text-amber-200 shadow-2xl opacity-0 pointer-events-none transition-all duration-300 max-w-md text-center">
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="max-w-[1440px] mx-auto px-2.5 sm:px-4 pt-2.5 space-y-3">
+
+        <!-- 1. قسم المحاكاة ثلاثية الأبعاد -->
+        <section class="relative w-full h-[64vh] min-h-[430px] sm:h-[70vh] rounded-3xl border-2 border-indigo-900/20 overflow-hidden shadow-lg bg-white/25">
+            <div id="canvas-container"></div>
+
+            <!-- أزرار الزووم السريعة يسار المشهد -->
+            <div class="absolute left-3 top-3 z-20 flex flex-col gap-1.5">
+                <button id="btn-zoom-in" title="تقريب المشهد" class="glass-panel w-9 h-9 rounded-xl flex items-center justify-center text-amber-300 hover:bg-purple-900/70 active:scale-95 transition text-lg font-black shadow-lg">
+                    +
+                </button>
+                <button id="btn-zoom-out" title="تبعيد المشهد" class="glass-panel w-9 h-9 rounded-xl flex items-center justify-center text-amber-300 hover:bg-purple-900/70 active:scale-95 transition text-lg font-black shadow-lg">
+                    −
+                </button>
+                <button id="btn-zoom-fit" title="عرض المشهد بالكامل" class="glass-panel px-2 py-1.5 rounded-xl flex flex-col items-center justify-center text-emerald-300 hover:bg-purple-900/70 active:scale-95 transition text-[10px] font-extrabold shadow-lg gap-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/>
+                    </svg>
+                    <span>كامل</span>
+                </button>
+            </div>
+
+            <!-- أزرار التحكم السريعة أعلى يمين الإطار -->
+            <div class="absolute right-3 top-3 z-20 flex items-center gap-1.5 flex-wrap max-w-[82%]">
+                <button id="btn-mode-motor" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-400 text-purple-950 transition shadow">
+                    ⚙️ المحرك (27–29)
+                </button>
+                <button id="btn-mode-comm" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-purple-100 hover:bg-purple-800/70 transition shadow">
+                    🔍 المُبدِّل والفرش
+                </button>
+                <button id="btn-mode-hand" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-purple-100 hover:bg-purple-800/70 transition shadow">
+                    🖐️ اليد اليمنى
+                </button>
+                <button id="btn-play-pause" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-emerald-300 hover:bg-emerald-600 hover:text-white transition shadow">
+                    ⏸ إيقاف مؤقت
+                </button>
+                <button id="btn-slowmo" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-cyan-200 hover:bg-cyan-700 hover:text-white transition shadow">
+                    🐢 بطيء: إيقاف
+                </button>
+                <button id="btn-flip-pol" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-orange-300 hover:bg-orange-600 hover:text-white transition shadow">
+                    ⇄ عكس البطارية
+                </button>
+                <button id="btn-flip-field" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-sky-300 hover:bg-sky-600 hover:text-white transition shadow">
+                    N↔S عكس المجال
+                </button>
+                <button id="btn-switch-k" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-amber-200 hover:bg-amber-600 hover:text-white transition shadow">
+                    ⏻ مفتاح (k): مغلق
+                </button>
+                <button id="btn-mystery-force" title="إخفاء أسهم القوة والعزم ونص الاتجاه لاختبار الطلاب" class="glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-rose-200 hover:bg-rose-600/80 hover:text-white transition shadow inline-flex items-center gap-1">
+                    <span>❓</span><span id="mystery-text">تحدّي (F⃗ / ↻)</span>
+                </button>
+            </div>
+
+            <!-- شارة القصور الذاتي المؤقتة عند المرور بالفجوة (شكل 28) -->
+            <div id="inertia-badge" class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-20 glass-panel border-amber-300 px-3.5 py-1.5 rounded-2xl text-xs font-extrabold text-amber-200 opacity-0 transition-opacity duration-200 inertia-glow">
+                ⚡ فجوة العازل (I = 0 ، τ = 0) — يستمر الدوران بالقصور الذاتي! (شكل 28)
+            </div>
+
+            <!-- شريط حالة الاتجاهات أسفل يسار الإطار -->
+            <div class="pointer-events-none absolute bottom-2.5 left-3 z-10 glass-panel px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] text-emerald-200 font-bold flex items-center gap-2 max-w-[58%] truncate">
+                <span id="hud-dir-pill">المجال N→S | الضلع AB (برتقالي) يتجه للأعلى ↑ • CD (سماوي) للأسفل ↓ | الدوران مع العقارب ↻</span>
+            </div>
+
+            <!-- تلميح التفاعل السفلي يمين الإطار -->
+            <div id="hud-hint-pill" class="pointer-events-none absolute bottom-2.5 right-3 z-10 glass-panel px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] text-amber-200/95 font-bold">
+                ✋ اسحب المشهد 360° • راقب تبدّل نصفي الحلقة البرتقالي والسماوي عند الفرشتين
+            </div>
+        </section>
+
+        <!-- شريط شرح المعلم وأزرار المشاهد الستة -->
+        <section class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-2">
+            <!-- صندوق شرح المعلم -->
+            <div class="glass-panel rounded-2xl px-3.5 py-2 flex-1 border-amber-400/35 text-white">
+                <div class="flex items-start sm:items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-purple-700 flex items-center justify-center shrink-0 text-sm shadow mt-0.5 sm:mt-0">
+                        👨‍🏫
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="scene-badge" class="text-[11px] font-extrabold text-amber-300 truncate">1. شكل (27): بدء دوران الملف (مستواه موازٍ للمجال B⃗)</span>
+                            <span class="text-[10px] text-purple-300/80 hidden xl:inline">تابع الألوان: الضلع AB ونصف حلقته برتقالي • CD ونصف حلقته سماوي</span>
+                        </div>
+                        <p id="teacher-caption" class="text-xs text-white/95 leading-snug font-semibold">
+                            عند إغلاق المفتاح (k) ومستوى الملف موازٍ لخطوط المجال المغناطيسي، يسري التيار في الضلعين المتوازيين فتؤثر عليهما قوتان متعاكستان تشكّلان عزم ازدواج أعظم (τmax) يدير الملف مع عقارب الساعة.
+                        </p>
+                    </div>
+                </div>
+                <!-- شريط تقدم الفيلم السينمائي -->
+                <div id="cinema-progress-wrap" class="w-full h-1 bg-white/10 rounded-full overflow-hidden mt-1.5 hidden">
+                    <div id="cinema-progress-bar" class="h-full bg-gradient-to-l from-amber-300 via-emerald-400 to-cyan-400 w-0 transition-all duration-150"></div>
+                </div>
+            </div>
+
+            <!-- أزرار المشاهد الستة -->
+            <div id="scene-nav-bar" class="glass-panel cinema-transition rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto max-w-full custom-scroll shrink-0">
+                <button data-scene="0" class="scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition bg-amber-400 text-purple-950 shadow">
+                    1. شكل (27) 0°
+                </button>
+                <button data-scene="1" class="scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition text-purple-200 hover:bg-purple-800/60">
+                    2. شكل (28) 90°
+                </button>
+                <button data-scene="2" class="scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition text-purple-200 hover:bg-purple-800/60">
+                    3. شكل (29) 180°
+                </button>
+                <button data-scene="3" class="scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition text-purple-200 hover:bg-purple-800/60">
+                    4. دوران مستمر
+                </button>
+                <button data-scene="4" class="scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition text-purple-200 hover:bg-purple-800/60">
+                    5. فحص المُبدِّل
+                </button>
+                <button data-scene="5" class="scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition text-purple-200 hover:bg-purple-800/60">
+                    6. اليد اليمنى
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- لوحة التحكم الجانبية (مخفية افتراضياً لإبقاء العرض صافياً) -->
+    <aside id="control-panel" style="transform: translateX(120%); opacity: 0; pointer-events: none;" class="fixed top-20 right-3 z-40 w-72 sm:w-80 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scroll glass-panel rounded-2xl p-4 text-white transition-all duration-300">
+        <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-purple-400/20">
+            <h2 class="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+                <span>⚙️</span> متغيرات المحرك الكهربائي (ص31)
+            </h2>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-reset" title="إعادة ضبط التجربة" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-purple-800/60 hover:bg-purple-700/80 text-purple-100 transition">
+                    إعادة ↺
+                </button>
+                <button id="btn-hide-panel" title="إخفاء لوحة التحكم" aria-label="إخفاء لوحة التحكم" class="text-[11px] px-2.5 py-1.5 rounded-lg bg-rose-900/55 hover:bg-rose-700/80 border border-rose-400/35 text-rose-100 font-bold transition flex items-center gap-1">
+                    <span>إخفاء</span>
+                    <span>✕</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- أوضاع الكتاب الجاهزة بضغطة واحدة -->
+        <div class="mb-3">
+            <div class="text-[11px] font-bold text-purple-200 mb-1.5">أشكال صفحة (31) بضغطة واحدة:</div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button data-fig="27" class="fig-preset py-1.5 px-2 rounded-xl text-[10px] font-extrabold bg-emerald-900/70 hover:bg-emerald-600 text-emerald-100 border border-emerald-400/30 transition">
+                    شكل (27): φ = 0° (τmax)
+                </button>
+                <button data-fig="28" class="fig-preset py-1.5 px-2 rounded-xl text-[10px] font-extrabold bg-amber-900/70 hover:bg-amber-600 text-amber-100 border border-amber-400/30 transition">
+                    شكل (28): φ = 90° (فجوة)
+                </button>
+                <button data-fig="29" class="fig-preset py-1.5 px-2 rounded-xl text-[10px] font-extrabold bg-cyan-900/70 hover:bg-cyan-600 text-cyan-100 border border-cyan-400/30 transition">
+                    شكل (29): φ = 180° (تبدّل)
+                </button>
+                <button data-fig="270" class="fig-preset py-1.5 px-2 rounded-xl text-[10px] font-bold bg-purple-900/70 hover:bg-purple-700 text-purple-100 border border-purple-400/25 transition">
+                    فجوة ثانية: φ = 270°
+                </button>
+            </div>
+        </div>
+
+        <!-- رسم بياني حي لعزم الازدواج والتيار داخل الضلع AB -->
+        <div class="mb-3 bg-slate-950/75 p-2.5 rounded-xl border border-amber-400/25">
+            <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+                <span class="text-cyan-300">── عزم الازدواج (τ)</span>
+                <span class="text-orange-300">── تيار الضلع AB</span>
+            </div>
+            <canvas id="waveform-canvas" width="268" height="104" class="w-full h-[104px] rounded-lg bg-black/50 border border-white/10"></canvas>
+            <div class="text-[9px] text-purple-200/80 text-center mt-1" id="waveform-caption">
+                لاحظ: تيار الضلع AB ينعكس عند 90° و270° فيبقى العزم موجباً في اتجاه واحد!
+            </div>
+        </div>
+
+        <!-- الزاوية اليدوية φ -->
+        <div class="mb-3 bg-purple-950/50 p-3 rounded-xl border border-purple-400/15">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span class="text-purple-100">زاوية مستوى الملف (φ):</span>
+                <span id="val-phi" class="text-amber-300 font-extrabold" dir="ltr">0°</span>
+            </div>
+            <input id="slider-phi" type="range" min="0" max="360" step="1" value="0" class="lab-slider">
+            <p class="text-[9px] text-purple-200/75 mt-1">سحب الشريط يوقف الدوران تلقائياً لتفحّص كل موضع بدقة.</p>
+        </div>
+
+        <!-- خيارات المقارنة: نوع الحلقة والقصور الذاتي -->
+        <div class="mb-3 bg-purple-950/50 p-3 rounded-xl border border-purple-400/15 space-y-2">
+            <div>
+                <div class="text-[11px] font-bold text-purple-100 mb-1">نوع الحلقة الموصلة:</div>
+                <div class="grid grid-cols-2 gap-1">
+                    <button id="btn-ring-split" class="py-1.5 rounded-lg text-[10px] font-extrabold bg-amber-400 text-purple-950 transition">
+                        نصفا حلقة (مُبدِّل)
+                    </button>
+                    <button id="btn-ring-slip" class="py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-purple-100 hover:bg-purple-800 transition">
+                        حلقتان كاملتان (مقارنة)
+                    </button>
+                </div>
+            </div>
+            <div>
+                <div class="text-[11px] font-bold text-purple-100 mb-1">القصور الذاتي للملف:</div>
+                <div class="grid grid-cols-2 gap-1">
+                    <button id="btn-inertia-on" class="py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-purple-950 transition">
+                        مفعّل (دوران مستمر)
+                    </button>
+                    <button id="btn-inertia-off" class="py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-purple-100 hover:bg-purple-800 transition">
+                        مُلغى (توقف عند 90°)
+                    </button>
+                </div>
+            </div>
+            <div id="hand-side-wrap">
+                <div class="text-[11px] font-bold text-purple-100 mb-1">الضلع المفحوص بقاعدة اليد اليمنى:</div>
+                <div class="grid grid-cols-2 gap-1">
+                    <button id="btn-hand-ab" class="py-1.5 rounded-lg text-[10px] font-extrabold bg-orange-500 text-white transition">
+                        الضلع AB (برتقالي)
+                    </button>
+                    <button id="btn-hand-cd" class="py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-cyan-200 hover:bg-cyan-900 transition">
+                        الضلع CD (سماوي)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- شدة التيار I -->
+        <div class="mb-3 bg-purple-950/50 p-3 rounded-xl border border-purple-400/15">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span class="text-purple-100">شدة التيار الكهربائي (I):</span>
+                <span id="val-i" class="text-emerald-300 font-extrabold" dir="ltr">2.0 A</span>
+            </div>
+            <input id="slider-i" type="range" min="0.5" max="5.0" step="0.1" value="2.0" class="lab-slider">
+        </div>
+
+        <!-- شدة المجال المغناطيسي B -->
+        <div class="mb-3 bg-purple-950/50 p-3 rounded-xl border border-purple-400/15">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span class="text-purple-100">شدة المجال المغناطيسي (B):</span>
+                <span id="val-b" class="text-sky-300 font-extrabold" dir="ltr">0.40 T</span>
+            </div>
+            <input id="slider-b" type="range" min="0.10" max="1.00" step="0.05" value="0.40" class="lab-slider">
+        </div>
+
+        <!-- عدد اللفات N وطول الضلع L -->
+        <div class="mb-3 bg-purple-950/50 p-3 rounded-xl border border-purple-400/15 space-y-2.5">
+            <div>
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                    <span class="text-purple-100">عدد لفات الملف (N):</span>
+                    <span id="val-n" class="text-amber-300 font-extrabold" dir="ltr">1 لفة</span>
+                </div>
+                <input id="slider-n" type="range" min="1" max="10" step="1" value="1" class="lab-slider">
+            </div>
+            <div>
+                <div class="flex items-center justify-between text-xs font-bold mb-1">
+                    <span class="text-purple-100">طول الضلع الفعّال (L):</span>
+                    <span id="val-l" class="text-cyan-300 font-extrabold" dir="ltr">30 cm</span>
+                </div>
+                <input id="slider-l" type="range" min="10" max="50" step="5" value="30" class="lab-slider">
+            </div>
+        </div>
+
+        <!-- المعادلات اللحظية -->
+        <div class="bg-gradient-to-br from-purple-950/90 to-indigo-950/75 p-3 rounded-xl border border-amber-400/25 mb-3">
+            <div class="text-[11px] font-extrabold text-amber-300 mb-1.5">الحسابات اللحظية للمحرك:</div>
+            <div class="bg-black/40 rounded-lg p-2 text-center font-extrabold text-amber-200 text-[11px] space-y-0.5" dir="ltr">
+                <div>F = I · B · L · sin(90°)</div>
+                <div class="text-cyan-300">τ = N · B · I · A · |cos φ|</div>
+            </div>
+            <div id="live-formula" class="text-[10px] text-emerald-300 mt-2 text-center font-bold leading-relaxed" dir="ltr">
+                F = 0.240 N | τ = 0.048 N·m
+            </div>
+        </div>
+
+        <!-- زر فتح الملخص العلمي ومراجعة الدرس والاختبار -->
+        <button id="btn-open-science" class="w-full py-2 px-3 rounded-xl bg-purple-800/60 hover:bg-purple-700/75 border border-purple-400/30 text-xs font-bold text-amber-200 transition flex items-center justify-center gap-2">
+            <span>📖</span> ملخص ص31 + مراجعة الدرس + الاختبار
+        </button>
+
+        <div class="mt-3 pt-2.5 border-t border-purple-400/20 text-center">
+            <p class="text-[11px] font-extrabold gold-gradient-text">إعداد معلم الفيزياء: محمد السيد عبدالله</p>
+        </div>
+    </aside>
+
+    <!-- نافذة الملخص العلمي وحل أسئلة مراجعة الدرس 1-2 واختبار الفهم -->
+    <div id="science-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden border-amber-400/40 text-white">
+            <div class="p-4 border-b border-purple-400/20 flex items-center justify-between bg-purple-950/70">
+                <h3 class="text-sm sm:text-base font-extrabold gold-gradient-text">ملخص المحرك الكهربائي (ص31) ومراجعة الدرس (1-2)</h3>
+                <button id="btn-close-science" class="w-8 h-8 rounded-full bg-purple-800/70 hover:bg-purple-700 text-white flex items-center justify-center font-bold">✕</button>
+            </div>
+            <div class="p-4 overflow-y-auto custom-scroll space-y-3 text-xs sm:text-sm leading-relaxed">
+                <!-- 1. مبدأ العمل والأشكال الثلاثة -->
+                <div class="bg-purple-950/60 p-3.5 rounded-2xl border border-amber-400/25 space-y-1.5">
+                    <h4 class="font-extrabold text-amber-300">1. المحرك الكهربائي ومراحل دورانه (صفحة 31)</h4>
+                    <p class="text-purple-100/95 text-xs">
+                        <strong>تعريفه:</strong> جهاز يحوّل جزءاً من الطاقة الكهربائية إلى طاقة ميكانيكية في وجود مجال مغناطيسي بعد تزويده بتيار كهربائي مناسب (شكل 19). يتركب من ملف مستطيل قابل للدوران بين قطبي مغناطيس، ونصفي حلقة معزولتين (مُبدِّل) تدوران مع الملف، وفرشتين من الكربون ثابتتين تتصلان بقطبي البطارية.
+                    </p>
+                    <ul class="space-y-1 text-xs pt-1">
+                        <li class="bg-black/35 p-2 rounded-xl border border-emerald-400/25">
+                            <strong class="text-emerald-300">شكل (27) — مستوى الملف موازٍ للمجال (φ = 0°):</strong> عند إغلاق المفتاح (k) يمر تيار في الضلعين المتوازيين فتتولّد قوتان متعاكستان تشكّلان <strong>عزم ازدواج أعظم</strong> يدير الملف.
+                        </li>
+                        <li class="bg-black/35 p-2 rounded-xl border border-amber-400/25">
+                            <strong class="text-amber-300">شكل (28) — مستوى الملف عمودي على المجال (φ = 90°):</strong> ينعدم العزم وينقطع مرور التيار <strong>لعدم اتصال نصفي الحلقة بالفرشتين</strong>، لكن يستمر الدوران بفعل <strong>القصور الذاتي</strong>.
+                        </li>
+                        <li class="bg-black/35 p-2 rounded-xl border border-cyan-400/25">
+                            <strong class="text-cyan-300">شكل (29) — بعد تجاوز الوضع العمودي (φ = 180°):</strong> يعود التلامس بعد أن <strong>تبادل نصفا الحلقة المواقع</strong> فينعكس اتجاه التيار في الملف، مما يحافظ على <strong>نفس اتجاه عزم الازدواج</strong> واستمرار الدوران!
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 2. حل أسئلة مراجعة الدرس 1-2 -->
+                <div class="bg-purple-950/60 p-3.5 rounded-2xl border border-sky-400/25 space-y-2 text-xs">
+                    <h4 class="font-extrabold text-sky-300">2. إجابات أسئلة مراجعة الدرس (1-2) الظاهرة أسفل الصفحة</h4>
+                    <div class="bg-indigo-950/60 p-2.5 rounded-xl border border-purple-400/20">
+                        <strong>أولاً — عرّف المولّد الكهربائي:</strong> جهاز يحوّل الطاقة الميكانيكية (الحركية) إلى طاقة كهربائية في وجود مجال مغناطيسي بالاستفادة من الحث الكهرومغناطيسي.
+                    </div>
+                    <div class="bg-indigo-950/60 p-2.5 rounded-xl border border-purple-400/20">
+                        <strong>ثانياً — الفرق بين المولّد والمحرّك الكهربائي:</strong>
+                        المولّد يحوّل الطاقة الميكانيكية إلى كهربائية، بينما المحرّك يحوّل الطاقة الكهربائية إلى ميكانيكية (وكلاهما يشتركان في تركيب مشابه من ملف ومجال مغناطيسي).
+                    </div>
+                    <div class="bg-indigo-950/60 p-2.5 rounded-xl border border-purple-400/20">
+                        <strong>ثالثاً — سبب استمرار دوران الملف رغم انعدام التيار لحظياً:</strong> بسبب <strong>القصور الذاتي (Inertia)</strong> للملف، فيتجاوز وضعية العمودي (شكل 28) ويعود التلامس بين الفرشتين ونصفي الحلقة.
+                    </div>
+                    <p class="text-amber-200/90 text-[11px] bg-black/30 p-2 rounded-xl border border-amber-400/20">
+                        💡 <strong>فقرة إثرائية (توليد الصوت):</strong> تعتمد مكبّرات الصوت أيضاً على القوة الكهرومغناطيسية؛ حيث تحوّل الإشارة الكهربائية المتغيرة المارة في ملف داخل مجال مغناطيسي إلى اهتزاز ميكانيكي وموجة صوتية.
+                    </p>
+                </div>
+
+                <!-- 3. اختبار فهم سريع -->
+                <div class="bg-indigo-950/70 p-3.5 rounded-2xl border border-amber-400/30 space-y-2.5">
+                    <h4 class="font-extrabold text-amber-300">3. اختبار فهم سريع</h4>
+
+                    <div class="text-xs font-bold text-white">س1: ما وظيفة نصفي الحلقة المعزولتين (المُبدِّل) في المحرك الكهربائي؟</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <button data-q="1" data-correct="true" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">عكس اتجاه التيار في الملف كل نصف دورة ليبقى العزم في اتجاه واحد</button>
+                        <button data-q="1" data-correct="false" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">توليد مجال مغناطيسي بدلاً من المغناطيس الدائم</button>
+                    </div>
+                    <div id="quiz-fb-1" class="text-[11px] font-bold hidden"></div>
+
+                    <div class="text-xs font-bold text-white pt-1">س2: متى ينعدم مرور التيار الكهربائي وعزم الازدواج معاً في دورة المحرك (شكل 28)؟</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <button data-q="2" data-correct="false" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">عندما يكون مستوى الملف موازياً لخطوط المجال</button>
+                        <button data-q="2" data-correct="true" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">عندما يكون مستوى الملف عمودياً على المجال أمام فجوة العازل</button>
+                    </div>
+                    <div id="quiz-fb-2" class="text-[11px] font-bold hidden"></div>
+
+                    <div class="text-xs font-bold text-white pt-1">س3: ما الذي يضمن تجاوز الملف للوضع العمودي (شكل 28) واستمرار الدوران؟</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <button data-q="3" data-correct="true" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">القصور الذاتي للملف</button>
+                        <button data-q="3" data-correct="false" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">الجاذبية الأرضية وحدها</button>
+                    </div>
+                    <div id="quiz-fb-3" class="text-[11px] font-bold hidden"></div>
+
+                    <div class="text-xs font-bold text-white pt-1">س4: إذا استُبدل بنصفي الحلقة حلقتان كاملتان متصلتان دائماً بالفرشتين، فماذا يحدث للملف؟</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <button data-q="4" data-correct="false" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">تتضاعف سرعته في نفس الاتجاه</button>
+                        <button data-q="4" data-correct="true" class="quiz-btn text-right px-3 py-2 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-400/30 text-xs font-bold transition">ينعكس عزم الازدواج بعد 90° فيتذبذب ولا يدور باستمرار</button>
+                    </div>
+                    <div id="quiz-fb-4" class="text-[11px] font-bold hidden"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. حالة المحاكاة الفيزيائية (مصدر الحقيقة الواحد)
+           - نظام الإحداثيات اليميني:
+             +X يميناً (نحو القطب S قياسياً) | +Y للأعلى | +Z نحو المشاهد (ناحية المُبدِّل والفرش).
+           - زاوية الملف φ: مقاسة مع عقارب الساعة انطلاقاً من الوضع الأفقي XZ (شكل 27).
+             φ = 0°   : أفقي موازٍ لـ B⃗ (شكل 27) — الضلع AB برتقالي يساراً، CD سماوي يميناً.
+             φ = 90°  : عمودي على B⃗ (شكل 28) — الفرشتان أمام فجوة العازل (I=0, τ=0).
+             φ = 180° : أفقي موازٍ لـ B⃗ (شكل 29) — تبادل نصفي الحلقة المواقع وانعكس تيار الملف!
+             φ = 270° : عمودي مرة ثانية — الفجوة العازلة الثانية أمام الفرشتين.
+           ========================================================================== */
+        const GAP_HALF_DEG = 14;                                 // نصف عرض فجوة العازل بالدرجات (إجمالي 28°)
+        const GAP_SIN_THRESH = Math.sin((GAP_HALF_DEG * Math.PI) / 180);
+        const COIL_HALF_W = 0.90;                                // نصف عرض الملف هندسياً (L_width = 1.80 وحدة)
+        const COIL_HALF_LEN = 1.15;                              // نصف طول الملف هندسياً داخل المغناطيس
+
+        const state = {
+            viewMode: 'motor',          // 'motor' | 'commutator' | 'hand'
+            playing: true,              // دوران تلقائي أو توقف مؤقت للتدريس
+            slowMo: false,              // سرعة بطيئة 0.3×
+            switchClosed: true,         // المفتاح الكهربائي (k)
+            batteryPol: 1,              // +1: الفرشاة اليمنى (+) واليسرى (−) | −1: معكوسة
+            bDir: 1,                    // +1: N أحمر يساراً → S أزرق يميناً | −1: معكوس
+            ringType: 'split',          // 'split' (نصفا حلقة — محرك ص31) | 'slip' (حلقتان كاملتان للمقارنة)
+            inertiaEnabled: true,       // عند إلغائه يتوقف الملف فور وصوله للفجوة (شكل 28)
+            handSide: 'AB',             // 'AB' | 'CD' في وضع قاعدة اليد اليمنى
+            mysteryForce: false,        // وضع التحدّي: يخفي أسهم F/τ ونص الاتجاه
+            labelsVisible: true,
+            voiceEnabled: false,
+            panelOpen: false,
+            cinemaPlaying: false,
+            cinemaElapsed: 0,
+            sceneElapsed: 0,
+            activeScene: 0,
+
+            // متغيرات المحرك الفيزيائية القابلة للتعديل
+            currentAbs: 2.0,            // شدة التيار (0.5 إلى 5.0 A)
+            B: 0.40,                    // شدة المجال المغناطيسي (0.10 إلى 1.00 T)
+            turns: 1,                   // عدد لفات الملف (1 إلى 10)
+            lengthCm: 30,               // طول الضلع الفعّال داخل المجال (10 إلى 50 cm)
+            widthCm: 20,                // عرض الملف ثابت لحساب المساحة A = L · W (0.20 m)
+
+            // متغيرات الحركة الديناميكية الدورانية
+            coilAngleRad: 0,            // الزاوية φ بالراديان (موجب = مع عقارب الساعة أمام المشاهد)
+            omega: 1.9,                 // السرعة الزاوية (rad/s)
+            beadPhase: 0                // طور حركة كرات التيار الاصطلاحي
+        };
+
+        // ذاكرة منع التحديث الزائد للـ DOM والكانفس البياني
+        const hudCache = {};
+        let lastWaveformKey = '';
+
+        // المشاهد الستة المترابطة مع الفيلم السينمائي 3D (مبنية على ص31)
+        const SCENES = [
+            {
+                badge: '1. شكل (27): بدء دوران الملف (مستواه موازٍ للمجال B⃗)',
+                caption: 'في لحظة إغلاق المفتاح (k) يكون مستوى الملف موازياً للمجال المغناطيسي (φ = 0°). يسري التيار من الفرشاة اليمنى (+) إلى الضلع السماوي (CD) ويعود من الضلع البرتقالي (AB)، فتؤثر فيهما قوتان متعاكستان تشكّلان عزم ازدواج أعظم يدير الملف مع عقارب الساعة.',
+                viewMode: 'motor',
+                play: false,
+                angleDeg: 0,
+                camTarget: { x: 0, y: 0.05, z: 0.45 },
+                camSpherical: { radius: 8.6, theta: 0.48, phi: 1.12 },
+                duration: 9.0
+            },
+            {
+                badge: '2. شكل (28): الوضع العمودي والقصور الذاتي (φ = 90°)',
+                caption: 'عندما يصبح مستوى الملف عمودياً على خطوط المجال (φ = 90°)، تقع الفجوتان العازلتان أمام الفرشتين فينقطع مرور التيار وينعدم العزم لحظياً. ومع ذلك لا يتوقف المحرك، بل يستمر بالدوران بسبب قصوره الذاتي ليتجاوز هذه الوضعية!',
+                viewMode: 'motor',
+                play: false,
+                angleDeg: 90,
+                camTarget: { x: 0, y: 0.12, z: 0.72 },
+                camSpherical: { radius: 8.0, theta: 0.34, phi: 1.18 },
+                duration: 9.0
+            },
+            {
+                badge: '3. شكل (29): تبدّل نصفي الحلقة وانعكاس التيار (φ = 180°)',
+                caption: 'بعد تجاوز الوضع العمودي يعود التلامس، وقد تبادل نصفا الحلقة مواقعهما! الآن يلامس النصف البرتقالي (AB) الفرشاة الموجبة (+) فيتعكس اتجاه التيار داخل الملف، مما يحافظ على نفس اتجاه القوة يميناً ويساراً واستمرار عزم الازدواج في نفس الاتجاه!',
+                viewMode: 'motor',
+                play: false,
+                angleDeg: 180,
+                camTarget: { x: 0, y: 0.05, z: 0.45 },
+                camSpherical: { radius: 8.6, theta: 0.48, phi: 1.12 },
+                duration: 9.5
+            },
+            {
+                badge: '4. دوران مستمر: تحويل الطاقة الكهربائية إلى ميكانيكية',
+                caption: 'يتكرر تبديل نصفي الحلقة كل نصف دورة فيدور الملف باستمرار، وتحوّل المروحة الخلفية المتصلة بمحوره الطاقة الكهربائية إلى طاقة ميكانيكية. افتح لوحة التحكم لمقارنة ذلك بحلقتين كاملتين أو بإلغاء القصور الذاتي!',
+                viewMode: 'motor',
+                play: true,
+                angleDeg: null,
+                camTarget: { x: 0, y: 0.0, z: 0.25 },
+                camSpherical: { radius: 9.2, theta: -0.62, phi: 1.14 },
+                duration: 9.5
+            },
+            {
+                badge: '5. فحص المُبدِّل والفرش الكربونية عن قرب',
+                caption: 'راقب عن قرب كيف تظل فرشتا الكربون ثابتتين بينما يدور نصفا الحلقة البرتقالي (AB) والسماوي (CD)، وينقطع التلامس لحظياً فقط أمام الفجوة العازلة الداكنة عند 90° و270°.',
+                viewMode: 'commutator',
+                play: true,
+                angleDeg: null,
+                camTarget: { x: 0, y: -0.05, z: 1.75 },
+                camSpherical: { radius: 4.5, theta: 0.24, phi: 1.24 },
+                duration: 9.0
+            },
+            {
+                badge: '6. تطبيق قاعدة اليد اليمنى على ضلع الملف',
+                caption: 'بحسب قاعدة اليد اليمنى: اجعل الإبهام باتجاه التيار (I⃗) وأصابعك باتجاه المجال المغناطيسي (B⃗) من (N) إلى (S)، فتخرج القوة الكهرومغناطيسية (F⃗) عمودياً من راحة اليد — للأعلى يساراً وللأسفل يميناً.',
+                viewMode: 'hand',
+                play: false,
+                angleDeg: 0,
+                camTarget: { x: 0.0, y: 0.15, z: 0.0 },
+                camSpherical: { radius: 6.4, theta: 0.62, phi: 1.08 },
+                duration: 9.0
+            }
+        ];
+
+        const TOTAL_CINEMA_DURATION = SCENES.reduce((s, x) => s + x.duration, 0);
+
+        /* ==========================================================================
+           2. الحسابات الفيزيائية الدقيقة للمحرك الكهربائي
+           ========================================================================== */
+        function normalizeAngleDeg(rad) {
+            let deg = ((rad * 180) / Math.PI) % 360;
+            if (deg < 0) deg += 360;
+            return deg;
+        }
+
+        function computeMotorPhysics() {
+            const phi = state.coilAngleRad;
+            const phiDeg = normalizeAngleDeg(phi);
+            const cosPhi = Math.cos(phi);
+            const sinPhi = Math.sin(phi);
+
+            const lengthM = state.lengthCm / 100;
+            const widthM = state.widthCm / 100;
+            const areaM2 = lengthM * widthM;
+
+            // فحص حالة تلامس الفرشتين مع نصفي الحلقة (المُبدِّل)
+            const inGap = state.ringType === 'split' && Math.abs(cosPhi) <= GAP_SIN_THRESH;
+            const hasCurrent = state.switchClosed && !inGap;
+
+            // اتجاه التيار في الضلع AB (موجب = خارج نحو المشاهد +Z)
+            let iABSign = 0;
+            if (hasCurrent) {
+                if (state.ringType === 'split') {
+                    // يتبدل اتجاه التيار داخل الملف كل نصف دورة بفضل نصفي الحلقة!
+                    iABSign = state.batteryPol * (cosPhi >= 0 ? 1 : -1);
+                } else {
+                    // حلقتان كاملتان: يبقى تيار AB بنفس الإشارة دائماً فلا يتبدل!
+                    iABSign = state.batteryPol;
+                }
+            }
+
+            const iAB = hasCurrent ? iABSign * state.currentAbs : 0;
+            const fWire = hasCurrent ? state.currentAbs * state.B * lengthM : 0;
+
+            // اتجاه القوة العمودية على AB (حساب الضرب الاتجاهي: I_AB(+Z) × B(+X) = +Y)
+            const fABDirY = hasCurrent ? iABSign * state.bDir : 0;
+            const fCDDirY = -fABDirY;
+
+            // عزم الازدواج الكلي (موجب = مع عقارب الساعة أمام المشاهد)
+            let tauSigned = 0;
+            if (hasCurrent) {
+                if (state.ringType === 'split') {
+                    tauSigned = state.batteryPol * state.bDir * state.turns * state.B * state.currentAbs * areaM2 * Math.abs(cosPhi);
+                } else {
+                    tauSigned = state.batteryPol * state.bDir * state.turns * state.B * state.currentAbs * areaM2 * cosPhi;
+                }
+            }
+
+            return {
+                phi, phiDeg, cosPhi, sinPhi,
+                lengthM, widthM, areaM2,
+                inGap, hasCurrent,
+                iABSign, iAB,
+                fWire, fABDirY, fCDDirY,
+                tauSigned,
+                tauMag: Math.abs(tauSigned),
+                tauMax: state.turns * state.B * state.currentAbs * areaM2
+            };
+        }
+
+        function getResponsiveRadius(baseRadius) {
+            const container = document.getElementById('canvas-container');
+            const w = container ? container.clientWidth : window.innerWidth;
+            const h = container ? container.clientHeight : Math.round(window.innerHeight * 0.64);
+            const aspect = w / Math.max(h, 1);
+            if (aspect < 0.85) return Math.min(16.0, baseRadius * 1.48);
+            if (aspect < 1.30) return Math.min(13.5, baseRadius * 1.22);
+            return baseRadius;
+        }
+
+        /* ==========================================================================
+           3. الصوتيات المعملية (Tone.js) والتعليق الصوتي العربي
+           ========================================================================== */
+        let clickSynth = null;
+        let audioReady = false;
+        let cachedArVoice = null;
+
+        function refreshArabicVoice() {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                const voices = window.speechSynthesis.getVoices();
+                cachedArVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ar')) || null;
+            } catch (e) {}
+        }
+        if ('speechSynthesis' in window) {
+            refreshArabicVoice();
+            if ('onvoiceschanged' in window.speechSynthesis) {
+                window.speechSynthesis.onvoiceschanged = refreshArabicVoice;
+            }
+        }
+
+        function ensureAudio() {
+            if (audioReady) return;
+            try {
+                if (typeof Tone !== 'undefined') {
+                    Tone.start();
+                    clickSynth = new Tone.Synth({
+                        oscillator: { type: 'triangle' },
+                        envelope: { attack: 0.005, decay: 0.06, sustain: 0, release: 0.06 }
+                    }).toDestination();
+                    clickSynth.volume.value = -16;
+                    audioReady = true;
+                }
+            } catch (e) {}
+        }
+
+        function playClickSound(note = 'G4') {
+            try {
+                ensureAudio();
+                if (clickSynth) clickSynth.triggerAttackRelease(note, '16n');
+            } catch (e) {}
+        }
+
+        function speakArabic(text) {
+            if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'ar-EG';
+                utter.rate = 1.02;
+                if (!cachedArVoice) refreshArabicVoice();
+                if (cachedArVoice) utter.voice = cachedArVoice;
+                window.speechSynthesis.speak(utter);
+            } catch (e) {}
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            if (!box) return;
+            box.textContent = msg;
+            box.classList.remove('opacity-0');
+            box.classList.add('opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100');
+                box.classList.add('opacity-0');
+            }, 3400);
+        }
+
+        /* ==========================================================================
+           4. متغيرات ومجموعات Three.js
+           ========================================================================== */
+        let scene, camera, renderer, clock;
+        let motorGroup, handGroup;
+
+        // عناصر مشهد المحرك الكهربائي
+        let poleLeftMesh, poleRightMesh, poleLeftMat, poleRightMat;
+        let poleLeftBadge, poleRightBadge;
+        let fieldArrows = [];
+        let coilPivot, extraCoilFrames = [];
+        let splitCommGroup, slipRingGroup;
+        let brushLeftMesh, brushRightMesh, brushLeftRing, brushRightRing;
+        let brushGroupSplit, brushGroupSlip;
+        let fanPivot;
+        let switchBladePivot;
+        let batPlateLeft, batPlateRight, batBadgeLeft, batBadgeRight;
+        let currentBeads = [];
+        let arrowFAB, arrowFCD, arrowIAB, arrowICD;
+        let pillFAB, pillFCD, pillIAB, pillICD, pillSideAB, pillSideCD;
+        let torqueArcCW, torqueArcCCW, torqueBadge;
+        let labelsMotorGroup, labelsCommGroup;
+        let gapSparkRingL, gapSparkRingR;
+        let inertiaArcGroup;
+
+        // عناصر مشهد اليد اليمنى
+        let handRig, handThumbPivot, handWireMesh;
+        let handIArrow, handBArrow, handFArrow;
+        let handIPill, handBPill, handFPill, handSidePill;
+        let labelsHandGroup;
+
+        // الكاميرا الكروية المخمّدة
+        const camState = {
+            target: new THREE.Vector3(0, 0.05, 0.45),
+            desiredTarget: new THREE.Vector3(0, 0.05, 0.45),
+            radius: 8.6,
+            desiredRadius: 8.6,
+            theta: 0.48,
+            desiredTheta: 0.48,
+            phi: 1.12,
+            desiredPhi: 1.12,
+            isDraggingOrbit: false,
+            prevX: 0,
+            prevY: 0
+        };
+
+        /* ==========================================================================
+           5. أدوات الرسم ثلاثية الأبعاد مع التخزين المؤقت (Caching)
+           ========================================================================== */
+        function safeRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(x, y, w, h, r);
+            } else {
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+        }
+
+        function createCachedPill(width = 290, height = 84, scaleX = 1.32, scaleY = 0.38) {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+            sprite.scale.set(scaleX, scaleY, 1);
+            sprite.renderOrder = 14;
+
+            return {
+                sprite,
+                lastKey: '',
+                update(key, text, bg, border, color = '#ffffff', fontSize = 29) {
+                    if (this.lastKey === key) return;
+                    this.lastKey = key;
+                    ctx.clearRect(0, 0, width, height);
+                    ctx.fillStyle = bg;
+                    safeRoundRect(ctx, 8, 9, width - 16, height - 18, 22);
+                    ctx.fill();
+                    ctx.strokeStyle = border;
+                    ctx.lineWidth = 4.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = color;
+                    ctx.font = `900 ${fontSize}px Cairo, sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(text, width / 2, height / 2 + 2);
+                    tex.needsUpdate = true;
+                }
+            };
+        }
+
+        function createCachedCircleBadge(scale = 0.56) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 160;
+            canvas.height = 160;
+            const ctx = canvas.getContext('2d');
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+            sprite.scale.set(scale, scale, 1);
+            sprite.renderOrder = 15;
+
+            return {
+                sprite,
+                lastKey: '',
+                update(symbol, bgColor, strokeColor, textColor = '#ffffff') {
+                    const key = `${symbol}|${bgColor}|${strokeColor}|${textColor}`;
+                    if (this.lastKey === key) return;
+                    this.lastKey = key;
+                    ctx.clearRect(0, 0, 160, 160);
+                    ctx.fillStyle = bgColor;
+                    ctx.beginPath();
+                    ctx.arc(80, 80, 62, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = strokeColor;
+                    ctx.lineWidth = 9;
+                    ctx.stroke();
+                    ctx.fillStyle = textColor;
+                    ctx.font = '900 84px Cairo, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(symbol, 80, 84);
+                    tex.needsUpdate = true;
+                }
+            };
+        }
+
+        function create3DArrow(length, colorHex, shaftRadius = 0.04, headRadius = 0.115, headLength = 0.28) {
+            const grp = new THREE.Group();
+            const mat = new THREE.MeshStandardMaterial({
+                color: colorHex,
+                emissive: colorHex,
+                emissiveIntensity: 0.30,
+                roughness: 0.28,
+                metalness: 0.22
+            });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(shaftRadius, shaftRadius, 1.0, 14), mat);
+            shaft.position.y = 0.5;
+            const head = new THREE.Mesh(new THREE.ConeGeometry(headRadius, headLength, 16), mat);
+            head.position.y = 1.0 + headLength * 0.5;
+            grp.add(shaft, head);
+
+            grp.userData.setVector = function (originVec, dirVec, totalLen) {
+                const len = Math.max(0.0, totalLen);
+                if (len < 0.08 || dirVec.lengthSq() < 1e-6) {
+                    grp.visible = false;
+                    return;
+                }
+                grp.visible = true;
+                grp.position.copy(originVec);
+                const nd = dirVec.clone().normalize();
+                grp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), nd);
+                const hl = Math.min(headLength, len * 0.45);
+                const sl = Math.max(0.04, len - hl);
+                shaft.scale.set(1, sl, 1);
+                shaft.position.y = sl * 0.5;
+                head.scale.set(1, hl / headLength, 1);
+                head.position.y = sl + hl * 0.5;
+            };
+            grp.userData.setVector(new THREE.Vector3(), new THREE.Vector3(0, 1, 0), length);
+            return grp;
+        }
+
+        /* قوس سهم ثلاثي الأبعاد سميك وواضح عبر TubeGeometry (يتفادى قصور linewidth:2 في WebGL) */
+        function createCurvedArcArrow(radius, startAngle, endAngle, tubeRadius, colorHex, zPos = 0, cwHead = true) {
+            const grp = new THREE.Group();
+            const pts = [];
+            const segs = 32;
+            for (let i = 0; i <= segs; i++) {
+                const a = startAngle + ((endAngle - startAngle) * i) / segs;
+                pts.push(new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, zPos));
+            }
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const mat = new THREE.MeshStandardMaterial({
+                color: colorHex,
+                emissive: colorHex,
+                emissiveIntensity: 0.35,
+                roughness: 0.25,
+                metalness: 0.3
+            });
+            const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, tubeRadius, 10, false), mat);
+            grp.add(tube);
+
+            const tipPt = pts[cwHead ? 0 : segs];
+            const prevPt = pts[cwHead ? 1 : segs - 1];
+            const tangent = new THREE.Vector3().subVectors(tipPt, prevPt).normalize();
+            const cone = new THREE.Mesh(new THREE.ConeGeometry(tubeRadius * 2.9, tubeRadius * 6.4, 14), mat);
+            cone.position.copy(tipPt);
+            cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tangent);
+            grp.add(cone);
+            return grp;
+        }
+
+        /* إنشاء نصف حلقة معدنية صلبة مقطوعة بدقة عبر ExtrudeGeometry */
+        function createHalfRingMesh(innerR, outerR, depth, startAng, endAng, mat) {
+            const shape = new THREE.Shape();
+            const segs = 32;
+            for (let i = 0; i <= segs; i++) {
+                const a = startAng + ((endAng - startAng) * i) / segs;
+                const x = Math.cos(a) * outerR;
+                const y = Math.sin(a) * outerR;
+                if (i === 0) shape.moveTo(x, y);
+                else shape.lineTo(x, y);
+            }
+            for (let i = segs; i >= 0; i--) {
+                const a = startAng + ((endAng - startAng) * i) / segs;
+                shape.lineTo(Math.cos(a) * innerR, Math.sin(a) * innerR);
+            }
+            shape.closePath();
+
+            const geo = new THREE.ExtrudeGeometry(shape, {
+                depth,
+                bevelEnabled: true,
+                bevelThickness: 0.015,
+                bevelSize: 0.012,
+                bevelSegments: 2
+            });
+            geo.translate(0, 0, -depth * 0.5);
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            return mesh;
+        }
+
+        /* إنشاء نابض حلزوني لضاغط فرشة الكربون */
+        function createCoilSpring(length, radius, turns, colorHex) {
+            const pts = [];
+            const steps = turns * 12;
+            for (let i = 0; i <= steps; i++) {
+                const t = i / steps;
+                const ang = t * turns * Math.PI * 2;
+                pts.push(new THREE.Vector3(t * length, Math.cos(ang) * radius, Math.sin(ang) * radius));
+            }
+            const curve = new THREE.CatmullRomCurve3(pts);
+            return new THREE.Mesh(
+                new THREE.TubeGeometry(curve, steps, 0.014, 6, false),
+                new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.8, roughness: 0.25 })
+            );
+        }
+
+        /* إنشاء قضيب توصيل كهربائي أنيق */
+        function makeWireTube(points, radius = 0.038, mat) {
+            const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+            return new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(12, points.length * 6), radius, 10, false), mat);
+        }
+
+        function addPartLabel(parentGroup, text, labelPos, anchorPos, bgColor = 'rgba(20, 12, 42, 0.90)', borderColor = '#f5c542', textColor = '#fef3c7') {
+            const pill = createCachedPill(430, 88, 1.65, 0.34);
+            pill.update(text, text, bgColor, borderColor, textColor, 26);
+            pill.sprite.position.copy(labelPos);
+            parentGroup.add(pill.sprite);
+
+            if (anchorPos) {
+                const lineGeo = new THREE.BufferGeometry().setFromPoints([anchorPos, labelPos]);
+                const lineMat = new THREE.LineBasicMaterial({ color: borderColor, transparent: true, opacity: 0.78 });
+                parentGroup.add(new THREE.Line(lineGeo, lineMat));
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.04, 10, 10),
+                    new THREE.MeshBasicMaterial({ color: borderColor })
+                );
+                dot.position.copy(anchorPos);
+                parentGroup.add(dot);
+            }
+        }
+
+        /* ==========================================================================
+           6. بناء اليد اليمنى التشريحية ثلاثية الأبعاد
+           - محلياً: راحة اليد +Y، الأصابع −Z (باتجاه B⃗)، الإبهام +X (باتجاه I⃗).
+           ========================================================================== */
+        function buildAnatomicalRightHand() {
+            const rig = new THREE.Group();
+            const skinMat = new THREE.MeshStandardMaterial({ color: 0xe8b490, emissive: 0x3b1f10, emissiveIntensity: 0.08, roughness: 0.68, metalness: 0.02 });
+            const palmMat = new THREE.MeshStandardMaterial({ color: 0xe5ac86, emissive: 0x422010, emissiveIntensity: 0.09, roughness: 0.72, metalness: 0.01 });
+            const nailMat = new THREE.MeshStandardMaterial({ color: 0xf7d5c2, roughness: 0.38, metalness: 0.06 });
+            const cuffMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.45, metalness: 0.35 });
+            const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xf5c542, roughness: 0.28, metalness: 0.75 });
+
+            const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.38, 0.62, 18), skinMat);
+            wrist.rotation.x = Math.PI / 2;
+            wrist.position.set(0, -0.02, 0.88);
+            wrist.scale.set(1.22, 1, 0.56);
+            rig.add(wrist);
+
+            const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.45, 0.38, 18), cuffMat);
+            cuff.rotation.x = Math.PI / 2;
+            cuff.position.set(0, -0.02, 1.32);
+            cuff.scale.set(1.24, 1, 0.58);
+            rig.add(cuff);
+
+            const trim = new THREE.Mesh(new THREE.TorusGeometry(0.39, 0.028, 10, 28), goldTrimMat);
+            trim.position.set(0, -0.02, 1.13);
+            trim.scale.set(1.25, 0.62, 1);
+            rig.add(trim);
+
+            const palm = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.16, 0.88), palmMat);
+            palm.position.set(0, 0, 0.14);
+            rig.add(palm);
+
+            [-0.41, 0.41].forEach(px => {
+                const edge = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.86, 12), skinMat);
+                edge.rotation.x = Math.PI / 2;
+                edge.position.set(px, 0, 0.14);
+                rig.add(edge);
+            });
+
+            const fingers = [
+                { x: 0.30, len: 0.86, r: 0.086 },
+                { x: 0.10, len: 0.98, r: 0.090 },
+                { x: -0.10, len: 0.90, r: 0.086 },
+                { x: -0.30, len: 0.72, r: 0.076 }
+            ];
+            fingers.forEach(f => {
+                const kn = new THREE.Mesh(new THREE.SphereGeometry(f.r * 1.04, 12, 12), skinMat);
+                kn.position.set(f.x, 0, -0.30);
+                const sh = new THREE.Mesh(new THREE.CylinderGeometry(f.r * 0.86, f.r, f.len, 14), skinMat);
+                sh.rotation.x = Math.PI / 2;
+                sh.position.set(f.x, 0, -0.30 - f.len / 2);
+                const tp = new THREE.Mesh(new THREE.SphereGeometry(f.r * 0.86, 12, 12), skinMat);
+                tp.position.set(f.x, 0, -0.30 - f.len);
+                const nl = new THREE.Mesh(new THREE.BoxGeometry(f.r * 1.1, 0.025, f.r * 1.4), nailMat);
+                nl.position.set(f.x, -f.r * 0.80, -0.30 - f.len + 0.08);
+                rig.add(kn, sh, tp, nl);
+            });
+
+            const thumbPivot = new THREE.Group();
+            thumbPivot.position.set(0.41, 0.01, 0.24);
+            thumbPivot.add(new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 12), skinMat));
+            const t1 = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.10, 0.46, 14), skinMat);
+            t1.rotation.z = -Math.PI / 2;
+            t1.position.set(0.23, 0, 0);
+            const tJ = new THREE.Mesh(new THREE.SphereGeometry(0.088, 12, 12), skinMat);
+            tJ.position.set(0.46, 0, 0);
+            const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.086, 0.36, 14), skinMat);
+            t2.rotation.z = -Math.PI / 2;
+            t2.position.set(0.64, 0, 0);
+            const tTip = new THREE.Mesh(new THREE.SphereGeometry(0.074, 12, 12), skinMat);
+            tTip.position.set(0.82, 0, 0);
+            const tNl = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.095), nailMat);
+            tNl.position.set(0.78, -0.068, 0);
+            thumbPivot.add(t1, tJ, t2, tTip, tNl);
+            rig.add(thumbPivot);
+
+            return { rig, thumbPivot };
+        }
+
+        /* ==========================================================================
+           7. بناء المشهد ثلاثي الأبعاد الكامل للمحرك (ص31) ومشهد اليد اليمنى
+           ========================================================================== */
+        function initThreeScene() {
+            const container = document.getElementById('canvas-container');
+            const cW = container.clientWidth || window.innerWidth;
+            const cH = container.clientHeight || Math.round(window.innerHeight * 0.64);
+
+            clock = new THREE.Clock();
+            scene = new THREE.Scene();
+
+            camera = new THREE.PerspectiveCamera(42, cW / Math.max(cH, 1), 0.1, 100);
+            const r0 = getResponsiveRadius(8.6);
+            camState.radius = r0;
+            camState.desiredRadius = r0;
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(cW, cH);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.15;
+            container.appendChild(renderer.domElement);
+
+            // إضاءة استوديو معملية متوازنة
+            scene.add(new THREE.AmbientLight(0xffffff, 1.25));
+            const keyLight = new THREE.DirectionalLight(0xffffff, 1.45);
+            keyLight.position.set(6, 10, 9);
+            keyLight.castShadow = true;
+            keyLight.shadow.mapSize.width = 1024;
+            keyLight.shadow.mapSize.height = 1024;
+            scene.add(keyLight);
+
+            const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.72);
+            fillLight.position.set(-7, 4, -5);
+            scene.add(fillLight);
+
+            // الخامات المشتركة
+            const matOrangeAB = new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0x9a3412, emissiveIntensity: 0.18, roughness: 0.28, metalness: 0.65 });
+            const matCyanCD = new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x0e7490, emissiveIntensity: 0.18, roughness: 0.28, metalness: 0.65 });
+            const matCopperBack = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.30, metalness: 0.72 });
+            const matInsulator = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.78, metalness: 0.08 });
+            const matCarbon = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85, metalness: 0.15 });
+            const matBrass = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.28, metalness: 0.76 });
+            const matSteel = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.24, metalness: 0.75 });
+            const matWireExt = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.55 });
+            const matWoodBase = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, transparent: true, opacity: 0.16, roughness: 0.65 });
+
+            /* ----------------------------------------------------------------------
+               أ. مجموعة المحرك الكهربائي (الأشكال 27، 28، 29)
+               ---------------------------------------------------------------------- */
+            motorGroup = new THREE.Group();
+            scene.add(motorGroup);
+
+            // قاعدة معملية شفافة خفيفة تحفظ جمالية الورق المسطّر
+            const basePlate = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 5.2), matWoodBase);
+            basePlate.position.set(0, -1.42, 0.55);
+            basePlate.receiveShadow = true;
+            motorGroup.add(basePlate);
+
+            // قطبا المغناطيس الدائم (N يسار، S يمين — يتبدل اللون والرمز معاً عند العكس!)
+            poleLeftMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.34, metalness: 0.32 });
+            poleRightMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.34, metalness: 0.32 });
+
+            poleLeftMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.85, 2.15), poleLeftMat);
+            poleLeftMesh.position.set(-1.95, 0.0, -0.05);
+            poleLeftMesh.castShadow = true;
+            poleLeftMesh.receiveShadow = true;
+
+            poleRightMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.85, 2.15), poleRightMat);
+            poleRightMesh.position.set(1.95, 0.0, -0.05);
+            poleRightMesh.castShadow = true;
+            poleRightMesh.receiveShadow = true;
+            motorGroup.add(poleLeftMesh, poleRightMesh);
+
+            // صفائح فولاذية على أوجه القطبين الداخليين
+            const faceL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.72, 2.18), matSteel);
+            faceL.position.set(-1.44, 0, -0.05);
+            const faceR = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.72, 2.18), matSteel);
+            faceR.position.set(1.44, 0, -0.05);
+            motorGroup.add(faceL, faceR);
+
+            // شارتا القطبين N / S
+            poleLeftBadge = createCachedCircleBadge(0.62);
+            poleRightBadge = createCachedCircleBadge(0.62);
+            poleLeftBadge.sprite.position.set(-1.95, 0.15, 1.15);
+            poleRightBadge.sprite.position.set(1.95, 0.15, 1.15);
+            motorGroup.add(poleLeftBadge.sprite, poleRightBadge.sprite);
+
+            // خطوط المجال المغناطيسي الأفقية (9 أسهم منتظمة داخل الفجوة)
+            [-0.45, 0, 0.45].forEach(fy => {
+                [-0.65, 0, 0.65].forEach(fz => {
+                    const arr = create3DArrow(2.65, 0x0ea5e9, 0.015, 0.05, 0.16);
+                    motorGroup.add(arr);
+                    fieldArrows.push({ arr, y: fy, z: fz });
+                });
+            });
+
+            // محور الدوران المركزي الدوار + الملف المستطيل (coilPivot يدور حول Z)
+            coilPivot = new THREE.Group();
+            coilPivot.position.set(0, 0, 0);
+            motorGroup.add(coilPivot);
+
+            // الضلع الأيسر AB (برتقالي) والضلع الأيمن CD (سماوي)
+            const sideGeo = new THREE.CylinderGeometry(0.072, 0.072, COIL_HALF_LEN * 2, 16);
+            sideGeo.rotateX(Math.PI / 2);
+
+            const wireAB = new THREE.Mesh(sideGeo, matOrangeAB);
+            wireAB.position.set(-COIL_HALF_W, 0, -0.05);
+            wireAB.castShadow = true;
+
+            const wireCD = new THREE.Mesh(sideGeo, matCyanCD);
+            wireCD.position.set(COIL_HALF_W, 0, -0.05);
+            wireCD.castShadow = true;
+            coilPivot.add(wireAB, wireCD);
+
+            // العارضة الخلفية الواصلة بين AB و CD
+            const backArm = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, COIL_HALF_W * 2, 16), matCopperBack);
+            backArm.rotation.z = Math.PI / 2;
+            backArm.position.set(0, 0, -COIL_HALF_LEN - 0.05);
+            coilPivot.add(backArm);
+
+            // زوايا ربط ناعمة للملف المستطيل
+            [
+                [-COIL_HALF_W, -COIL_HALF_LEN - 0.05, matOrangeAB],
+                [COIL_HALF_W, -COIL_HALF_LEN - 0.05, matCyanCD]
+            ].forEach(([cx, cz, mat]) => {
+                const elbow = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), mat);
+                elbow.position.set(cx, 0, cz);
+                coilPivot.add(elbow);
+            });
+
+            // لفات إضافية تظهر تدريجياً عند زيادة عدد اللفات N
+            for (let k = 1; k <= 4; k++) {
+                const shrink = k * 0.085;
+                const wGeo = new THREE.BufferGeometry().setFromPoints([
+                    new THREE.Vector3(-(COIL_HALF_W - shrink), 0, COIL_HALF_LEN - 0.1),
+                    new THREE.Vector3(-(COIL_HALF_W - shrink), 0, -(COIL_HALF_LEN - shrink) - 0.05),
+                    new THREE.Vector3((COIL_HALF_W - shrink), 0, -(COIL_HALF_LEN - shrink) - 0.05),
+                    new THREE.Vector3((COIL_HALF_W - shrink), 0, COIL_HALF_LEN - 0.1)
+                ]);
+                const loopLine = new THREE.Line(wGeo, new THREE.LineBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.72 }));
+                loopLine.visible = false;
+                coilPivot.add(loopLine);
+                extraCoilFrames.push(loopLine);
+            }
+
+            // عمود الدوران الخلفي + المروحة/الذراع الميكانيكية لإظهار تحويل الطاقة إلى عمل ميكانيكي!
+            const rearShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.05, 16), matSteel);
+            rearShaft.rotation.x = Math.PI / 2;
+            rearShaft.position.set(0, 0, -COIL_HALF_LEN - 0.56);
+            coilPivot.add(rearShaft);
+
+            fanPivot = new THREE.Group();
+            fanPivot.position.set(0, 0, -COIL_HALF_LEN - 1.05);
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.16, 16), matBrass);
+            hub.rotation.x = Math.PI / 2;
+            fanPivot.add(hub);
+            const bladeMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.15, roughness: 0.3, metalness: 0.4 });
+            for (let b = 0; b < 4; b++) {
+                const blade = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.54, 0.04), bladeMat);
+                const holder = new THREE.Group();
+                holder.rotation.z = (b * Math.PI) / 2;
+                blade.position.y = 0.36;
+                blade.rotation.y = 0.32;
+                holder.add(blade);
+                fanPivot.add(holder);
+            }
+            coilPivot.add(fanPivot);
+
+            // أ.1 — مُبدِّل نصفي الحلقة المعزولتين (الوضع القياسي لصفحة 31!)
+            splitCommGroup = new THREE.Group();
+            coilPivot.add(splitCommGroup);
+
+            // أسلاك التوصيل الأمامية من AB و CD نحو نصفي الحلقة عند z = 1.72
+            splitCommGroup.add(makeWireTube([[-COIL_HALF_W, 0, COIL_HALF_LEN - 0.05], [-0.46, 0, 1.38], [-0.42, 0, 1.72]], 0.052, matOrangeAB));
+            splitCommGroup.add(makeWireTube([[COIL_HALF_W, 0, COIL_HALF_LEN - 0.05], [0.46, 0, 1.38], [0.42, 0, 1.72]], 0.052, matCyanCD));
+
+            // القلب العازل الداكن (إيبونيت) بين نصفي الحلقة
+            const coreGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.54, 28);
+            coreGeo.rotateX(Math.PI / 2);
+            const insCore = new THREE.Mesh(coreGeo, matInsulator);
+            insCore.position.set(0, 0, 1.72);
+            splitCommGroup.add(insCore);
+
+            // نصفا الحلقة المعدنية المقطوعة بدقة — الفجوتان عند +90° (أعلى) و −90° (أسفل) في المستوى المحلي للملف!
+            const gapRad = (GAP_HALF_DEG * Math.PI) / 180;
+            const halfRingAB = createHalfRingMesh(0.325, 0.445, 0.46, Math.PI / 2 + gapRad, (3 * Math.PI) / 2 - gapRad, matOrangeAB);
+            halfRingAB.position.set(0, 0, 1.72);
+            const halfRingCD = createHalfRingMesh(0.325, 0.445, 0.46, -Math.PI / 2 + gapRad, Math.PI / 2 - gapRad, matCyanCD);
+            halfRingCD.position.set(0, 0, 1.72);
+            splitCommGroup.add(halfRingAB, halfRingCD);
+
+            // أ.2 — حلقتان كاملتان منزلقان (للمقارنة العلمية داخل لوحة التحكم!)
+            slipRingGroup = new THREE.Group();
+            slipRingGroup.visible = false;
+            coilPivot.add(slipRingGroup);
+
+            const fullRingGeo = new THREE.TorusGeometry(0.41, 0.072, 16, 40);
+            const slipRingAB = new THREE.Mesh(fullRingGeo, matOrangeAB);
+            slipRingAB.position.set(0, 0, 1.56);
+            const slipRingCD = new THREE.Mesh(fullRingGeo, matCyanCD);
+            slipRingCD.position.set(0, 0, 1.98);
+            const slipCore = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.85, 24).rotateX(Math.PI / 2), matInsulator);
+            slipCore.position.set(0, 0, 1.77);
+            slipRingGroup.add(slipCore, slipRingAB, slipRingCD);
+            slipRingGroup.add(makeWireTube([[-COIL_HALF_W, 0, COIL_HALF_LEN - 0.05], [-0.41, 0, 1.38], [-0.41, 0, 1.56]], 0.048, matOrangeAB));
+            slipRingGroup.add(makeWireTube([[COIL_HALF_W, 0, COIL_HALF_LEN - 0.05], [0.41, 0, 1.65], [0.41, 0, 1.98]], 0.048, matCyanCD));
+
+            // فرشتا الكربون الثابتتان لوضع المُبدِّل (يمين ويسار عند z = 1.72)
+            brushGroupSplit = new THREE.Group();
+            motorGroup.add(brushGroupSplit);
+
+            const brushGeo = new THREE.BoxGeometry(0.28, 0.24, 0.34);
+            brushLeftMesh = new THREE.Mesh(brushGeo, matCarbon);
+            brushLeftMesh.position.set(-0.60, 0, 1.72);
+            brushRightMesh = new THREE.Mesh(brushGeo, matCarbon);
+            brushRightMesh.position.set(0.60, 0, 1.72);
+
+            // حوامل نحاسية + نوابض ضغط لفرشتي الكربون
+            const holderL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.29, 0.38), matBrass);
+            holderL.position.set(-0.84, 0, 1.72);
+            const holderR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.29, 0.38), matBrass);
+            holderR.position.set(0.84, 0, 1.72);
+
+            const springL = createCoilSpring(0.24, 0.06, 4, 0xe2e8f0);
+            springL.position.set(-0.96, 0, 1.72);
+            const springR = createCoilSpring(0.24, 0.06, 4, 0xe2e8f0);
+            springR.position.set(0.72, 0, 1.72);
+
+            brushGroupSplit.add(brushLeftMesh, brushRightMesh, holderL, holderR, springL, springR);
+
+            // مؤشرات حلقية رقيقة تتوهج بالأصفر لحظة انقطاع التلامس أمام فجوة العازل (شكل 28)
+            const sparkGeo = new THREE.TorusGeometry(0.16, 0.025, 10, 24);
+            const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.0 });
+            gapSparkRingL = new THREE.Mesh(sparkGeo, sparkMat.clone());
+            gapSparkRingL.position.set(-0.46, 0, 1.72);
+            gapSparkRingL.rotation.y = Math.PI / 2;
+            gapSparkRingR = new THREE.Mesh(sparkGeo, sparkMat.clone());
+            gapSparkRingR.position.set(0.46, 0, 1.72);
+            gapSparkRingR.rotation.y = Math.PI / 2;
+            brushGroupSplit.add(gapSparkRingL, gapSparkRingR);
+
+            // فرشتا الكربون لوضع الحلقتين الكاملتين (للمقارنة)
+            brushGroupSlip = new THREE.Group();
+            brushGroupSlip.visible = false;
+            const sBrushL = new THREE.Mesh(brushGeo, matCarbon);
+            sBrushL.position.set(-0.62, 0, 1.56);
+            const sBrushR = new THREE.Mesh(brushGeo, matCarbon);
+            sBrushR.position.set(0.62, 0, 1.98);
+            const sHoldL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.29, 0.38), matBrass);
+            sHoldL.position.set(-0.86, 0, 1.56);
+            const sHoldR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.29, 0.38), matBrass);
+            sHoldR.position.set(0.86, 0, 1.98);
+            brushGroupSlip.add(sBrushL, sBrushR, sHoldL, sHoldR);
+            motorGroup.add(brushGroupSlip);
+
+            // أسلاك الدائرة الخارجية نحو البطارية والمفتاح الكهربائي (k)
+            motorGroup.add(makeWireTube([[-0.96, 0, 1.72], [-1.35, -0.05, 1.72], [-1.35, -1.25, 1.72], [-1.35, -1.25, 2.75], [-0.42, -1.25, 2.75]], 0.042, matWireExt));
+            motorGroup.add(makeWireTube([[0.96, 0, 1.72], [1.35, -0.05, 1.72], [1.35, -1.25, 1.72], [1.35, -1.25, 2.75], [1.02, -1.25, 2.75]], 0.042, matWireExt));
+            motorGroup.add(makeWireTube([[0.42, -1.25, 2.75], [0.58, -1.25, 2.75]], 0.042, matWireExt));
+
+            // البطارية (صفيحتان تتبادلان الموضع واللون فعلياً عند عكس القطبية!)
+            const batMatRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.35, metalness: 0.4 });
+            const batMatBlue = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.35, metalness: 0.4 });
+
+            batPlateLeft = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.36, 0.36), batMatBlue.clone());
+            batPlateLeft.position.set(-0.22, -1.25, 2.75);
+            batPlateRight = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.68, 0.56), batMatRed.clone());
+            batPlateRight.position.set(0.22, -1.25, 2.75);
+            motorGroup.add(batPlateLeft, batPlateRight);
+
+            // ربط سلكي البطارية الداخليين
+            motorGroup.add(makeWireTube([[-0.42, -1.25, 2.75], [-0.22, -1.25, 2.75]], 0.042, matWireExt));
+            motorGroup.add(makeWireTube([[0.22, -1.25, 2.75], [0.42, -1.25, 2.75]], 0.042, matWireExt));
+
+            batBadgeLeft = createCachedCircleBadge(0.42);
+            batBadgeRight = createCachedCircleBadge(0.42);
+            batBadgeLeft.sprite.position.set(-0.34, -0.78, 2.95);
+            batBadgeRight.sprite.position.set(0.34, -0.78, 2.95);
+            motorGroup.add(batBadgeLeft.sprite, batBadgeRight.sprite);
+
+            // المفتاح الكهربائي (k) على السلك الأيمن الأمامي
+            const swPostL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), matBrass);
+            swPostL.position.set(0.58, -1.25, 2.75);
+            const swPostR = swPostL.clone();
+            swPostR.position.set(1.02, -1.25, 2.75);
+            motorGroup.add(swPostL, swPostR);
+
+            switchBladePivot = new THREE.Group();
+            switchBladePivot.position.set(0.58, -1.25, 2.75);
+            const blade = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.06, 0.11), matBrass);
+            blade.position.set(0.23, 0.02, 0);
+            const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), new THREE.MeshStandardMaterial({ color: 0xe11d48 }));
+            knob.position.set(0.44, 0.10, 0);
+            switchBladePivot.add(blade, knob);
+            motorGroup.add(switchBladePivot);
+
+            const swLabel = createCachedPill(180, 66, 0.85, 0.31);
+            swLabel.update('kPill', 'مفتاح (k)', 'rgba(24,14,48,0.92)', '#fde047', '#fef3c7', 27);
+            swLabel.sprite.position.set(0.80, -0.86, 2.92);
+            motorGroup.add(swLabel.sprite);
+
+            // كرات التيار الاصطلاحي المتحركة حول مسار الملف والدائرة
+            const beadMat = new THREE.MeshBasicMaterial({ color: 0x10b981 });
+            for (let i = 0; i < 14; i++) {
+                const b = new THREE.Mesh(new THREE.SphereGeometry(0.072, 10, 10), beadMat);
+                motorGroup.add(b);
+                currentBeads.push(b);
+            }
+
+            // الأسهم والوسوم الديناميكية للقوتين والتيار
+            arrowFAB = create3DArrow(1.0, 0xdc2626, 0.044, 0.125, 0.28);
+            arrowFCD = create3DArrow(1.0, 0xdc2626, 0.044, 0.125, 0.28);
+            arrowIAB = create3DArrow(0.9, 0x059669, 0.036, 0.105, 0.24);
+            arrowICD = create3DArrow(0.9, 0x059669, 0.036, 0.105, 0.24);
+            motorGroup.add(arrowFAB, arrowFCD, arrowIAB, arrowICD);
+
+            pillFAB = createCachedPill(240, 72, 1.15, 0.34);
+            pillFCD = createCachedPill(240, 72, 1.15, 0.34);
+            pillIAB = createCachedPill(210, 68, 0.98, 0.31);
+            pillICD = createCachedPill(210, 68, 0.98, 0.31);
+            pillSideAB = createCachedPill(150, 62, 0.68, 0.28);
+            pillSideCD = createCachedPill(150, 62, 0.68, 0.28);
+            pillSideAB.update('sAB', 'AB', 'rgba(154, 52, 18, 0.94)', '#fdba74', '#ffffff', 32);
+            pillSideCD.update('sCD', 'CD', 'rgba(14, 116, 144, 0.94)', '#67e8f9', '#ffffff', 32);
+            motorGroup.add(pillFAB.sprite, pillFCD.sprite, pillIAB.sprite, pillICD.sprite, pillSideAB.sprite, pillSideCD.sprite);
+
+            // أقواس سهم عزم الازدواج الدوار (مع العقارب CW / عكس العقارب CCW) وأيقونة القصور الذاتي
+            torqueArcCW = createCurvedArcArrow(0.76, -Math.PI * 0.15, Math.PI * 0.72, 0.032, 0xe11d48, 2.28, true);
+            torqueArcCCW = createCurvedArcArrow(0.76, Math.PI * 0.28, Math.PI * 1.15, 0.032, 0xe11d48, 2.28, false);
+            inertiaArcGroup = createCurvedArcArrow(0.76, -Math.PI * 0.15, Math.PI * 0.72, 0.034, 0xf59e0b, 2.28, true);
+            motorGroup.add(torqueArcCW, torqueArcCCW, inertiaArcGroup);
+
+            torqueBadge = createCachedPill(270, 72, 1.24, 0.33);
+            torqueBadge.sprite.position.set(0, 1.10, 2.28);
+            motorGroup.add(torqueBadge.sprite);
+
+            // مجموعتا الوسوم التوضيحية (لوضع المحرك ووضع المُبدِّل المكبّر)
+            labelsMotorGroup = new THREE.Group();
+            motorGroup.add(labelsMotorGroup);
+            addPartLabel(labelsMotorGroup, 'ملف مستطيل قابل للدوران', new THREE.Vector3(-0.2, 1.55, -0.45), new THREE.Vector3(-0.45, 0.15, -0.5), 'rgba(24, 14, 48, 0.92)', '#f5c542', '#fde68a');
+            addPartLabel(labelsMotorGroup, 'ذراع/مروحة (عمل ميكانيكي)', new THREE.Vector3(1.55, 1.25, -2.05), new THREE.Vector3(0.25, 0.25, -2.18), 'rgba(12, 74, 110, 0.92)', '#7dd3fc', '#e0f2fe');
+            addPartLabel(labelsMotorGroup, 'مجال مغناطيسي منتظم (B⃗)', new THREE.Vector3(-1.95, 1.38, 0.05), new THREE.Vector3(-0.7, 0.45, 0.0), 'rgba(12, 74, 110, 0.92)', '#38bdf8', '#e0f2fe');
+            addPartLabel(labelsMotorGroup, 'البطارية (مصدر DC)', new THREE.Vector3(-1.15, -1.82, 2.85), new THREE.Vector3(-0.25, -1.45, 2.75), 'rgba(24, 14, 48, 0.92)', '#f5c542', '#fde68a');
+
+            labelsCommGroup = new THREE.Group();
+            labelsCommGroup.visible = false;
+            motorGroup.add(labelsCommGroup);
+            addPartLabel(labelsCommGroup, 'نصفا حلقة معزولتان (مُبدِّل)', new THREE.Vector3(0, 1.18, 1.85), new THREE.Vector3(0.32, 0.34, 1.72), 'rgba(180, 83, 9, 0.94)', '#fde047', '#ffffff');
+            addPartLabel(labelsCommGroup, 'فرشة كربون ثابتة (−/+)', new THREE.Vector3(-1.32, 0.65, 1.85), new THREE.Vector3(-0.62, 0.08, 1.72), 'rgba(24, 14, 48, 0.94)', '#a5b4fc', '#e0e7ff');
+            addPartLabel(labelsCommGroup, 'فجوة عازلة (إيبونيت)', new THREE.Vector3(1.22, -0.78, 1.85), new THREE.Vector3(0.0, -0.32, 1.72), 'rgba(15, 23, 42, 0.94)', '#94a3b8', '#f1f5f9');
+
+            /* ----------------------------------------------------------------------
+               ب. مجموعة اليد اليمنى التشريحية (إثبات القوة على ضلع الملف)
+               ---------------------------------------------------------------------- */
+            handGroup = new THREE.Group();
+            handGroup.visible = false;
+            scene.add(handGroup);
+
+            const planeGeo = new THREE.PlaneGeometry(4.8, 3.6);
+            const refPlane = new THREE.Mesh(
+                planeGeo,
+                new THREE.MeshStandardMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.44, roughness: 0.5, side: THREE.DoubleSide })
+            );
+            refPlane.rotation.x = -Math.PI / 2;
+            refPlane.position.y = -0.05;
+            handGroup.add(refPlane);
+
+            const border = new THREE.LineSegments(new THREE.EdgesGeometry(planeGeo), new THREE.LineBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.65 }));
+            border.rotation.x = -Math.PI / 2;
+            border.position.y = -0.048;
+            handGroup.add(border);
+
+            const built = buildAnatomicalRightHand();
+            handRig = built.rig;
+            handThumbPivot = built.thumbPivot;
+            handGroup.add(handRig);
+
+            // قطعة سلك الضلع المفحوص (تمتد على طول المحور Z داخل المجال B⃗)
+            handWireMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 3.2, 16), matOrangeAB.clone());
+            handWireMesh.rotation.x = Math.PI / 2;
+            handWireMesh.position.set(0, 0.05, 0);
+            handGroup.add(handWireMesh);
+
+            handIArrow = create3DArrow(1.9, 0x059669, 0.048, 0.135, 0.30);
+            handBArrow = create3DArrow(2.1, 0x0284c7, 0.048, 0.135, 0.30);
+            handFArrow = create3DArrow(1.9, 0xdc2626, 0.052, 0.145, 0.32);
+            handGroup.add(handIArrow, handBArrow, handFArrow);
+
+            handIPill = createCachedPill(290, 78, 1.38, 0.37);
+            handBPill = createCachedPill(290, 78, 1.38, 0.37);
+            handFPill = createCachedPill(350, 78, 1.66, 0.37);
+            handSidePill = createCachedPill(300, 74, 1.42, 0.35);
+            handSidePill.sprite.position.set(0, 2.0, -1.35);
+            handGroup.add(handIPill.sprite, handBPill.sprite, handFPill.sprite, handSidePill.sprite);
+
+            labelsHandGroup = new THREE.Group();
+            handGroup.add(labelsHandGroup);
+            addPartLabel(labelsHandGroup, 'المستوى الأفقي (I⃗ ⊥ B⃗)', new THREE.Vector3(-1.75, 0.35, 1.45), new THREE.Vector3(-1.4, -0.05, 1.15), 'rgba(12, 74, 110, 0.92)', '#7dd3fc', '#e0f2fe');
+
+            setupInteractions(renderer.domElement);
+        }
+
+        /* ==========================================================================
+           8. التفاعل بالماوس واللمس (تدوير 360° وتكبير/تصغير)
+           ========================================================================== */
+        function setupInteractions(dom) {
+            const container = document.getElementById('canvas-container');
+
+            const startOrbit = (x, y) => {
+                ensureAudio();
+                camState.isDraggingOrbit = true;
+                camState.prevX = x;
+                camState.prevY = y;
+                container.classList.add('dragging-orbit');
+            };
+            const moveOrbit = (x, y) => {
+                if (!camState.isDraggingOrbit) return;
+                const dx = x - camState.prevX;
+                const dy = y - camState.prevY;
+                camState.desiredTheta -= dx * 0.007;
+                camState.desiredPhi = Math.max(0.24, Math.min(1.68, camState.desiredPhi - dy * 0.006));
+                camState.prevX = x;
+                camState.prevY = y;
+            };
+            const endOrbit = () => {
+                camState.isDraggingOrbit = false;
+                container.classList.remove('dragging-orbit');
+            };
+
+            dom.addEventListener('mousedown', e => startOrbit(e.clientX, e.clientY));
+            window.addEventListener('mousemove', e => moveOrbit(e.clientX, e.clientY));
+            window.addEventListener('mouseup', endOrbit);
+
+            dom.addEventListener('wheel', e => {
+                e.preventDefault();
+                camState.desiredRadius = Math.max(3.1, Math.min(16.5, camState.desiredRadius + e.deltaY * 0.007));
+            }, { passive: false });
+
+            let pinchDist = 0;
+            dom.addEventListener('touchstart', e => {
+                if (e.touches.length === 1) {
+                    startOrbit(e.touches[0].clientX, e.touches[0].clientY);
+                    e.preventDefault();
+                } else if (e.touches.length === 2) {
+                    endOrbit();
+                    pinchDist = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                }
+            }, { passive: false });
+
+            dom.addEventListener('touchmove', e => {
+                if (e.touches.length === 1) {
+                    e.preventDefault();
+                    moveOrbit(e.touches[0].clientX, e.touches[0].clientY);
+                } else if (e.touches.length === 2) {
+                    const nd = Math.hypot(
+                        e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY
+                    );
+                    camState.desiredRadius = Math.max(3.1, Math.min(16.5, camState.desiredRadius + (pinchDist - nd) * 0.02));
+                    pinchDist = nd;
+                }
+            }, { passive: false });
+
+            dom.addEventListener('touchend', endOrbit);
+        }
+
+        /* ==========================================================================
+           9. أوضاع العرض، المشاهد الستة، ومزامنة عناصر التحكم
+           ========================================================================== */
+        function setViewMode(mode, adjustCamera = true) {
+            state.viewMode = mode;
+            const isMotorOrComm = mode === 'motor' || mode === 'commutator';
+            motorGroup.visible = isMotorOrComm;
+            handGroup.visible = mode === 'hand';
+
+            if (isMotorOrComm) {
+                labelsMotorGroup.visible = state.labelsVisible && mode === 'motor';
+                labelsCommGroup.visible = state.labelsVisible && mode === 'commutator';
+            }
+            labelsHandGroup.visible = state.labelsVisible && mode === 'hand';
+
+            const btnMap = {
+                motor: document.getElementById('btn-mode-motor'),
+                commutator: document.getElementById('btn-mode-comm'),
+                hand: document.getElementById('btn-mode-hand')
+            };
+            Object.entries(btnMap).forEach(([k, el]) => {
+                if (!el) return;
+                el.className = k === mode
+                    ? 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-400 text-purple-950 transition shadow'
+                    : 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-bold text-purple-100 hover:bg-purple-800/70 transition shadow';
+            });
+
+            const hint = document.getElementById('hud-hint-pill');
+            if (mode === 'commutator') {
+                hint.textContent = '✋ فحص المُبدِّل عن قرب: لاحظ انقطاع التلامس أمام الفجوة الداكنة عند 90° و270°';
+            } else if (mode === 'hand') {
+                hint.textContent = '✋ افتح لوحة التحكم للتبديل بين الضلع AB (برتقالي) والضلع CD (سماوي)';
+            } else {
+                hint.textContent = '✋ اسحب المشهد 360° • راقب تبدّل نصفي الحلقة البرتقالي والسماوي عند الفرشتين';
+            }
+
+            if (adjustCamera) {
+                if (mode === 'commutator') {
+                    camState.desiredTarget.set(0, -0.05, 1.72);
+                    camState.desiredRadius = getResponsiveRadius(4.5);
+                    camState.desiredTheta = 0.24;
+                    camState.desiredPhi = 1.24;
+                } else if (mode === 'hand') {
+                    camState.desiredTarget.set(0, 0.15, 0);
+                    camState.desiredRadius = getResponsiveRadius(6.4);
+                    camState.desiredTheta = 0.62;
+                    camState.desiredPhi = 1.08;
+                } else {
+                    camState.desiredTarget.set(0, 0.05, 0.45);
+                    camState.desiredRadius = getResponsiveRadius(8.6);
+                    camState.desiredTheta = 0.48;
+                    camState.desiredPhi = 1.12;
+                }
+            }
+        }
+
+        function jumpToFigure(deg) {
+            if (state.cinemaPlaying) stopCinemaMode();
+            state.playing = false;
+            state.coilAngleRad = (deg * Math.PI) / 180;
+            state.omega = 0;
+            syncControlsFromState();
+            if (deg === 0) showToast('شكل (27): مستوى الملف موازٍ للمجال — عزم ازدواج أعظم.');
+            else if (deg === 90 || deg === 270) showToast(`شكل (28): φ = ${deg}° — الفجوة العازلة أمام الفرشتين (I=0, τ=0).`);
+            else if (deg === 180) showToast('شكل (29): تبادل نصفا الحلقة المواقع وانعكس تيار الملف.');
+            playClickSound('G4');
+        }
+
+        function syncControlsFromState() {
+            const deg = Math.round(normalizeAngleDeg(state.coilAngleRad));
+            document.getElementById('slider-phi').value = deg;
+            document.getElementById('val-phi').textContent = `${deg}°`;
+
+            document.getElementById('slider-i').value = state.currentAbs;
+            document.getElementById('val-i').textContent = `${state.currentAbs.toFixed(1)} A`;
+            document.getElementById('slider-b').value = state.B;
+            document.getElementById('val-b').textContent = `${state.B.toFixed(2)} T`;
+            document.getElementById('slider-n').value = state.turns;
+            document.getElementById('val-n').textContent = state.turns === 1 ? 'لفة واحدة' : (state.turns === 2 ? 'لفتان' : `${state.turns} لفات`);
+            document.getElementById('slider-l').value = state.lengthCm;
+            document.getElementById('val-l').textContent = `${state.lengthCm} cm`;
+
+            document.getElementById('btn-play-pause').textContent = state.playing ? '⏸ إيقاف مؤقت' : '▶ تشغيل';
+            document.getElementById('btn-slowmo').textContent = state.slowMo ? '🐢 بطيء: مفعّل (0.3×)' : '🐢 بطيء: إيقاف';
+            document.getElementById('btn-slowmo').className = state.slowMo
+                ? 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-cyan-500 text-purple-950 transition shadow'
+                : 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-cyan-200 hover:bg-cyan-700 hover:text-white transition shadow';
+
+            document.getElementById('btn-switch-k').textContent = state.switchClosed ? '⏻ مفتاح (k): مغلق' : '⏻ مفتاح (k): مفتوح';
+            document.getElementById('btn-switch-k').className = state.switchClosed
+                ? 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-amber-200 hover:bg-amber-600 hover:text-white transition shadow'
+                : 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-rose-700/85 text-white hover:bg-rose-600 transition shadow';
+
+            document.getElementById('btn-mystery-force').className = state.mysteryForce
+                ? 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold bg-rose-500 text-white transition shadow inline-flex items-center gap-1'
+                : 'glass-panel px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold text-rose-200 hover:bg-rose-600/80 hover:text-white transition shadow inline-flex items-center gap-1';
+            document.getElementById('mystery-text').textContent = state.mysteryForce ? 'إظهار (F⃗ / ↻)' : 'تحدّي (F⃗ / ↻)';
+
+            const bSplit = document.getElementById('btn-ring-split');
+            const bSlip = document.getElementById('btn-ring-slip');
+            bSplit.className = state.ringType === 'split'
+                ? 'py-1.5 rounded-lg text-[10px] font-extrabold bg-amber-400 text-purple-950 transition'
+                : 'py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-purple-100 hover:bg-purple-800 transition';
+            bSlip.className = state.ringType === 'slip'
+                ? 'py-1.5 rounded-lg text-[10px] font-extrabold bg-rose-500 text-white transition'
+                : 'py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-purple-100 hover:bg-purple-800 transition';
+
+            const bInOn = document.getElementById('btn-inertia-on');
+            const bInOff = document.getElementById('btn-inertia-off');
+            bInOn.className = state.inertiaEnabled
+                ? 'py-1.5 rounded-lg text-[10px] font-extrabold bg-emerald-500 text-purple-950 transition'
+                : 'py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-purple-100 hover:bg-purple-800 transition';
+            bInOff.className = !state.inertiaEnabled
+                ? 'py-1.5 rounded-lg text-[10px] font-extrabold bg-rose-500 text-white transition'
+                : 'py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-purple-100 hover:bg-purple-800 transition';
+
+            const bAB = document.getElementById('btn-hand-ab');
+            const bCD = document.getElementById('btn-hand-cd');
+            bAB.className = state.handSide === 'AB'
+                ? 'py-1.5 rounded-lg text-[10px] font-extrabold bg-orange-500 text-white transition'
+                : 'py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-orange-200 hover:bg-orange-900 transition';
+            bCD.className = state.handSide === 'CD'
+                ? 'py-1.5 rounded-lg text-[10px] font-extrabold bg-cyan-500 text-purple-950 transition'
+                : 'py-1.5 rounded-lg text-[10px] font-bold bg-purple-900/70 text-cyan-200 hover:bg-cyan-900 transition';
+
+            lastWaveformKey = ''; // تحديث الرسم البياني عند تغير الإعدادات
+        }
+
+        function updatePanelVisibility() {
+            const panel = document.getElementById('control-panel');
+            const toggleText = document.getElementById('toggle-panel-text');
+            if (state.panelOpen) {
+                panel.style.transform = 'translateX(0)';
+                panel.style.opacity = '1';
+                panel.style.pointerEvents = 'auto';
+                if (toggleText) toggleText.textContent = 'إخفاء';
+                lastWaveformKey = '';
+            } else {
+                panel.style.transform = 'translateX(120%)';
+                panel.style.opacity = '0';
+                panel.style.pointerEvents = 'none';
+                if (toggleText) toggleText.textContent = 'التحكم';
+            }
+        }
+
+        function goToScene(index, fromCinema = false) {
+            if (!fromCinema && state.cinemaPlaying) stopCinemaMode();
+            state.activeScene = index;
+            state.sceneElapsed = 0;
+
+            const sc = SCENES[index];
+            document.querySelectorAll('.scene-btn').forEach((btn, i) => {
+                btn.className = i === index
+                    ? 'scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold whitespace-nowrap transition bg-amber-400 text-purple-950 shadow'
+                    : 'scene-btn px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap transition text-purple-200 hover:bg-purple-800/60';
+            });
+
+            state.switchClosed = true;
+            state.ringType = 'split';
+            state.inertiaEnabled = true;
+            state.playing = sc.play;
+            if (sc.angleDeg !== null) {
+                state.coilAngleRad = (sc.angleDeg * Math.PI) / 180;
+                state.omega = sc.play ? 1.8 * state.batteryPol * state.bDir : 0;
+            } else if (Math.abs(state.omega) < 0.8) {
+                state.omega = 1.8 * state.batteryPol * state.bDir;
+            }
+
+            setViewMode(sc.viewMode, false);
+            camState.desiredTarget.set(sc.camTarget.x, sc.camTarget.y, sc.camTarget.z);
+            camState.desiredRadius = getResponsiveRadius(sc.camSpherical.radius);
+            camState.desiredTheta = sc.camSpherical.theta;
+            camState.desiredPhi = sc.camSpherical.phi;
+
+            syncControlsFromState();
+            document.getElementById('scene-badge').textContent = sc.badge;
+            document.getElementById('teacher-caption').textContent = sc.caption;
+            speakArabic(sc.caption);
+            playClickSound('G4');
+        }
+
+        function startCinemaMode() {
+            state.cinemaPlaying = true;
+            state.cinemaElapsed = 0;
+            state.panelOpen = false;
+            updatePanelVisibility();
+            document.getElementById('scene-nav-bar').classList.add('cinema-hidden');
+            document.getElementById('cinema-progress-wrap').classList.remove('hidden');
+            document.getElementById('cinema-progress-bar').style.width = '0%';
+            document.getElementById('cinema-icon').textContent = '⏸';
+            document.getElementById('cinema-text').textContent = 'إيقاف';
+            goToScene(0, true);
+        }
+
+        function stopCinemaMode() {
+            state.cinemaPlaying = false;
+            document.getElementById('scene-nav-bar').classList.remove('cinema-hidden');
+            document.getElementById('cinema-progress-wrap').classList.add('hidden');
+            document.getElementById('cinema-icon').textContent = '▶';
+            document.getElementById('cinema-text').textContent = 'الفيلم 3D';
+        }
+
+        /* ==========================================================================
+           10. الحلقة الفيزيائية والرسم البياني الحي وتحديث المشهدين
+           ========================================================================== */
+        function setDOMText(id, val, className = null) {
+            const k = `${id}|t`;
+            if (hudCache[k] !== val) {
+                hudCache[k] = val;
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            }
+            if (className !== null) {
+                const ck = `${id}|c`;
+                if (hudCache[ck] !== className) {
+                    hudCache[ck] = className;
+                    const el = document.getElementById(id);
+                    if (el) el.className = className;
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const rawDt = Math.min(clock.getDelta(), 0.05);
+            const simDt = rawDt * (state.slowMo ? 0.30 : 1.0);
+
+            // تنعيم حركة الكاميرا الكروية
+            camState.target.lerp(camState.desiredTarget, 0.08);
+            camState.radius += (camState.desiredRadius - camState.radius) * 0.08;
+            camState.theta += (camState.desiredTheta - camState.theta) * 0.08;
+            camState.phi += (camState.desiredPhi - camState.phi) * 0.08;
+
+            camera.position.x = camState.target.x + camState.radius * Math.sin(camState.phi) * Math.sin(camState.theta);
+            camera.position.y = camState.target.y + camState.radius * Math.cos(camState.phi);
+            camera.position.z = camState.target.z + camState.radius * Math.sin(camState.phi) * Math.cos(camState.theta);
+            camera.lookAt(camState.target);
+
+            // إدارة تسلسل الفيلم السينمائي
+            if (state.cinemaPlaying) {
+                state.cinemaElapsed += rawDt;
+                state.sceneElapsed += rawDt;
+                const pct = Math.min(100, (state.cinemaElapsed / TOTAL_CINEMA_DURATION) * 100);
+                document.getElementById('cinema-progress-bar').style.width = `${pct}%`;
+                if (state.sceneElapsed >= SCENES[state.activeScene].duration) {
+                    if (state.activeScene < SCENES.length - 1) goToScene(state.activeScene + 1, true);
+                    else {
+                        stopCinemaMode();
+                        showToast('انتهى العرض السينمائي! جرّب إزالة القصور الذاتي أو المقارنة بالحلقتين الكاملتين.');
+                    }
+                }
+            }
+
+            // تكامل الحركة الدورانية الفيزيائية للملف (مع القصور الذاتي والتخميد!)
+            let phys = computeMotorPhysics();
+            if (state.playing && (state.viewMode === 'motor' || state.viewMode === 'commutator')) {
+                const J = state.inertiaEnabled ? 0.085 : 0.015;
+                const damp = state.inertiaEnabled ? 0.055 : 0.28;
+                // مضاعف تحجيم لطيف لسرعة عرض واضحة تربوياً
+                const visualTorque = phys.tauSigned * 5.2;
+
+                if (!state.inertiaEnabled && phys.inGap) {
+                    // إلغاء القصور الذاتي لإثبات فكرة مراجعة الدرس ثالثاً: يتوقف الملف فوراً أمام الفجوة!
+                    state.omega *= Math.max(0, 1 - simDt * 18);
+                } else {
+                    const alpha = (visualTorque - damp * state.omega) / J;
+                    state.omega += alpha * simDt * 0.14;
+                    state.omega = Math.max(-5.2, Math.min(5.2, state.omega));
+                }
+
+                state.coilAngleRad += state.omega * simDt;
+                phys = computeMotorPhysics();
+            }
+
+            // تحديث طور كرات التيار الاصطلاحي
+            if (phys.hasCurrent) {
+                const spd = 0.55 + state.currentAbs * 0.22;
+                state.beadPhase = (state.beadPhase + simDt * spd + 10) % 1;
+            }
+
+            if (state.viewMode === 'motor' || state.viewMode === 'commutator') {
+                updateMotorScene(rawDt, phys);
+            } else {
+                updateHandScene(phys);
+            }
+
+            updateHUD(phys);
+            if (state.panelOpen) drawWaveformGraph(phys);
+            renderer.render(scene, camera);
+        }
+
+        function updateMotorScene(dt, phys) {
+            const isStdB = state.bDir === 1;
+            const isStdPol = state.batteryPol === 1;
+
+            // 1. تحديث ألوان وشارات القطبين المغناطيسيين معاً (إصلاح الخلل السابق!)
+            poleLeftMat.color.setHex(isStdB ? 0xdc2626 : 0x2563eb);
+            poleRightMat.color.setHex(isStdB ? 0x2563eb : 0xdc2626);
+            poleLeftBadge.update(isStdB ? 'N' : 'S', isStdB ? 'rgba(220,38,38,0.95)' : 'rgba(37,99,235,0.95)', '#ffffff');
+            poleRightBadge.update(isStdB ? 'S' : 'N', isStdB ? 'rgba(37,99,235,0.95)' : 'rgba(220,38,38,0.95)', '#ffffff');
+
+            // 2. تحديث أسهم المجال المغناطيسي المنتظم B⃗
+            const bDirVec = new THREE.Vector3(state.bDir, 0, 0);
+            const bScale = 0.8 + state.B * 0.25;
+            fieldArrows.forEach(({ arr, y, z }) => {
+                arr.userData.setVector(new THREE.Vector3(-1.32 * state.bDir, y, z - 0.05), bDirVec, 2.64);
+                arr.visible = state.B >= 0.08;
+                arr.scale.set(bScale, 1, bScale);
+            });
+
+            // 3. تحديث وضع الحلقات (مُبدِّل نصفي حلقة ص31 vs حلقتان كاملتان للمقارنة)
+            const isSplit = state.ringType === 'split';
+            splitCommGroup.visible = isSplit;
+            brushGroupSplit.visible = isSplit;
+            slipRingGroup.visible = !isSplit;
+            brushGroupSlip.visible = !isSplit;
+
+            // 4. تحديث عدد لفات الملف المرئية وتدوير الملف (rotation.z سالب = مع عقارب الساعة!)
+            const extraVisible = Math.min(4, Math.floor((state.turns - 1) / 2));
+            extraCoilFrames.forEach((f, idx) => { f.visible = idx < extraVisible; });
+            coilPivot.rotation.z = -phys.phi;
+
+            // 5. تحديث المفتاح (k) وموضع/لون صفائح البطارية فعلياً (إصلاح الخلل السابق!)
+            const targetBladeRot = state.switchClosed ? 0.0 : 0.72;
+            switchBladePivot.rotation.z += (targetBladeRot - switchBladePivot.rotation.z) * 0.18;
+
+            batPlateLeft.scale.set(isStdPol ? 1.38 : 1.0, isStdPol ? 0.53 : 1.0, isStdPol ? 0.64 : 1.0);
+            batPlateRight.scale.set(isStdPol ? 1.0 : 1.38, isStdPol ? 1.0 : 0.53, isStdPol ? 1.0 : 0.64);
+            // لأن الأبعاد الأصلية: يسار (قصيرة سميكة)، يمين (طويلة رفيعة)
+            batPlateLeft.scale.set(isStdPol ? 1 : 0.72, isStdPol ? 1 : 1.88, isStdPol ? 1 : 1.55);
+            batPlateRight.scale.set(isStdPol ? 1 : 1.38, isStdPol ? 1 : 0.53, isStdPol ? 1 : 0.64);
+            batPlateLeft.material.color.setHex(isStdPol ? 0x0284c7 : 0xdc2626);
+            batPlateRight.material.color.setHex(isStdPol ? 0xdc2626 : 0x0284c7);
+            batBadgeLeft.update(isStdPol ? '−' : '+', isStdPol ? 'rgba(2,132,199,0.95)' : 'rgba(220,38,38,0.95)', '#ffffff');
+            batBadgeRight.update(isStdPol ? '+' : '−', isStdPol ? 'rgba(220,38,38,0.95)' : 'rgba(2,132,199,0.95)', '#ffffff');
+
+            // 6. توهّج فجوة العازل وشارة القصور الذاتي في شكل (28)
+            const inGapNow = isSplit && phys.inGap;
+            const pulseOp = inGapNow && state.switchClosed ? 0.55 + Math.sin(performance.now() * 0.012) * 0.35 : 0;
+            gapSparkRingL.material.opacity = pulseOp;
+            gapSparkRingR.material.opacity = pulseOp;
+
+            const inBadgeEl = document.getElementById('inertia-badge');
+            if (inGapNow && state.switchClosed && (state.viewMode === 'motor' || state.viewMode === 'commutator')) {
+                inBadgeEl.style.opacity = '1';
+                inBadgeEl.textContent = state.inertiaEnabled
+                    ? '⚡ فجوة العازل (I = 0 ، τ = 0) — يستمر الدوران بالقصور الذاتي! (شكل 28)'
+                    : '⏸ فجوة العازل (I = 0 ، τ = 0) — توقف الملف بسبب غياب القصور الذاتي!';
+            } else {
+                inBadgeEl.style.opacity = '0';
+            }
+
+            // 7. حساب المواقع العالمية للضلعين AB و CD
+            const posAB = new THREE.Vector3(-COIL_HALF_W * phys.cosPhi, COIL_HALF_W * phys.sinPhi, -0.05);
+            const posCD = new THREE.Vector3(COIL_HALF_W * phys.cosPhi, -COIL_HALF_W * phys.sinPhi, -0.05);
+
+            pillSideAB.sprite.position.set(posAB.x, posAB.y + 0.16, 0.92);
+            pillSideCD.sprite.position.set(posCD.x, posCD.y + 0.16, 0.92);
+
+            // 8. تحريك كرات التيار الاصطلاحي على مسار مغلق موزون بطول المسار الفعلي!
+            const activeZ = isSplit ? 1.72 : 1.77;
+            // ترتيب المسار دائماً من القطب الموجب (+) إلى السالب (−)
+            const ptPos = isStdPol ? new THREE.Vector3(1.35, -1.25, 2.75) : new THREE.Vector3(-1.35, -1.25, 2.75);
+            const ptNeg = isStdPol ? new THREE.Vector3(-1.35, -1.25, 2.75) : new THREE.Vector3(1.35, -1.25, 2.75);
+            const brushIn = isStdPol ? new THREE.Vector3(0.60, 0, activeZ) : new THREE.Vector3(-0.60, 0, activeZ);
+            const brushOut = isStdPol ? new THREE.Vector3(-0.60, 0, activeZ) : new THREE.Vector3(0.60, 0, activeZ);
+
+            // أي ضلع يدخل منه التيار من الفرشاة الموجبة الآن؟
+            const enterAB = phys.iABSign < 0; // سالب يعني AB يتجه نحو −Z (داخل المغناطيس)
+            const sideInFront = enterAB
+                ? new THREE.Vector3(posAB.x, posAB.y, COIL_HALF_LEN - 0.05)
+                : new THREE.Vector3(posCD.x, posCD.y, COIL_HALF_LEN - 0.05);
+            const sideInBack = enterAB
+                ? new THREE.Vector3(posAB.x, posAB.y, -COIL_HALF_LEN - 0.05)
+                : new THREE.Vector3(posCD.x, posCD.y, -COIL_HALF_LEN - 0.05);
+            const sideOutBack = enterAB
+                ? new THREE.Vector3(posCD.x, posCD.y, -COIL_HALF_LEN - 0.05)
+                : new THREE.Vector3(posAB.x, posAB.y, -COIL_HALF_LEN - 0.05);
+            const sideOutFront = enterAB
+                ? new THREE.Vector3(posCD.x, posCD.y, COIL_HALF_LEN - 0.05)
+                : new THREE.Vector3(posAB.x, posAB.y, COIL_HALF_LEN - 0.05);
+
+            const pathPts = [
+                ptPos,
+                new THREE.Vector3(ptPos.x, 0, activeZ),
+                brushIn,
+                sideInFront,
+                sideInBack,
+                sideOutBack,
+                sideOutFront,
+                brushOut,
+                new THREE.Vector3(ptNeg.x, 0, activeZ),
+                ptNeg
+            ];
+            const cumLen = [0];
+            let totalLen = 0;
+            for (let i = 1; i < pathPts.length; i++) {
+                totalLen += pathPts[i].distanceTo(pathPts[i - 1]);
+                cumLen.push(totalLen);
+            }
+            currentBeads.forEach((b, idx) => {
+                b.visible = phys.hasCurrent;
+                if (!phys.hasCurrent) return;
+                const dTarget = (((idx / currentBeads.length) + state.beadPhase) % 1) * totalLen;
+                let seg = 0;
+                while (seg < cumLen.length - 2 && cumLen[seg + 1] < dTarget) seg++;
+                const segLen = Math.max(0.001, cumLen[seg + 1] - cumLen[seg]);
+                const frac = (dTarget - cumLen[seg]) / segLen;
+                b.position.lerpVectors(pathPts[seg], pathPts[seg + 1], frac);
+            });
+
+            // 9. أسهم القوتين F₁, F₂ وأسهم التيار I⃗ (مع مفاتيح Caching تشمل القيمة الفعلية!)
+            const showF = phys.hasCurrent && !state.mysteryForce;
+            const fLen = showF ? Math.max(0.55, Math.min(1.48, 0.45 + phys.fWire * 1.15)) : 0;
+
+            arrowFAB.userData.setVector(posAB, new THREE.Vector3(0, phys.fABDirY, 0), fLen);
+            arrowFCD.userData.setVector(posCD, new THREE.Vector3(0, phys.fCDDirY, 0), fLen);
+
+            arrowIAB.userData.setVector(
+                posAB.clone().add(new THREE.Vector3(0, 0, -0.35 * phys.iABSign)),
+                new THREE.Vector3(0, 0, phys.iABSign),
+                phys.hasCurrent ? 0.72 : 0
+            );
+            arrowICD.userData.setVector(
+                posCD.clone().add(new THREE.Vector3(0, 0, 0.35 * phys.iABSign)),
+                new THREE.Vector3(0, 0, -phys.iABSign),
+                phys.hasCurrent ? 0.72 : 0
+            );
+
+            pillFAB.sprite.visible = showF || (state.mysteryForce && phys.hasCurrent);
+            pillFCD.sprite.visible = showF || (state.mysteryForce && phys.hasCurrent);
+            if (showF) {
+                const fTxt = `${phys.fWire.toFixed(3)} N`;
+                const abArr = phys.fABDirY > 0 ? '↑' : '↓';
+                const cdArr = phys.fCDDirY > 0 ? '↑' : '↓';
+                pillFAB.update(`fab_${abArr}_${fTxt}`, `F = ${fTxt} ${abArr}`, 'rgba(153,27,27,0.94)', '#fca5a5', '#ffffff', 25);
+                pillFCD.update(`fcd_${cdArr}_${fTxt}`, `F = ${fTxt} ${cdArr}`, 'rgba(153,27,27,0.94)', '#fca5a5', '#ffffff', 25);
+                pillFAB.sprite.position.set(posAB.x, posAB.y + phys.fABDirY * (fLen + 0.34), posAB.z);
+                pillFCD.sprite.position.set(posCD.x, posCD.y + phys.fCDDirY * (fLen + 0.34), posCD.z);
+            } else if (state.mysteryForce && phys.hasCurrent) {
+                pillFAB.update('fab_mys', '؟ F₁⃗', 'rgba(180,83,9,0.94)', '#fde047', '#ffffff', 30);
+                pillFCD.update('fcd_mys', '؟ F₂⃗', 'rgba(180,83,9,0.94)', '#fde047', '#ffffff', 30);
+                pillFAB.sprite.position.set(posAB.x, posAB.y + 0.65, posAB.z);
+                pillFCD.sprite.position.set(posCD.x, posCD.y + 0.65, posCD.z);
+            }
+
+            pillIAB.sprite.visible = phys.hasCurrent && state.viewMode === 'motor';
+            pillICD.sprite.visible = phys.hasCurrent && state.viewMode === 'motor';
+            if (phys.hasCurrent) {
+                const iTxt = `${state.currentAbs.toFixed(1)} A`;
+                const iAbSym = phys.iABSign > 0 ? '⊙' : '⊗';
+                const iCdSym = phys.iABSign > 0 ? '⊗' : '⊙';
+                pillIAB.update(`iab_${iAbSym}_${iTxt}`, `I ${iAbSym} ${iTxt}`, 'rgba(6,78,59,0.92)', '#6ee7b7', '#ffffff', 24);
+                pillICD.update(`icd_${iCdSym}_${iTxt}`, `I ${iCdSym} ${iTxt}`, 'rgba(6,78,59,0.92)', '#6ee7b7', '#ffffff', 24);
+                pillIAB.sprite.position.set(posAB.x, posAB.y - 0.14, 0.45);
+                pillICD.sprite.position.set(posCD.x, posCD.y - 0.14, 0.45);
+            }
+
+            // 10. أسهم عزم الازدواج الدوراني والقصور الذاتي فوق المُبدِّل
+            const showDriveArc = !state.mysteryForce && phys.hasCurrent && phys.tauMag > 1e-5;
+            const showInertiaArc = !state.mysteryForce && inGapNow && state.switchClosed && Math.abs(state.omega) > 0.15;
+            torqueArcCW.visible = showDriveArc && phys.tauSigned >= 0;
+            torqueArcCCW.visible = showDriveArc && phys.tauSigned < 0;
+            inertiaArcGroup.visible = showInertiaArc;
+            torqueBadge.sprite.visible = showDriveArc || showInertiaArc;
+
+            if (showInertiaArc) {
+                torqueBadge.update('tb_inertia', 'قصور ذاتي ↻', 'rgba(180,83,9,0.95)', '#fde047', '#ffffff', 26);
+            } else if (showDriveArc) {
+                const cw = phys.tauSigned >= 0;
+                const tVal = phys.tauMag.toFixed(3);
+                torqueBadge.update(`tb_${cw}_${tVal}`, `عزم ${tVal} N·m ${cw ? '↻' : '↺'}`, 'rgba(153,27,27,0.94)', '#fda4af', '#ffffff', 24);
+            }
+        }
+
+        function updateHandScene(phys) {
+            // إذا كان الملف في الفجوة العازلة نُظهر الاتجاه الموافق لوضع شكل (27) كمرجع تعليمي
+            const sideIsAB = state.handSide === 'AB';
+            const iSignEff = phys.hasCurrent ? (sideIsAB ? phys.iABSign : -phys.iABSign) : (sideIsAB ? state.batteryPol : -state.batteryPol);
+            const iDir = new THREE.Vector3(0, 0, iSignEff);
+            const bDirVec = new THREE.Vector3(state.bDir, 0, 0);
+            const fDirVec = new THREE.Vector3().crossVectors(iDir, bDirVec).normalize();
+
+            // مصفوفة Basis يمينية صارمة: palm (+Y)=F⃗ | fingers (−Z)=B⃗ | thumb (+X)=I⃗
+            const basisY = fDirVec.clone();
+            const basisZ = bDirVec.clone().negate();
+            const basisX = new THREE.Vector3().crossVectors(basisY, basisZ).normalize();
+            const basisMat = new THREE.Matrix4().makeBasis(basisX, basisY, basisZ);
+            handRig.quaternion.setFromRotationMatrix(basisMat);
+            handRig.position.set(0, fDirVec.y >= 0 ? -0.02 : 0.30, 0).addScaledVector(bDirVec, -0.14);
+            handThumbPivot.rotation.y = 0;
+
+            handWireMesh.material.color.setHex(sideIsAB ? 0xf97316 : 0x06b6d4);
+            const origin = new THREE.Vector3(0, 0.14, 0);
+            const showF = !state.mysteryForce;
+            handIArrow.userData.setVector(origin, iDir, 1.9);
+            handBArrow.userData.setVector(origin, bDirVec, 2.05);
+            handFArrow.userData.setVector(origin, fDirVec, showF ? 1.85 : 0);
+
+            handIPill.update(`hi_${iSignEff}`, `الإبهام: I⃗ (${iSignEff > 0 ? 'للخارج ⊙' : 'للداخل ⊗'})`, 'rgba(6,78,59,0.94)', '#6ee7b7', '#ffffff', 23);
+            handIPill.sprite.position.copy(origin).addScaledVector(iDir, 2.42);
+
+            handBPill.update(`hb_${state.bDir}`, `الأصابع: B⃗ (${state.bDir > 0 ? 'N→S' : 'S←N'})`, 'rgba(12,74,110,0.94)', '#7dd3fc', '#ffffff', 23);
+            handBPill.sprite.position.copy(origin).addScaledVector(bDirVec, 2.60);
+
+            handFPill.sprite.visible = true;
+            if (showF) {
+                handFPill.update(`hf_${fDirVec.y >= 0}`, `F⃗ خارجة من الراحة (${fDirVec.y >= 0 ? 'لأعلى ↑' : 'لأسفل ↓'})`, 'rgba(153,27,27,0.94)', '#fca5a5', '#ffffff', 22);
+                handFPill.sprite.position.copy(origin).addScaledVector(fDirVec, 2.24);
+            } else {
+                handFPill.update('hf_mys', 'أين اتجاه القوة F⃗ ؟', 'rgba(180,83,9,0.94)', '#fde047', '#ffffff', 26);
+                handFPill.sprite.position.set(0, 1.35, 0);
+            }
+
+            const gapNote = !phys.hasCurrent ? ' (الوضع المرجعي φ=0°)' : '';
+            handSidePill.update(`hs_${sideIsAB}_${gapNote}`, `فحص الضلع ${sideIsAB ? 'AB البرتقالي' : 'CD السماوي'}${gapNote}`, sideIsAB ? 'rgba(154,52,18,0.94)' : 'rgba(14,116,144,0.94)', '#fde047', '#ffffff', 24);
+        }
+
+        /* رسم بياني لحظي داخل لوحة التحكم: يوضح عزم الازدواج τ والتيار في AB */
+        function drawWaveformGraph(phys) {
+            const wKey = `${Math.round(phys.phiDeg)}|${state.ringType}|${state.switchClosed}|${state.batteryPol}|${state.bDir}|${state.currentAbs}|${state.B}|${state.turns}|${state.lengthCm}`;
+            if (lastWaveformKey === wKey) return;
+            lastWaveformKey = wKey;
+
+            const canvas = document.getElementById('waveform-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const midY = H * 0.5;
+            const padX = 14;
+            const plotW = W - padX * 2;
+            const amp = H * 0.36;
+
+            // الشبكة والمحور الأفقي
+            ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padX, midY); ctx.lineTo(W - padX, midY);
+            [0, 90, 180, 270, 360].forEach(d => {
+                const x = padX + (d / 360) * plotW;
+                ctx.moveTo(x, 8); ctx.lineTo(x, H - 14);
+            });
+            ctx.stroke();
+
+            // منحنى تيار الضلع AB (برتقالي)
+            ctx.strokeStyle = '#fb923c';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let d = 0; d <= 360; d += 2) {
+                const c = Math.cos((d * Math.PI) / 180);
+                const gap = state.ringType === 'split' && Math.abs(c) <= GAP_SIN_THRESH;
+                const val = !state.switchClosed || gap
+                    ? 0
+                    : (state.ringType === 'split' ? state.batteryPol * (c >= 0 ? 1 : -1) : state.batteryPol);
+                const x = padX + (d / 360) * plotW;
+                const y = midY - val * (amp * 0.72);
+                if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // منحنى عزم الازدواج τ (سماوي)
+            ctx.strokeStyle = '#22d3ee';
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            for (let d = 0; d <= 360; d += 2) {
+                const c = Math.cos((d * Math.PI) / 180);
+                const gap = state.ringType === 'split' && Math.abs(c) <= GAP_SIN_THRESH;
+                const val = !state.switchClosed || gap
+                    ? 0
+                    : (state.ringType === 'split'
+                        ? state.batteryPol * state.bDir * Math.abs(c)
+                        : state.batteryPol * state.bDir * c);
+                const x = padX + (d / 360) * plotW;
+                const y = midY - val * amp;
+                if (d === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+
+            // مؤشر الزاوية اللحظية للملف
+            const curX = padX + (phys.phiDeg / 360) * plotW;
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(curX, 6); ctx.lineTo(curX, H - 14);
+            ctx.stroke();
+
+            // أرقام الزوايا
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = 'bold 9px Cairo, sans-serif';
+            ctx.textAlign = 'center';
+            [0, 90, 180, 270, 360].forEach(d => {
+                ctx.fillText(`${d}°`, padX + (d / 360) * plotW, H - 3);
+            });
+
+            setDOMText(
+                'waveform-caption',
+                state.ringType === 'split'
+                    ? 'مع نصفي الحلقة: ينعكس تيار AB عند 90° و270° فيبقى العزم في اتجاه واحد!'
+                    : 'مع حلقتين كاملتين: يثبت تيار AB فينعكس العزم بعد 90° ويتذبذب الملف!'
+            );
+        }
+
+        function updateHUD(phys) {
+            const deg = Math.round(phys.phiDeg);
+            setDOMText('hud-phi', `${deg}°`);
+            setDOMText('val-phi', `${deg}°`);
+            if (hudCache.sliderPhi !== deg) {
+                hudCache.sliderPhi = deg;
+                const sl = document.getElementById('slider-phi');
+                if (sl) sl.value = deg;
+            }
+
+            // حالة المُبدِّل والمفتاح
+            let cText = 'متلامس ✓';
+            let cClass = 'text-xs sm:text-sm font-extrabold text-emerald-300 whitespace-nowrap';
+            if (!state.switchClosed) {
+                cText = 'مفتوح ✕';
+                cClass = 'text-xs sm:text-sm font-extrabold text-rose-300 whitespace-nowrap';
+            } else if (phys.inGap) {
+                cText = 'فجوة عازل';
+                cClass = 'text-xs sm:text-sm font-extrabold text-amber-300 whitespace-nowrap';
+            }
+            setDOMText('hud-contact', cText, cClass);
+
+            const iSym = !phys.hasCurrent ? '—' : (phys.iABSign > 0 ? '⊙' : '⊗');
+            setDOMText('hud-i', `${Math.abs(phys.iAB).toFixed(1)} A ${iSym}`);
+            setDOMText('hud-f', `${phys.fWire.toFixed(3)} N`);
+            setDOMText('hud-tau', `${phys.tauMag.toFixed(3)} N·m`);
+
+            // تسمية الشكل الأقرب من صفحة (31)
+            let figLabel = 'دوران';
+            if (deg <= 20 || deg >= 340) figLabel = 'شكل (27)';
+            else if (deg >= 74 && deg <= 106) figLabel = 'شكل (28)';
+            else if (deg >= 160 && deg <= 200) figLabel = 'شكل (29)';
+            else if (deg >= 254 && deg <= 286) figLabel = 'شكل (28)';
+            setDOMText('hud-fig', figLabel);
+
+            setDOMText('live-formula', `F = ${phys.fWire.toFixed(3)} N  |  τ = ${phys.tauMag.toFixed(3)} N·m`);
+
+            // شريط الاتجاهات السفلي — يُخفي الإجابة تماماً في وضع التحدّي (إصلاح الخلل السابق!)
+            const bStr = state.bDir === 1 ? 'N→S' : 'S←N';
+            let dirMsg = '';
+            if (!state.switchClosed) {
+                dirMsg = `المفتاح (k) مفتوح ← I = 0 ، F = 0 ، τ = 0`;
+            } else if (phys.inGap) {
+                dirMsg = state.inertiaEnabled
+                    ? 'الفجوة العازلة أمام الفرشتين (I = 0) ← يستمر الدوران بفعل القصور الذاتي!'
+                    : 'الفجوة العازلة أمام الفرشتين (I = 0) ← توقف الملف لغياب القصور الذاتي!';
+            } else if (state.mysteryForce) {
+                dirMsg = `وضع التحدّي: المجال ${bStr} | تيار AB (${phys.iABSign > 0 ? 'للخارج ⊙' : 'للداخل ⊗'}) | حدّد اتجاه F⃗ والدوران؟`;
+            } else {
+                const rotWord = phys.tauSigned >= 0 ? 'مع العقارب ↻' : 'عكس العقارب ↺';
+                const abDir = phys.fABDirY > 0 ? 'أعلى ↑' : 'أسفل ↓';
+                const cdDir = phys.fCDDirY > 0 ? 'أعلى ↑' : 'أسفل ↓';
+                dirMsg = `المجال ${bStr} | AB: ${abDir} • CD: ${cdDir} | العزم ${rotWord}`;
+            }
+            setDOMText('hud-dir-pill', dirMsg);
+        }
+
+        /* ==========================================================================
+           11. ربط أحداث الواجهة
+           ========================================================================== */
+        function bindUIEvents() {
+            document.getElementById('btn-cinema').addEventListener('click', () => {
+                if (state.cinemaPlaying) {
+                    stopCinemaMode();
+                    showToast('تم إيقاف الفيلم. يمكنك التحكم بجميع المتغيرات بحرية.');
+                } else {
+                    startCinemaMode();
+                    showToast('بدأ العرض السينمائي لمراحل عمل المحرك (ص31).');
+                }
+            });
+
+            document.getElementById('btn-mode-motor').addEventListener('click', () => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                setViewMode('motor', true);
+                playClickSound('E4');
+            });
+            document.getElementById('btn-mode-comm').addEventListener('click', () => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                setViewMode('commutator', true);
+                playClickSound('E4');
+            });
+            document.getElementById('btn-mode-hand').addEventListener('click', () => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                state.playing = false;
+                setViewMode('hand', true);
+                syncControlsFromState();
+                playClickSound('E4');
+            });
+
+            document.getElementById('btn-play-pause').addEventListener('click', () => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                state.playing = !state.playing;
+                if (state.playing && Math.abs(state.omega) < 0.25) {
+                    state.omega = 1.6 * state.batteryPol * state.bDir;
+                }
+                syncControlsFromState();
+                playClickSound(state.playing ? 'C5' : 'D4');
+            });
+
+            document.getElementById('btn-slowmo').addEventListener('click', () => {
+                state.slowMo = !state.slowMo;
+                syncControlsFromState();
+                showToast(state.slowMo ? 'تم تفعيل العرض البطيء (0.3×) لمتابعة تبدّل نصفي الحلقة.' : 'تمت العودة للسرعة العادية.');
+                playClickSound('G4');
+            });
+
+            document.getElementById('btn-flip-pol').addEventListener('click', () => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                state.batteryPol = -state.batteryPol;
+                syncControlsFromState();
+                showToast(state.batteryPol === 1 ? 'القطب (+) الآن يميناً — يتجه الدوران مع العقارب ↻.' : 'تم عكس البطارية: القطب (+) يساراً — ينعكس اتجاه الدوران ↺!');
+                playClickSound('A4');
+            });
+
+            document.getElementById('btn-flip-field').addEventListener('click', () => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                state.bDir = -state.bDir;
+                syncControlsFromState();
+                showToast(state.bDir === 1 ? 'المجال المغناطيسي الآن N←S.' : 'تم عكس القطبين المغناطيسيين إلى S←N!');
+                playClickSound('G4');
+            });
+
+            document.getElementById('btn-switch-k').addEventListener('click', () => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                state.switchClosed = !state.switchClosed;
+                syncControlsFromState();
+                showToast(state.switchClosed ? 'تم إغلاق المفتاح (k): يسري التيار ويتولّد عزم الازدواج!' : 'تم فتح المفتاح (k): ينقطع التيار ويتباطأ الملف تدريجياً.');
+                playClickSound(state.switchClosed ? 'C5' : 'D3');
+            });
+
+            document.getElementById('btn-mystery-force').addEventListener('click', () => {
+                state.mysteryForce = !state.mysteryForce;
+                syncControlsFromState();
+                showToast(state.mysteryForce ? 'وضع التحدّي مفعّل: تم إخفاء أسهم القوة والعزم ونص الاتجاه!' : 'تم إظهار أسهم القوة واتجاه الدوران.');
+                playClickSound('G4');
+            });
+
+            document.getElementById('btn-labels').addEventListener('click', () => {
+                state.labelsVisible = !state.labelsVisible;
+                labelsMotorGroup.visible = state.labelsVisible && state.viewMode === 'motor';
+                labelsCommGroup.visible = state.labelsVisible && state.viewMode === 'commutator';
+                labelsHandGroup.visible = state.labelsVisible && state.viewMode === 'hand';
+                const btn = document.getElementById('btn-labels');
+                btn.classList.toggle('bg-amber-400', state.labelsVisible);
+                btn.classList.toggle('text-purple-950', state.labelsVisible);
+                btn.classList.toggle('text-amber-300', !state.labelsVisible);
+                playClickSound('A4');
+            });
+
+            document.querySelectorAll('.fig-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const f = btn.dataset.fig;
+                    if (f === '27') jumpToFigure(0);
+                    else if (f === '28') jumpToFigure(90);
+                    else if (f === '29') jumpToFigure(180);
+                    else jumpToFigure(270);
+                });
+            });
+
+            document.getElementById('slider-phi').addEventListener('input', e => {
+                if (state.cinemaPlaying) stopCinemaMode();
+                state.playing = false;
+                state.coilAngleRad = (Number(e.target.value) * Math.PI) / 180;
+                state.omega = 0;
+                syncControlsFromState();
+            });
+
+            document.getElementById('btn-ring-split').addEventListener('click', () => {
+                state.ringType = 'split';
+                state.omega = 1.6 * state.batteryPol * state.bDir;
+                syncControlsFromState();
+                showToast('وضع المُبدِّل القياسي (نصفا حلقة معزولتان — ص31).');
+                playClickSound('G4');
+            });
+            document.getElementById('btn-ring-slip').addEventListener('click', () => {
+                state.ringType = 'slip';
+                state.playing = true;
+                syncControlsFromState();
+                showToast('مقارنة: مع حلقتين كاملتين يتأرجح الملف حول 90° ولا يدور باستمرار!');
+                playClickSound('E4');
+            });
+
+            document.getElementById('btn-inertia-on').addEventListener('click', () => {
+                state.inertiaEnabled = true;
+                if (state.playing && Math.abs(state.omega) < 0.3) state.omega = 1.7 * state.batteryPol * state.bDir;
+                syncControlsFromState();
+                showToast('تم تفعيل القصور الذاتي: يتجاوز الملف الوضع العمودي (شكل 28) بنجاح.');
+                playClickSound('C5');
+            });
+            document.getElementById('btn-inertia-off').addEventListener('click', () => {
+                state.inertiaEnabled = false;
+                syncControlsFromState();
+                showToast('تم إلغاء القصور الذاتي: راقب توقف الملف أمام فجوة العازل (90°)! ');
+                playClickSound('D3');
+            });
+
+            document.getElementById('btn-hand-ab').addEventListener('click', () => {
+                state.handSide = 'AB';
+                syncControlsFromState();
+                if (state.viewMode !== 'hand') setViewMode('hand', true);
+                playClickSound('G4');
+            });
+            document.getElementById('btn-hand-cd').addEventListener('click', () => {
+                state.handSide = 'CD';
+                syncControlsFromState();
+                if (state.viewMode !== 'hand') setViewMode('hand', true);
+                playClickSound('G4');
+            });
+
+            document.getElementById('slider-i').addEventListener('input', e => {
+                state.currentAbs = Number(e.target.value);
+                syncControlsFromState();
+            });
+            document.getElementById('slider-b').addEventListener('input', e => {
+                state.B = Number(e.target.value);
+                syncControlsFromState();
+            });
+            document.getElementById('slider-n').addEventListener('input', e => {
+                state.turns = Number(e.target.value);
+                syncControlsFromState();
+            });
+            document.getElementById('slider-l').addEventListener('input', e => {
+                state.lengthCm = Number(e.target.value);
+                syncControlsFromState();
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                stopCinemaMode();
+                state.batteryPol = 1;
+                state.bDir = 1;
+                state.currentAbs = 2.0;
+                state.B = 0.40;
+                state.turns = 1;
+                state.lengthCm = 30;
+                state.slowMo = false;
+                state.mysteryForce = false;
+                goToScene(0, false);
+                showToast('تمت إعادة ضبط المحرك الكهربائي إلى شكل (27).');
+            });
+
+            document.getElementById('btn-zoom-in').addEventListener('click', () => {
+                camState.desiredRadius = Math.max(3.1, camState.desiredRadius - 1.2);
+                playClickSound('A4');
+            });
+            document.getElementById('btn-zoom-out').addEventListener('click', () => {
+                camState.desiredRadius = Math.min(16.5, camState.desiredRadius + 1.2);
+                playClickSound('F4');
+            });
+            document.getElementById('btn-zoom-fit').addEventListener('click', () => {
+                setViewMode(state.viewMode, true);
+                playClickSound('C5');
+            });
+
+            document.querySelectorAll('.scene-btn').forEach(btn => {
+                btn.addEventListener('click', () => goToScene(Number(btn.dataset.scene), false));
+            });
+
+            const modal = document.getElementById('science-modal');
+            document.getElementById('btn-open-science').addEventListener('click', () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                playClickSound('G4');
+            });
+            document.getElementById('btn-close-science').addEventListener('click', () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            });
+            modal.addEventListener('click', e => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+
+            document.querySelectorAll('.quiz-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const qNum = btn.dataset.q;
+                    const ok = btn.dataset.correct === 'true';
+                    const fb = document.getElementById(`quiz-fb-${qNum}`);
+                    fb.classList.remove('hidden');
+                    if (ok) {
+                        fb.textContent = '✓ إجابة صحيحة ممتازة! يمكنك التحقق منها عملياً داخل المشهد.';
+                        fb.className = 'text-[11px] font-bold text-emerald-300';
+                        playClickSound('C5');
+                    } else {
+                        fb.textContent = '✕ راجع شرح الأشكال (27–28–29) ثم أعد المحاولة.';
+                        fb.className = 'text-[11px] font-bold text-rose-300';
+                        playClickSound('D3');
+                    }
+                });
+            });
+
+            document.getElementById('btn-voice').addEventListener('click', () => {
+                state.voiceEnabled = !state.voiceEnabled;
+                const btn = document.getElementById('btn-voice');
+                btn.classList.toggle('bg-amber-400', state.voiceEnabled);
+                btn.classList.toggle('text-purple-950', state.voiceEnabled);
+                btn.classList.toggle('text-amber-300', !state.voiceEnabled);
+                if (state.voiceEnabled) {
+                    showToast('تم تفعيل الشرح الصوتي العربي.');
+                    speakArabic(document.getElementById('teacher-caption').textContent);
+                } else {
+                    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+                    showToast('تم كتم الشرح الصوتي.');
+                }
+            });
+
+            updatePanelVisibility();
+            document.getElementById('btn-toggle-panel').addEventListener('click', () => {
+                state.panelOpen = !state.panelOpen;
+                updatePanelVisibility();
+                playClickSound(state.panelOpen ? 'E4' : 'C4');
+            });
+            document.getElementById('btn-hide-panel').addEventListener('click', () => {
+                state.panelOpen = false;
+                updatePanelVisibility();
+                playClickSound('C4');
+            });
+
+            const handleResize = () => {
+                const container = document.getElementById('canvas-container');
+                if (!container || !camera || !renderer) return;
+                const w = container.clientWidth || window.innerWidth;
+                const h = container.clientHeight || Math.round(window.innerHeight * 0.64);
+                camera.aspect = w / Math.max(h, 1);
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            };
+            window.addEventListener('resize', handleResize);
+            if (typeof ResizeObserver !== 'undefined') {
+                const container = document.getElementById('canvas-container');
+                if (container) new ResizeObserver(handleResize).observe(container);
+            }
+        }
+
+        /* ==========================================================================
+           12. تشغيل التطبيق بأمان
+           ========================================================================== */
+        let appStarted = false;
+        function startApp() {
+            if (appStarted) return;
+            appStarted = true;
+            try {
+                initThreeScene();
+                bindUIEvents();
+                goToScene(0, false);
+                animate();
+            } catch (err) {
+                console.error('3D Electric Motor Lab error:', err);
+                showToast('تعذّر تشغيل المحاكاة ثلاثية الأبعاد، يرجى تحديث الصفحة.');
+            }
+        }
+
+        window.onload = startApp;
+        if (document.readyState === 'complete') startApp();
+    </script>
+<div style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:rgba(15,42,74,.92);color:#ffd166;text-align:center;font-family:system-ui,Tahoma,Arial,sans-serif;font-size:13px;font-weight:600;padding:4px 8px;pointer-events:none">إعداد تفاعلي: معلم الفيزياء محمد السيد عبدالله</div>
+</body>
+</html>

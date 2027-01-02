@@ -59,3 +59,4 @@ https://aborahamaomar-arch.github.io/phys-exper/
 - [معمل الفيزياء 3D | دورة المولد الكهربائي ومنحنيات شكل (18)](https://aborahamaomar-arch.github.io/phys-exper/grade12-electric-generator-3d.html)
 - [معمل الفيزياء 3D | القوة المغناطيسية على شحنة متحركة (ص28)](https://aborahamaomar-arch.github.io/phys-exper/grade12-magnetic-force-charge-3d.html)
 - [معمل الفيزياء 3D | القوة الكهرومغناطيسية على سلك (ص30)](https://aborahamaomar-arch.github.io/phys-exper/grade12-magnetic-force-wire-3d.html)
+- [معمل الفيزياء 3D | المحرك الكهربائي (ص31)](https://aborahamaomar-arch.github.io/phys-exper/grade12-electric-motor-3d.html)
